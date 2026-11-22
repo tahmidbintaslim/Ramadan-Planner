@@ -1220,6 +1220,7 @@
         "days": "{n} দিন",
         "footer": "সময়ের উৎস: AlAdhan",
         "sourceLine": "AlAdhan · {method} · {school}",
+        "sourceLineLocal": "নিজস্ব হিসাব · {method} · {school}",
         "back": "ফিরে যান",
         "methods": {
             "m1": "করাচি (ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস)",

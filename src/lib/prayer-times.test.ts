@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DHAKA_DEFAULTS,
+  fetchPrayerTimes,
   locationLabelFromTimezone,
   todayDateString,
 } from "./prayer-times";
@@ -20,5 +21,18 @@ describe("prayer-times helpers", () => {
     expect(DHAKA_DEFAULTS.timezone).toBe("Asia/Dhaka");
     expect(DHAKA_DEFAULTS.latitude).toBe(23.8103);
     expect(DHAKA_DEFAULTS.longitude).toBe(90.4125);
+  });
+});
+
+describe("fetchPrayerTimes when AlAdhan is down", () => {
+  it("returns locally calculated times instead of throwing", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ETIMEDOUT"); }));
+    try {
+      const data = await fetchPrayerTimes(23.7, 90.3, "20-02-2027", "Asia/Dhaka", "Dhaka", { country: "BD" });
+      expect(data.source).toBe("local");
+      expect(data.prayerTimes.iftar).toMatch(/^\d{2}:\d{2}$/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

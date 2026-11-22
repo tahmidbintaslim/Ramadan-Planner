@@ -1220,6 +1220,7 @@
         "days": "{n} days",
         "footer": "Times from AlAdhan",
         "sourceLine": "AlAdhan · {method} · {school}",
+        "sourceLineLocal": "Our calculation · {method} · {school}",
         "back": "Back",
         "methods": {
             "m1": "Karachi (University of Islamic Sciences)",

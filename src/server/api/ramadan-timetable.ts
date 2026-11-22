@@ -50,7 +50,8 @@ async function run(request: Request): Promise<Response> {
 
   try {
     const timetable = await fetchRamadanTimetable(lat, lng, hijriYear, timezone, location, parsed.calc);
-    return json(timetable, { headers: { "Cache-Control": RAMADAN_TIMETABLE_CACHE_CONTROL } });
+    const cacheControl = timetable.source === "local" ? "public, max-age=60, s-maxage=300" : RAMADAN_TIMETABLE_CACHE_CONTROL;
+    return json(timetable, { headers: { "Cache-Control": cacheControl } });
   } catch (error) {
     console.error("Ramadan timetable error:", error);
     return json({ error: "Failed to fetch Ramadan timetable" }, { status: 502 });

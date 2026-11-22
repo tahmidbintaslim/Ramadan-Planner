@@ -15,6 +15,7 @@ import { cachedFetch } from "@/lib/ttl-cache";
 import { fastTimesFromAlAdhan } from "@/lib/fast-times";
 import { aladhanParams, resolveCalc, type CalcOptions } from "@/lib/calc-method";
 import { hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
+import { localRamadanDays } from "./local-prayer-times";
 
 // ── Types ─────────────────────────────────────────────
 export interface TimetableDay {
@@ -42,6 +43,8 @@ export interface RamadanTimetable {
     method: string;
     /** The AlAdhan method id, Asr school and country the times were calculated for. */
     calc?: { method: number; school: number; country?: string };
+    /** "local" when our server calculated the month because AlAdhan was unreachable. */
+    source?: "local";
 }
 
 // ── Cache ─────────────────────────────────────────────
@@ -197,8 +200,11 @@ export async function fetchRamadanTimetable(
     const monthsToScan = getGregorianMonthsToScan(timezone);
 
     const allDays: AlAdhanCalendarDay[] = [];
+    let complete = true;
     for (const { year, month } of monthsToScan) {
-        const monthData = await fetchGregorianMonth(year, month, latitude, longitude, timezone, offset, methodParams);
+        // A network error throws (an HTTP error returns []); either way the month is missing.
+        const monthData = await fetchGregorianMonth(year, month, latitude, longitude, timezone, offset, methodParams).catch(() => []);
+        if (!monthData.length) complete = false;
         allDays.push(...monthData);
     }
 
@@ -207,8 +213,20 @@ export async function fetchRamadanTimetable(
         (d) => d.date.hijri.month.number === 9
     );
 
-    if (ramadanDays.length === 0) {
-        throw new Error("No Ramadan days found in the current period. Ramadan may not have started yet.");
+    if (!complete || ramadanDays.length === 0) {
+        // AlAdhan down or unreachable: calculate the month here instead (not cached, so the next request retries).
+        console.warn("AlAdhan calendar failed, using local calculation");
+        const local = localRamadanDays(latitude, longitude, timezone, { ...calc, country }, offset);
+        if (!local.length) throw new Error("No Ramadan days found in the current period.");
+        return {
+            days: local.map((d) => ({ day: d.day, gregorianDate: d.gregorianDate, weekday: d.weekday, sehri: d.sehri, iftar: d.iftar, fajr: d.fajr, maghrib: d.maghrib })),
+            location: locationLabel,
+            timezone,
+            hijriYear: local[0].hijriYear,
+            method: methodParams,
+            calc: { ...resolveCalc({ ...calc, country }), ...(country ? { country } : {}) },
+            source: "local",
+        };
     }
 
     // Sort by Hijri day to ensure correct order
