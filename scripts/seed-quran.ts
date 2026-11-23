@@ -179,6 +179,26 @@ async function fetchWithFallback(base: string): Promise<TranslationSurah[]> {
     return await fetchJson(`${base}.json`);
 }
 
+/**
+ * English and Bengali text: Saheeh International and Muhiuddin Khan from
+ * Tanzil (https://tanzil.net/trans/, free for non-commercial use with credit).
+ * quranapi.pages.dev's own English is a copyrighted translation, so only its
+ * Arabic, metadata and audio are used.
+ */
+async function fetchTanzil(id: string): Promise<Map<string, string>> {
+    const url = `https://tanzil.net/trans/?transID=${id}&type=txt-2`;
+    console.log(`  ⬇  ${url}`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
+    const map = new Map<string, string>();
+    for (const line of (await res.text()).split("\n")) {
+        const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line.trim());
+        if (m) map.set(`${m[1]}:${m[2]}`, m[3].trim());
+    }
+    if (map.size !== 6236) throw new Error(`${id}: ${map.size} ayat, expected 6236`);
+    return map;
+}
+
 async function main() {
     console.log("🕌 Seeding Quran data via pg …\n");
     const client = new Client({ connectionString: DB_URL });
@@ -207,16 +227,16 @@ async function main() {
     const arabic1 = await fetchWithFallback(`${API}/arabic1`);
     console.log("     Fetching Arabic (without tashkeel) …");
     const arabic2 = await fetchWithFallback(`${API}/arabic2`);
-    console.log("     Fetching English …");
+    console.log("     Fetching audio (from the English dump; its text is not used) …");
     const english = await fetchWithFallback(`${API}/english`);
-    console.log("     Fetching Bengali …");
-    const bengali = await fetchWithFallback(`${API}/bengali`);
+    console.log("     Fetching Tanzil translations …");
+    const tanzilEn = await fetchTanzil("en.sahih");
+    const tanzilBn = await fetchTanzil("bn.bengali");
     console.log("   ✅ All translation dumps fetched.\n");
 
     const ar1Map = new Map(arabic1.map((s) => [s.surahNo, s]));
     const ar2Map = new Map(arabic2.map((s) => [s.surahNo, s]));
     const enMap = new Map(english.map((s) => [s.surahNo, s]));
-    const bnMap = new Map(bengali.map((s) => [s.surahNo, s]));
 
     console.log("4/5  Upserting surahs & ayahs into DB …");
     let totalAyahs = 0;
@@ -227,7 +247,6 @@ async function main() {
         const enSurah = enMap.get(surahNo);
         const ar1Surah = ar1Map.get(surahNo);
         const ar2Surah = ar2Map.get(surahNo);
-        const bnSurah = bnMap.get(surahNo);
 
         const chapterAudio: Record<string, AudioEntry> = {};
         if (enSurah?.audio) {
@@ -259,8 +278,8 @@ async function main() {
             const ayahNo = a + 1;
             const textArabic = ar1Surah?.translation?.[a] ?? "";
             const textArabicClean = ar2Surah?.translation?.[a] ?? "";
-            const textEnglish = enSurah?.translation?.[a] ?? "";
-            const textBengali = bnSurah?.translation?.[a] ?? "";
+            const textEnglish = tanzilEn.get(`${surahNo}:${ayahNo}`) ?? "";
+            const textBengali = tanzilBn.get(`${surahNo}:${ayahNo}`) ?? "";
 
             const ayahAudio: Record<string, AudioEntry> = {};
             if (enSurah?.verseAudio) {
