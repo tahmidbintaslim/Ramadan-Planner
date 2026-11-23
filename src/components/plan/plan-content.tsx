@@ -374,6 +374,10 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
                 <Button type="button" onClick={() => void addDefaults(DAY_DEFAULTS)} disabled={defaultsBusy}>
                   {t("addSuggested")}
                 </Button>
+                {/* The one place to start: the separate "add" button below shows once the list has items. */}
+                <Button type="button" variant="ghost" disabled={locked} onClick={() => setSheet({ open: true, editing: null })}>
+                  {t("addOwn")}
+                </Button>
               </div>
             ) : null}
             {tasks.length > 0
@@ -399,7 +403,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
                 ))
               : null}
             {tasks.length > 0 ? <p className="rp-caption -mt-2 px-4 text-rp-muted">{t(fineHover ? "hoverHint" : "swipeHint")}</p> : null}
-            <AddAmalButton disabled={locked} onClick={() => setSheet({ open: true, editing: null })} />
+            {items.length > 0 ? <AddAmalButton disabled={locked} onClick={() => setSheet({ open: true, editing: null })} /> : null}
           </section>
 
           {/* 2-3. The trackers (their own data flows: guest local storage or the daily log), keyed by the Ramadan

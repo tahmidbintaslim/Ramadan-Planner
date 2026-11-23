@@ -293,6 +293,7 @@
         },
         "emptyTitle": "Today's list is empty",
         "emptyBody": "Start with the suggested amal, then adjust them to suit you.",
+        "addOwn": "Or add your own",
         "addSuggested": "Add suggested amal",
         "groupEmpty": "Nothing planned for this time",
         "addAmal": "Add a new amal",
@@ -741,7 +742,8 @@
         "footerReport": "Report a problem",
         "footerTimesSource": "Times: AlAdhan · Karachi method · Hanafi Asr · calibrated to the Islamic Foundation timetable",
         "footerPromise": "Free · Ad-free · Open source",
-        "footerPrivacy": "Privacy"
+        "footerPrivacy": "Privacy",
+        "installOthers": "Android, iPhone and desktop apps are on the way."
     },
     "tasbih": {
         "currentCount": "Count",
@@ -816,6 +818,7 @@
         "listenRecitation": "Listen to recitation",
         "listen": "Listen",
         "reciter": "Reciter",
+        "bothTranslations": "Show both translations",
         "stopAudio": "Stop",
         "listenTTS": "Text-to-Speech",
         "resume": "Resume",
@@ -1307,7 +1310,26 @@
         "helpTitle": "Support & Contribute",
         "helpBody": "Every way to take part in the project, on one page.",
         "helpCta": "See the page",
-        "mailSubject": "A wrong time or a problem"
+        "mailSubject": "A wrong time or a problem",
+        "featTimesTitle": "Sehri, iftar and prayer times",
+        "featTimes1": "Times for every district of Bangladesh and for cities worldwide",
+        "featTimes2": "Matched to the Islamic Foundation Bangladesh timetable, with the method shown",
+        "featTimes3": "The full 30-day Ramadan timetable with the three ashras, printable",
+        "featTimes4": "12- or 24-hour clock; a link to tell us when a time looks wrong",
+        "featWorshipTitle": "Worship",
+        "featWorship1": "A daily amal planner with prayer and Quran tracking",
+        "featWorship2": "Khatam progress and a private Ramadan journal",
+        "featWorship3": "The Quran in Arabic with Bengali and English translations, and recitation",
+        "featWorship4": "Sourced duas, a tasbih counter and a zakat calculator",
+        "featRemindersTitle": "Reminders",
+        "featReminders1": "Sehri, iftar and prayer reminders as notifications",
+        "featReminders2": "Reminders by email",
+        "featReminders3": "A calendar feed for Google Calendar, Apple Calendar and others",
+        "featPrivacyTitle": "Yours, in your language",
+        "featPrivacy1": "Bengali first, with English; light and dark",
+        "featPrivacy2": "No account needed: as a guest, your data stays on your phone",
+        "featPrivacy3": "Download or delete your data at any time from Settings",
+        "featPrivacy4": "Free, with no ads; works offline after the first visit"
     },
     "privacy": {
         "title": "Privacy",

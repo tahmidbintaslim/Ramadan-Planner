@@ -31,6 +31,21 @@ import type { SurahDetail, QuranAyah, ReciterInfo } from "@/lib/quran";
 import { cn } from "@/lib/utils";
 import { writeLastRead } from "@/lib/quran-last-read";
 import { formatLocalizedNumber } from "@/lib/locale-number";
+import { Switch } from "@/components/ui/switch";
+
+const BOTH_TRANSLATIONS_KEY = "rp_quran_both_translations";
+
+/** The translations to show: the UI language's (the other if it is missing), plus the other when both are on. */
+export function translationsFor(
+  ayah: { textBengali?: string | null; textEnglish?: string | null },
+  bengaliFirst: boolean,
+  both: boolean,
+): ReadonlyArray<readonly ["bn" | "en", string]> {
+  const bn = ["bn", ayah.textBengali ?? ""] as const;
+  const en = ["en", ayah.textEnglish ?? ""] as const;
+  const ordered = (bengaliFirst ? [bn, en] : [en, bn]).filter(([, text]) => text);
+  return both ? ordered : ordered.slice(0, 1);
+}
 
 interface QuranReaderProps {
   surahNumber: number;
@@ -52,6 +67,23 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
   const tNav = useTranslations("nav");
   const locale = useLocale();
   const showBengaliName = locale.startsWith("bn");
+  // Translation in the UI language only, unless the reader asked for both (kept on this device).
+  const [bothTranslations, setBothTranslations] = useState(false);
+  useEffect(() => {
+    try {
+      setBothTranslations(localStorage.getItem(BOTH_TRANSLATIONS_KEY) === "1");
+    } catch {
+      /* storage blocked: keep the default */
+    }
+  }, []);
+  const toggleBothTranslations = (on: boolean) => {
+    setBothTranslations(on);
+    try {
+      localStorage.setItem(BOTH_TRANSLATIONS_KEY, on ? "1" : "0");
+    } catch {
+      /* storage blocked: the choice lasts for this visit */
+    }
+  };
   const [surah, setSurah] = useState<SurahDetail | null>(initialText);
   const [loading, setLoading] = useState(initialText === null);
   const hasText = initialText !== null;
@@ -434,6 +466,10 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          <label className="mt-2 flex items-center justify-center gap-3 rp-small text-rp-muted">
+            {t("bothTranslations")}
+            <Switch checked={bothTranslations} onCheckedChange={toggleBothTranslations} data-testid="both-translations" />
+          </label>
         </div>
         <div className="w-10" />
       </div>
@@ -577,17 +613,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                   {ayah.textArabic}
                 </p>
 
-                {/* Translations: the UI language first (#31). */}
-                {(showBengaliName
-                  ? ([
-                      ["bn", ayah.textBengali],
-                      ["en", ayah.textEnglish],
-                    ] as const)
-                  : ([
-                      ["en", ayah.textEnglish],
-                      ["bn", ayah.textBengali],
-                    ] as const)
-                ).map(([lang, text], i) =>
+                {/* Translations: the UI language only, or first when both are on (#31). */}
+                {translationsFor(ayah, showBengaliName, bothTranslations).map(([lang, text], i) =>
                   text ? (
                     <Fragment key={lang}>
                       <Separator />

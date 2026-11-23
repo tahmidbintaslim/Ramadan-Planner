@@ -1,6 +1,6 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ComponentType } from "react";
 import { useCalcSource } from "@/components/prayer/use-calc-source";
-import { ArrowRight, CalendarClock, ListChecks, MapPin, Monitor, Smartphone } from "lucide-react";
+import { ArrowRight, CalendarClock, ListChecks, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { Link } from "@/components/shared/link";
@@ -158,27 +158,6 @@ export function FeatureRow({ f, index, t }: { f: (typeof FEATURES)[number]; inde
         <ArchLines className="absolute inset-x-0 bottom-0 mx-auto h-[92%] text-rp-accent/40" />
         <Phone screen={f.screen} alt={t("shotAlt", { screen: tag })} className="relative w-[260px] self-start regular:w-[276px]" />
       </div>
-    </li>
-  );
-}
-
-function InstallCard({ Icon, title, body, live, t, children }: { Icon: Icon; title: string; body: string; live?: boolean; t: T; children?: ReactNode }) {
-  return (
-    <li className="rp-reveal flex flex-col gap-3 rounded-rp-xl bg-rp-page p-6">
-      <div className="flex items-center justify-between gap-2">
-        <IconTile Icon={Icon} />
-        <span
-          className={cn(
-            "rp-small rounded-rp-full px-3 py-1 font-medium",
-            live ? "bg-rp-accent-tint text-rp-accent" : "bg-rp-gold-tint text-rp-gold-text",
-          )}
-        >
-          {live ? t("availableNow") : t("comingSoon")}
-        </span>
-      </div>
-      <h3 className="rp-headline text-rp-ink">{title}</h3>
-      <p className="rp-body text-rp-muted">{body}</p>
-      {children}
     </li>
   );
 }
@@ -372,16 +351,18 @@ export function LandingPage({ serverYear = new Date().getFullYear(), initialNow 
         <section id="install" aria-labelledby="install-title" className="bg-rp-surface">
           <div className={section}>
             <SectionHead id="install-title" eyebrow={t("installEyebrow")} title={t("installTitle")} sub={t("installSub")} />
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 medium:grid-cols-2 regular:grid-cols-4 regular:gap-6">
-              <InstallCard Icon={GlobeIcon} title={t("webTitle")} body={t("webBody")} live t={t}>
-                <Link href={startHref} className={cn(buttonVariants(), "mt-auto self-start")}>
-                  {t("openInBrowser")}
-                </Link>
-              </InstallCard>
-              <InstallCard Icon={Smartphone} title={t("androidTitle")} body={t("storeBody")} t={t} />
-              <InstallCard Icon={Smartphone} title={t("iosTitle")} body={t("storeBody")} t={t} />
-              <InstallCard Icon={Monitor} title={t("desktopTitle")} body={t("desktopBody")} t={t} />
-            </ul>
+            {/* One row: the web app is live; the store and desktop apps get a line, not three "coming soon" cards. */}
+            <div className="rp-reveal flex flex-col gap-4 rounded-rp-xl bg-rp-page p-6 regular:flex-row regular:items-center regular:gap-6">
+              <IconTile Icon={GlobeIcon} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 className="rp-headline text-rp-ink">{t("webTitle")}</h3>
+                <p className="rp-body text-rp-muted">{t("webBody")}</p>
+                <p className="rp-small text-rp-muted">{t("installOthers")}</p>
+              </div>
+              <Link href={startHref} className={cn(buttonVariants(), "self-start regular:self-center")}>
+                {t("openInBrowser")}
+              </Link>
+            </div>
           </div>
         </section>
 

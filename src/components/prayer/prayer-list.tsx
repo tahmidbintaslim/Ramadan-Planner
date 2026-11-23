@@ -1,4 +1,4 @@
-import { Bell, Circle, CircleCheck } from "lucide-react";
+import { Bell, Circle } from "lucide-react";
 import { ReportTimeLink } from "./report-time-link";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -60,8 +60,8 @@ export interface PrayerListProps {
 
 /**
  * Today's prayers (v4): an inset-grouped list, radius 16, rows 48 on compact and 56 from medium (all five clear the
- * tab bar at 390×844). Leading 24 state icon in the 16 inset (past: circle-check accent; next: tonal row + teal
- * chip; upcoming: circle secondary), the name grows, the time hugs the trailing edge with tabular figures, and each
+ * tab bar at 390×844). Leading 24 circle in the 16 inset (past: a plain muted row, no tick, since a prayer time
+ * passing does not mean it was prayed; next: tonal row + teal chip; upcoming: circle secondary), the name grows, the time hugs the trailing edge with tabular figures, and each
  * separator starts where the text starts (x = 56). A trailing 44 bell keeps the per-prayer reminder toggle.
  */
 export function PrayerList({
@@ -91,7 +91,6 @@ export function PrayerList({
           const state = states[key];
           const name = tSalah(key);
           const enabled = Boolean(reminders?.[key]);
-          const StateIcon = state === "past" ? CircleCheck : Circle;
           const bellClass = cn(
             "-mr-3 flex size-11 shrink-0 items-center justify-center rounded-rp-full transition-colors hover:bg-rp-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
             enabled ? "text-rp-accent" : "text-rp-muted",
@@ -108,13 +107,21 @@ export function PrayerList({
                 state === "next" && "bg-rp-accent-tint",
               )}
             >
-              <StateIcon
+              <Circle
                 size={24}
                 strokeWidth={LUCIDE_STROKE}
                 aria-hidden
-                className={cn("shrink-0", state === "upcoming" ? "text-rp-muted" : "text-rp-icon")}
+                className={cn("shrink-0", state === "next" ? "text-rp-icon" : "text-rp-muted")}
               />
-              <span className={cn("rp-row min-w-0 flex-1 truncate", state === "next" && "font-semibold")}>{name}</span>
+              <span
+                className={cn(
+                  "rp-row min-w-0 flex-1 truncate",
+                  state === "next" && "font-semibold",
+                  state === "past" && "text-rp-muted",
+                )}
+              >
+                {name}
+              </span>
               {/* Below 380 px the badge cut the name to "আ…"; the tinted, bold row (and aria-current) still mark it. */}
               {state === "next" ? <Badge className="hidden min-[380px]:inline-flex">{t("next")}</Badge> : null}
               <span
