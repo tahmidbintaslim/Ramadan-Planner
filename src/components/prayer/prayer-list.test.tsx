@@ -68,12 +68,13 @@ describe("PrayerList", () => {
     expect(screen.getByRole("list").textContent).not.toMatch(/[0-9]/);
   });
 
-  it("marks past rows with a check, the next row tinted with a পরবর্তী chip, upcoming with an empty circle", async () => {
+  it("shows past rows plain and muted (no tick: a passed time is not a prayed prayer), the next row tinted with a পরবর্তী chip", async () => {
     await renderList();
     expect(row("dhuhr").dataset.state).toBe("past");
     const pastIcon = row("dhuhr").querySelector("svg")?.getAttribute("class") ?? "";
-    expect(pastIcon).toContain("lucide-circle-check");
-    expect(pastIcon).toContain("text-rp-icon");
+    expect(pastIcon).not.toContain("lucide-circle-check");
+    expect(pastIcon).toContain("text-rp-muted");
+    expect(within(row("dhuhr")).getByText("যোহর").className).toContain("text-rp-muted");
     // Past times read secondary on the trailing edge, with tabular figures.
     const pastTime = within(row("dhuhr")).getByText("দুপুর ১২:১০");
     expect(pastTime.className).toContain("text-rp-muted");

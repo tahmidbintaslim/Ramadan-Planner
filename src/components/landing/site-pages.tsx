@@ -1,12 +1,12 @@
 import type { ComponentType, ReactNode } from "react";
-import { ArrowRight, Languages } from "lucide-react";
+import { ArrowRight, CalendarClock, Languages } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { buttonVariants } from "@/components/ui/button";
-import { BellIcon, CodeIcon, HeartIcon, TasbihIcon, ZakatIcon, AlertIcon, type IconProps } from "@/components/icons/islamic-icons";
+import { BellIcon, CodeIcon, HeartIcon, TasbihIcon, AlertIcon, type IconProps } from "@/components/icons/islamic-icons";
 import { SUPPORT_CONFIG, mailtoHref } from "@/config/support";
 import { cn } from "@/lib/utils";
-import { FEATURES, FeatureRow, IconTile, SectionHead, Ticks } from "./landing-page";
+import { IconTile, Ticks } from "./landing-page";
 import { MarketingShell, marketingSection, useStartHref } from "./marketing-shell";
 
 type Icon = ComponentType<IconProps> | ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
@@ -57,30 +57,32 @@ function StartBand() {
 const external = { rel: "noopener noreferrer", target: "_blank" } as const;
 const textLink = "rp-button mt-auto inline-flex min-h-11 items-center gap-2 self-start text-rp-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus";
 
-/** /features: the five feature demos (real screens) and the smaller tools. */
+/**
+ * /features: everything the app does, in four groups (the homepage already shows the five feature demos, so this
+ * page does not repeat them). The wording follows the store listing (docs/store-listing.md).
+ */
+const FEATURE_GROUPS = [
+  { key: "Times", Icon: CalendarClock, items: 4 },
+  { key: "Worship", Icon: TasbihIcon, items: 4 },
+  { key: "Reminders", Icon: BellIcon, items: 3 },
+  { key: "Privacy", Icon: Languages, items: 4 },
+] as const;
+
 export function FeaturesPage({ serverYear }: { serverYear: number }) {
-  const t = useTranslations("landing");
   const tM = useTranslations("marketing");
   return (
     <MarketingShell serverYear={serverYear}>
       <PageIntro title={tM("featuresTitle")} sub={tM("featuresSub")} />
       <section aria-label={tM("navFeatures")} className={marketingSection}>
-        <ul className="flex flex-col gap-16 regular:gap-24">
-          {FEATURES.map((f, i) => (
-            <FeatureRow key={f.key} f={f} index={i} t={t} />
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 medium:grid-cols-2 regular:gap-6">
+          {FEATURE_GROUPS.map(({ key, Icon, items }) => (
+            <li key={key} data-testid="feature-group" className="rp-reveal flex flex-col gap-4 rounded-rp-xl bg-rp-surface p-6">
+              <IconTile Icon={Icon} />
+              <h2 className="rp-headline text-rp-ink">{tM(`feat${key}Title`)}</h2>
+              <Ticks items={Array.from({ length: items }, (_, i) => tM(`feat${key}${i + 1}`))} />
+            </li>
           ))}
         </ul>
-      </section>
-      <section aria-labelledby="more-title" className="bg-rp-surface">
-        <div className={marketingSection}>
-          <SectionHead id="more-title" eyebrow={tM("moreEyebrow")} title={tM("moreTitle")} />
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 medium:grid-cols-2 regular:grid-cols-4 regular:gap-6 [&>li]:bg-rp-page">
-            <Card Icon={TasbihIcon} title={tM("toolTasbihTitle")} body={tM("toolTasbihBody")} />
-            <Card Icon={ZakatIcon} title={tM("toolZakatTitle")} body={tM("toolZakatBody")} />
-            <Card Icon={BellIcon} title={tM("toolRemindTitle")} body={tM("toolRemindBody")} />
-            <Card Icon={Languages} title={tM("toolLangTitle")} body={tM("toolLangBody")} />
-          </ul>
-        </div>
       </section>
       <StartBand />
     </MarketingShell>
