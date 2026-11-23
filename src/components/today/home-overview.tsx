@@ -119,7 +119,7 @@ export function HomeOverview({
   const timeZone = timings?.timezone ?? "Asia/Dhaka";
   const knownSource = !cached && timings?.source;
   const source = knownSource
-    ? (calcSource(timings.calc) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
+    ? (calcSource(timings.calc, timings.source) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
     : t("sourceUnverified");
   const sourceLine = knownSource ? tPrayer("source", { source }) : tPrayer("sampleSource", { source });
   const place = districtLabel ?? (timings ? districtOf(timings.location) : undefined);

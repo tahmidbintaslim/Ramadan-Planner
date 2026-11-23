@@ -79,7 +79,9 @@ async function run(request: Request): Promise<Response> {
     const parsed = calcFromSearchParams(searchParams);
     const calc = "calc" in parsed ? parsed.calc : {};
     const data = await fetchPrayerTimes(round(lat), round(lng), date, timezone, location, calc);
-    return json(data, { headers: { "Cache-Control": TIMINGS_CACHE_CONTROL } });
+    // A local fallback is cached briefly, so the CDN goes back to AlAdhan's times once it answers again.
+    const cacheControl = data.source === "local" ? "public, max-age=60, s-maxage=300" : TIMINGS_CACHE_CONTROL;
+    return json(data, { headers: { "Cache-Control": cacheControl } });
   } catch (error) {
     console.error("Prayer times fetch error:", error);
     return json({ error: "Failed to fetch prayer times" }, { status: 502 });

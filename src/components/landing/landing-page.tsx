@@ -212,7 +212,7 @@ export function LandingPage({ serverYear = new Date().getFullYear(), initialNow 
   const fresh = !home.cached && timings?.source;
   const source = tPrayer(fresh ? "source" : "sampleSource", {
     source: fresh
-      ? (calcSource(timings.calc) ?? tHome(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
+      ? (calcSource(timings.calc, timings.source) ?? tHome(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
       : tHome("sourceUnverified"),
   });
   const weekday = (() => {

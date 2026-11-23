@@ -181,9 +181,9 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
 
           <p className="rp-caption text-rp-muted print:text-black">
             {t("tableNote")}{" "}
-            {t("source", { source: calcSource(timetable?.calc) ?? calcSource({ method: 1, school: 1 })! })}
+            {t("source", { source: calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })! })}
             <span className="print:hidden"> · </span>
-            <ReportTimeLink source={calcSource(timetable?.calc) ?? calcSource({ method: 1, school: 1 })!} />
+            <ReportTimeLink source={calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })!} />
           </p>
 
           <div className="flex gap-3 print:hidden">

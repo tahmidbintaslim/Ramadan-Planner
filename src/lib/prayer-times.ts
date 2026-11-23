@@ -3,6 +3,7 @@ import { cleanAlAdhanTime, fastTimesFromAlAdhan } from "@/lib/fast-times";
 import { aladhanParams, resolveCalc, type CalcOptions } from "@/lib/calc-method";
 import type { PrayerTimes, TimingData } from "@/types/database";
 import { HIJRI_MONTHS_BN } from "./hijri-months";
+import { localTimingData } from "./local-prayer-times";
 import { getHijriAdjustmentParams, hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
 
 // AlAdhan API response types
@@ -101,14 +102,17 @@ export async function fetchPrayerTimes(
     if (cached) return cached;
 
     const url = `${ALADHAN_BASE}/${date}?latitude=${latitude}&longitude=${longitude}&${methodParams}&timezonestring=${encodeURIComponent(timezone)}${adjustmentParams}`;
-    const res = await cachedFetch(url, 86400); // cached 24h
-    if (!res.ok) {
-        throw new Error(`AlAdhan API error: ${res.status} ${res.statusText}`);
-    }
-
-    const json: AlAdhanResponse = await res.json();
-    if (json.code !== 200) {
-        throw new Error(`AlAdhan API returned code ${json.code}`);
+    let json: AlAdhanResponse;
+    try {
+        const res = await cachedFetch(url, 86400); // cached 24h
+        if (!res.ok) throw new Error(`AlAdhan API error: ${res.status} ${res.statusText}`);
+        json = await res.json();
+        if (json.code !== 200 || !json.data?.timings) throw new Error(`AlAdhan API returned code ${json.code}`);
+    } catch (error) {
+        // AlAdhan down or unreachable: calculate here instead (not cached, so the next request tries AlAdhan again).
+        console.warn("AlAdhan timings failed, using local calculation:", error);
+        const offset = hijriOffsetWithAdjust(country, calc.hijriAdjust);
+        return localTimingData(latitude, longitude, date, timezone, locationLabel, { ...calc, country }, offset);
     }
 
     const timings = json.data.timings;

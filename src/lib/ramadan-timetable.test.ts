@@ -91,3 +91,18 @@ describe("fetchRamadanTimetable", () => {
     expect(timetable.days.length).toBeGreaterThanOrEqual(29);
   });
 });
+
+describe("fetchRamadanTimetable when AlAdhan is down", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["an HTTP error", async () => new Response("down", { status: 503 })],
+    ["a network error", async () => { throw new TypeError("fetch failed"); }],
+  ])("calculates the month locally instead of failing on %s", async (_label, impl) => {
+    vi.stubGlobal("fetch", vi.fn(impl));
+    const timetable = await fetchRamadanTimetable(23.7, 90.3, "", "Asia/Dhaka", "Dhaka", { country: "BD" });
+    expect(timetable.source).toBe("local");
+    expect(timetable.days[0]).toMatchObject({ day: 1 });
+    expect(timetable.days[0].sehri).toMatch(/^\d{2}:\d{2}$/);
+  });
+});

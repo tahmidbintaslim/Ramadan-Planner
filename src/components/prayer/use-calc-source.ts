@@ -1,10 +1,18 @@
 import { useTranslations } from "@/i18n/use-intl";
 
-/** "AlAdhan · <method> · <Asr school>" in the UI language, for the method and school a response was calculated with. */
-export function useCalcSource(): (calc: { method: number; school: number } | undefined) => string | null {
+/**
+ * "AlAdhan · <method> · <Asr school>" in the UI language, for the method and school a response was calculated with;
+ * "Our calculation · …" when the server calculated it because AlAdhan was unreachable (source "local").
+ */
+export function useCalcSource(): (calc: { method: number; school: number } | undefined, source?: string) => string | null {
   const t = useTranslations("calc");
-  return (calc) =>
-    calc ? t("sourceLine", { method: t(`methods.m${calc.method}`), school: t(calc.school === 1 ? "hanafiAsr" : "standardAsr") }) : null;
+  return (calc, source) =>
+    calc
+      ? t(source === "local" ? "sourceLineLocal" : "sourceLine", {
+          method: t(`methods.m${calc.method}`),
+          school: t(calc.school === 1 ? "hanafiAsr" : "standardAsr"),
+        })
+      : null;
 }
 
 /** The method name alone. */
