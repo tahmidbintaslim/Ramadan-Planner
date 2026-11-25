@@ -52,6 +52,7 @@ export function useOnboardingGate(): GateDecision {
     if (next === "wait") return;
     decided.current = true;
     // Deciding is a response to external state (storage, cookie, the auth client) read after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(next);
     if (next === "onboard") void router.navigate({ to: "/welcome", replace: true });
     // `decide` reads only loading, user and timedOut (and storage).
