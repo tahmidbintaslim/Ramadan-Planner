@@ -5,9 +5,9 @@ test.use({ appLocale: "en", timezoneId: "Asia/Dhaka" });
 test("Quran advances when a recitation ends", async ({ page }) => {
   await page.addInitScript(() => {
     // Use the real media element and its events without fetching an audio file.
-    window.Audio = function Audio() {
-      return document.createElement("audio");
-    } as typeof Audio;
+    window.Audio = new Proxy(window.Audio, {
+      construct: (Audio) => new Audio(),
+    });
     HTMLMediaElement.prototype.play = async function () {
       (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation = this;
       this.dispatchEvent(new Event("play"));
