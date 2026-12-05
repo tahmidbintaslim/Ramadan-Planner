@@ -79,12 +79,11 @@ export function LocationPrayerCard() {
               aria-expanded={methodsOpen}
               aria-controls="calc-method-list"
               onClick={() => setMethodsOpen((v) => !v)}
-              className={ROW}
+              className={cn(ROW, "gap-2 sm:gap-4")}
             >
-              <span className="shrink-0">{t("method")}</span>
-              {/* The label keeps its width; the long method name takes the rest and truncates (#49). */}
-              <span className="rp-small min-w-0 flex-1 truncate text-end text-rp-muted" data-testid="calc-method-value">
-                {methodName(method)}
+              <span className="min-w-0 flex-1 break-words">{t("method")}</span>
+              <span className="rp-small min-w-0 flex-1 break-words text-end text-rp-muted" data-testid="calc-method-value">
+                {method === 1 ? t("karachiShort") : methodName(method)}
               </span>
               <ChevronRight
                 size={20}

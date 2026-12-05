@@ -129,7 +129,7 @@ export function HomeOverview({
   const loading = !(timings && phaseTimings) && status !== "error";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 min-[1000px]:max-w-none">
       {/* Large Title (regular); below 835px the header carries the place and date, so the title is read only. */}
       <div className="sr-only min-[1000px]:not-sr-only min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-1">
         <h1 className="rp-large-title text-rp-ink">{tToday("title")}</h1>

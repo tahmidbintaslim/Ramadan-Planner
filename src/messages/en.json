@@ -1225,6 +1225,7 @@
         "sourceLine": "AlAdhan · {method} · {school}",
         "sourceLineLocal": "Our calculation · {method} · {school}",
         "back": "Back",
+        "karachiShort": "Karachi",
         "methods": {
             "m1": "Karachi (University of Islamic Sciences)",
             "m2": "ISNA (North America)",
@@ -1329,7 +1330,7 @@
         "featPrivacy1": "Bengali first, with English; light and dark",
         "featPrivacy2": "No account needed: as a guest, your data stays on your phone",
         "featPrivacy3": "Download or delete your data at any time from Settings",
-        "featPrivacy4": "Free, with no ads; works offline after the first visit"
+        "featPrivacy4": "Free, with no ads"
     },
     "privacy": {
         "title": "Privacy",
