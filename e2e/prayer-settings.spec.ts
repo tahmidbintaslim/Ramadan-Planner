@@ -16,17 +16,18 @@ test("method, Asr and Hijri adjustment are saved and sent with the timings reque
   await visit(page, "/settings");
   const card = page.getByTestId("location-prayer-card");
   await expect(card.getByText("Location & prayer times")).toBeVisible();
-  await expect(card.getByTestId("calc-method-value")).toHaveText("Karachi (University of Islamic Sciences)");
+  await expect(card.getByTestId("calc-method-value")).toHaveText("Karachi");
   await expect(card.getByTestId("calc-asr").getByRole("button", { name: "Hanafi" })).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByText("Times from AlAdhan")).toBeVisible();
   // The device-zone default (Bangladesh → Karachi) must not differ between the server HTML and hydration (React #418).
   expect(appErrors()).toEqual([]);
-  // The label and the long method name never overlap (#49).
+  // The label and the method name never overlap (#49).
   const label = (await card.getByRole("button", { name: /Calculation method/ }).locator("span").first().boundingBox())!;
   const value = (await card.getByTestId("calc-method-value").boundingBox())!;
   expect(label.x + label.width).toBeLessThanOrEqual(value.x + 1);
 
   await card.getByRole("button", { name: /Calculation method/ }).click();
+  await expect(card.getByRole("radio", { name: "Karachi (University of Islamic Sciences)" })).toBeVisible();
   await card.getByRole("radio", { name: /Muslim World League/ }).click();
   await expect(card.getByRole("radio", { name: /Muslim World League/ })).toHaveAttribute("aria-checked", "true");
   await card.getByTestId("calc-asr").getByRole("button", { name: "Standard" }).click();
@@ -41,3 +42,33 @@ test("method, Asr and Hijri adjustment are saved and sent with the timings reque
   await expect.poll(() => urls.some((u) => /cc=BD&method=3&school=0&hadj=1/.test(u))).toBe(true);
   await expect(page.getByText("AlAdhan · Karachi (University of Islamic Sciences) · Hanafi Asr").first()).toBeVisible();
 });
+
+for (const appLocale of ["en", "bn"] as const) {
+  test.describe(appLocale, () => {
+    test.use({ appLocale });
+    for (const scale of [100, 150]) {
+      test(`calculation method stays readable at ${scale}%`, async ({ page }) => {
+        await page.addInitScript((fontScale) => localStorage.setItem("ramadan-planner-font-size", String(fontScale)), scale);
+        await page.setViewportSize({ width: 320, height: 844 });
+        await visit(page, "/settings");
+        const value = page.getByTestId("calc-method-value");
+        await expect(value).toBeVisible();
+        const row = value.locator("..");
+        const label = row.locator("span").first();
+        await expect(label).toHaveCSS("font-size", `${17 * scale / 100}px`);
+        await expect(value).toHaveCSS("font-size", `${15 * scale / 100}px`);
+        await row.click();
+        const longMethod = page.getByRole("radio", { name: appLocale === "en" ? /Muslims of Russia/ : /রাশিয়ার/ });
+        await longMethod.click();
+        await expect(value).toHaveText((await longMethod.innerText()).trim());
+        for (const width of [320, 360, 390, 430]) {
+          await page.setViewportSize({ width, height: 844 });
+          const [l, v] = await Promise.all([label.boundingBox(), value.boundingBox()]);
+          expect(l!.x + l!.width).toBeLessThanOrEqual(v!.x);
+          expect(v!.width).toBeGreaterThan(16);
+          await expect.poll(() => value.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        }
+      });
+    }
+  });
+}
