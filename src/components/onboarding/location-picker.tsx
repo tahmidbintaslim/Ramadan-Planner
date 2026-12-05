@@ -61,8 +61,6 @@ export function useLocationPicker({ onSubmit, submitOnRowTap }: { onSubmit?: (lo
     const stored = readStoredLocation();
     if (!stored || stored.kind === "default") return;
     const d = districtById(stored.districtId);
-    // Reading the device's storage after mount (see above) is a response to external state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setChoice(stored);
     if (!d && stored.label) setQuery(stored.label);
     // A popular district shows as the checked row; any other is named in the field.
@@ -77,8 +75,6 @@ export function useLocationPicker({ onSubmit, submitOnRowTap }: { onSubmit?: (lo
   const searchable = open && trimmed.length >= 2 && !(choice?.kind === "city" && choice.label === query);
   useEffect(() => {
     if (!searchable) {
-      // Resetting the search when the field stops being searchable; the lookup itself is external (network).
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCityStatus("idle");
       setCities([]);
       return;

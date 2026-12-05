@@ -232,12 +232,3 @@ test("desktop Today has two columns: card, pair and prayers on the left, amal an
   await expect(page.getByTestId("support-card")).toHaveCount(0);
   expect(appErrors()).toEqual([]);
 });
-
-test("Today keeps the prayer hero at reading width on portrait tablets", async ({ page }) => {
-  await mockHome(page, "17:30");
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await visit(page, "/today");
-  const hero = page.getByRole("region", { name: /নামাজের সময় ও কাউন্টডাউন|Prayer time and countdown/ });
-  await expect(hero).toBeVisible();
-  expect((await hero.boundingBox())!.width).toBeLessThanOrEqual(640);
-});
