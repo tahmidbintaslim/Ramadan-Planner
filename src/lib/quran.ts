@@ -46,6 +46,14 @@ export interface ReciterInfo {
 // ── External API base (used only by seed script & fallback) ─
 
 export const QURAN_API_BASE = "https://quranapi.pages.dev/api";
+/**
+ * The English and Bengali translations shown are Saheeh International and
+ * Muhiuddin Khan, from Tanzil (free for non-commercial use with credit). The
+ * fallback takes them from api.alquran.cloud, which serves the same editions;
+ * quranapi.pages.dev carries a different, copyrighted English translation.
+ */
+export const TRANSLATIONS_API = "https://api.alquran.cloud/v1/surah";
+export const TRANSLATION_EDITIONS = { english: "en.sahih", bengali: "bn.bengali" } as const;
 
 // ── In-memory cache (server-side, per-instance) ──────────
 
@@ -318,7 +326,32 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
         const res = await cachedFetch(`${QURAN_API_BASE}/${surahNumber}.json`, 604800);
         if (!res.ok) return null;
         const data: ExtSurahDetail = await res.json();
-        return mapExternalSurah(surahNumber, data);
+        const surah = mapExternalSurah(surahNumber, data);
+        if (!surah) return null;
+        // Translations come only from the licensed editions; without them the reader shows Arabic only.
+        const tr = await fetchTranslations(surahNumber);
+        surah.ayahs = surah.ayahs.map((a, i) => ({
+            ...a,
+            textEnglish: tr?.english[i] ?? "",
+            textBengali: tr?.bengali[i] ?? "",
+        }));
+        return surah;
+    } catch {
+        return null;
+    }
+}
+
+type AlQuranEditions = { data?: { edition?: { identifier?: string }; ayahs?: { text?: string }[] }[] };
+
+async function fetchTranslations(surahNumber: number): Promise<{ english: string[]; bengali: string[] } | null> {
+    try {
+        const ids = `${TRANSLATION_EDITIONS.english},${TRANSLATION_EDITIONS.bengali}`;
+        const res = await cachedFetch(`${TRANSLATIONS_API}/${surahNumber}/editions/${ids}`, 604800);
+        if (!res.ok) return null;
+        const body: AlQuranEditions = await res.json();
+        const texts = (id: string) =>
+            (body.data?.find((e) => e.edition?.identifier === id)?.ayahs ?? []).map((a) => a.text ?? "");
+        return { english: texts(TRANSLATION_EDITIONS.english), bengali: texts(TRANSLATION_EDITIONS.bengali) };
     } catch {
         return null;
     }

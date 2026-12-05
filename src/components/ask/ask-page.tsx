@@ -125,6 +125,7 @@ export function AskPage() {
             ) : (
               state.matches.map((m) => <AskResultCard key={m.id} match={m} />)
             )}
+            <p className="rp-caption text-rp-muted">{t("sources")}</p>
           </>
         ) : null}
       </section>
