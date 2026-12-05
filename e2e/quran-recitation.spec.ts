@@ -42,6 +42,12 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await translations.last().evaluate((element) => element.scrollIntoView({ block: "center" }));
   const [translationBox, barBox] = await Promise.all([translations.last().boundingBox(), bar.boundingBox()]);
   expect(translationBox!.y + translationBox!.height).toBeLessThanOrEqual(barBox!.y);
+  const lastTranslation = page.locator("[id^='ayah-'] p[lang='bn']").last();
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect.poll(async () => {
+    const [last, dock] = await Promise.all([lastTranslation.boundingBox(), bar.boundingBox()]);
+    return dock!.y - last!.y - last!.height;
+  }).toBeGreaterThanOrEqual(0);
   await bar.getByRole("button", { name: "Listen to recitation" }).click();
   await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
   await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("ended")));

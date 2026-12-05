@@ -14,7 +14,7 @@ You can use the app as a guest, with your data kept in the browser, or sign in t
 | --- | --- | --- |
 | [![Landing page in Bengali with the "start free" and "see live demo" buttons](docs/images/landing.png)](docs/images/landing.png) | [![Dashboard showing the days until Ramadan, today's prayer, sehri and iftar times for Dhaka, and the iftar countdown](docs/images/dashboard.png)](docs/images/dashboard.png) | [![Surah Al-Fatiha with Arabic text, Bengali and English translations and a recitation player](docs/images/quran-reader.png)](docs/images/quran-reader.png) |
 
-Screenshots taken from the live demo on 2026-10-25.
+Historical captures from October 2026. The Dashboard has since been replaced by Today and Amal.
 
 ### Guest walk-through
 
@@ -64,7 +64,7 @@ flowchart LR
   app["TanStack Start app on Vercel<br/>pages, server functions, API routes"]
   clerk["Clerk<br/>sign-in"]
   db[("Supabase Postgres")]
-  prayer["AlAdhan API<br/>(IslamicAPI when a key is set)"]
+  prayer["AlAdhan API<br/>Local calculation when unreachable"]
   quran["quranapi.pages.dev<br/>Quran fallback"]
   google["Google Calendar API"]
   cron["Scheduler, every 5 min<br/>(not set up; GitHub Actions<br/>runs hours apart here)"]

@@ -53,12 +53,20 @@ for (const appLocale of ["en", "bn"] as const) {
         await visit(page, "/settings");
         const value = page.getByTestId("calc-method-value");
         await expect(value).toBeVisible();
-        const label = value.locator("..").locator("span").first();
+        const row = value.locator("..");
+        const label = row.locator("span").first();
+        await expect(label).toHaveCSS("font-size", `${17 * scale / 100}px`);
+        await expect(value).toHaveCSS("font-size", `${15 * scale / 100}px`);
+        await row.click();
+        const longMethod = page.getByRole("radio", { name: appLocale === "en" ? /Muslims of Russia/ : /রাশিয়ার/ });
+        await longMethod.click();
+        await expect(value).toHaveText((await longMethod.innerText()).trim());
         for (const width of [320, 360, 390, 430]) {
           await page.setViewportSize({ width, height: 844 });
           const [l, v] = await Promise.all([label.boundingBox(), value.boundingBox()]);
           expect(l!.x + l!.width).toBeLessThanOrEqual(v!.x);
           expect(v!.width).toBeGreaterThan(16);
+          await expect.poll(() => value.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
         }
       });
     }

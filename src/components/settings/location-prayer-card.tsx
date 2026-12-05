@@ -81,8 +81,8 @@ export function LocationPrayerCard() {
               onClick={() => setMethodsOpen((v) => !v)}
               className={cn(ROW, "gap-2 sm:gap-4")}
             >
-              <span className="min-w-0 flex-1 break-words">{t("method")}</span>
-              <span className="rp-small min-w-0 flex-1 break-words text-end text-rp-muted" data-testid="calc-method-value">
+              <span className="min-w-0 flex-1 break-words text-[1.0625rem]/[1.5]">{t("method")}</span>
+              <span className="min-w-0 flex-1 break-words text-end text-[0.9375rem]/[1.5] text-rp-muted" data-testid="calc-method-value">
                 {method === 1 ? t("karachiShort") : methodName(method)}
               </span>
               <ChevronRight
