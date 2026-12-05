@@ -1,6 +1,7 @@
 // Server-only handler for GET /api/quran, ported from src/app/api/quran/route.ts.
 import "@tanstack/react-start/server-only";
 import { guarded, json } from "./http";
+import { hasCompleteSurahTranslations } from "@/lib/quran-translation-cache";
 
 export const QURAN_CACHE_LONG = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
 const NO_STORE = "no-store";
@@ -26,7 +27,7 @@ async function run(request: Request): Promise<Response> {
 
   try {
     // Lazy import: a broken Prisma/DB config is caught below too
-    const { fetchSurahList, fetchSurah, fetchReciters, hasCompleteSurahTranslations } = await import("@/lib/quran");
+    const { fetchSurahList, fetchSurah, fetchReciters } = await import("@/lib/quran");
 
     // GET /api/quran?reciters=true → reciter list
     if (recitersOnly === "true") {

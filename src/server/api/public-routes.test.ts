@@ -162,11 +162,16 @@ describe("GET /api/ramadan-timetable", () => {
 describe("GET /api/quran", () => {
   it("surah list, single surah and reciters: 200 with the long Cache-Control", async () => {
     m.fetchSurahList.mockResolvedValue([{ surahNo: 1 }]);
-    m.fetchSurah.mockResolvedValue({ surahNo: 2, ayahs: [] });
+    const surah = {
+      surahNo: 2,
+      totalAyah: 1,
+      ayahs: [{ ayahNo: 1, textEnglish: "English text", textBengali: "বাংলা লেখা" }],
+    };
+    m.fetchSurah.mockResolvedValue(surah);
     m.fetchReciters.mockResolvedValue([{ id: "1" }]);
     for (const [path, body] of [
       ["/api/quran", [{ surahNo: 1 }]],
-      ["/api/quran?surah=2", { surahNo: 2, ayahs: [] }],
+      ["/api/quran?surah=2", surah],
       ["/api/quran?reciters=true", [{ id: "1" }]],
     ] as const) {
       const res = await handleQuran(req(path));
