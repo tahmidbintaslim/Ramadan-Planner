@@ -71,8 +71,6 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
   const [bothTranslations, setBothTranslations] = useState(false);
   useEffect(() => {
     try {
-      // Reading the device's storage after mount (server and first client render agree) is a response to external state.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBothTranslations(localStorage.getItem(BOTH_TRANSLATIONS_KEY) === "1");
     } catch {
       /* storage blocked: keep the default */
@@ -246,8 +244,6 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
   */
 
   // ── Audio recitation (from DB audio URLs) ──────────────
-  // Auto-advance calls the latest playAudioAyah through this ref (a callback cannot reference itself while declared).
-  const playAudioAyahRef = useRef<((ayah: QuranAyah) => void) | null>(null);
   const playAudioAyah = useCallback(
     (ayah: QuranAyah, reciterId: string = selectedReciter) => {
       if (audioRef.current) {
@@ -279,7 +275,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
             (a) => a.ayahNo === ayah.ayahNo + 1,
           );
           if (nextAyah) {
-            playAudioAyahRef.current?.(nextAyah);
+            playAudioAyah(nextAyah);
           } else {
             setIsPlayingAudio(false);
             setIsAudioPaused(false);
@@ -310,9 +306,6 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
     },
     [surah, scrollToAyah, selectedReciter],
   );
-  useEffect(() => {
-    playAudioAyahRef.current = playAudioAyah;
-  }, [playAudioAyah]);
 
   const pauseAudio = useCallback(() => {
     if (audioRef.current && !audioRef.current.paused) {
