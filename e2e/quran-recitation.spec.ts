@@ -1,0 +1,49 @@
+import { test, expect, visit } from "./fixtures";
+
+test.use({ appLocale: "en", timezoneId: "Asia/Dhaka" });
+
+test("Quran advances when a recitation ends", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Use the real media element and its events without fetching an audio file.
+    window.Audio = function Audio() {
+      return document.createElement("audio");
+    } as typeof Audio;
+    HTMLMediaElement.prototype.play = async function () {
+      (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation = this;
+      this.dispatchEvent(new Event("play"));
+    };
+    HTMLMediaElement.prototype.pause = function () {};
+  });
+  const ayahs = [1, 2].map((ayahNo) => ({
+    ayahNo, textArabic: "بِسْمِ ٱللَّهِ", textArabicClean: "بسم الله",
+    textEnglish: "English translation", textBengali: "বাংলা অনুবাদ",
+    audio: { "1": { reciter: "R", url: "data:,", originalUrl: "data:," } },
+  }));
+  await page.route(/\/api\/quran\?surah=1$/, (route) => route.fulfill({ json: {
+    surahNo: 1, nameArabic: "الفاتحة", nameArabicLong: "سورة الفاتحة",
+    nameEnglish: "Al-Faatiha", nameTranslation: "The Opening", nameBengali: "আল-ফাতিহা",
+    revelationPlace: "Mecca", totalAyah: 2, audio: {}, ayahs,
+  } }));
+  // The reader fetches only audio links when the server has already rendered the text.
+  await page.route(/\/api\/quran\?surah=1&audioReciter=[^&]+$/, (route) =>
+    route.fulfill({ json: { 1: ayahs[0].audio["1"], 2: ayahs[1].audio["1"] } }),
+  );
+  await page.route(/\/api\/quran\?reciters=true$/, (route) => route.fulfill({ json: [{ id: 1, name: "R" }] }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page, "/quran/1");
+  const bar = page.locator("[data-quran-audio-bar]");
+  const firstAyah = page.locator("#ayah-1");
+  await expect(firstAyah.locator("p[lang='en']")).toBeVisible();
+  await expect(firstAyah.locator("p[lang='bn']")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Show both translations" }).click();
+  const translations = firstAyah.locator("p[lang='en'], p[lang='bn']");
+  await expect(translations).toHaveCount(2);
+  await expect(translations.first()).toHaveAttribute("lang", "en");
+  await translations.last().evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const [translationBox, barBox] = await Promise.all([translations.last().boundingBox(), bar.boundingBox()]);
+  expect(translationBox!.y + translationBox!.height).toBeLessThanOrEqual(barBox!.y);
+  await bar.getByRole("button", { name: "Listen to recitation" }).click();
+  await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
+  await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("ended")));
+  await expect(bar.getByText(/^Ayah 2 /)).toBeVisible();
+});
