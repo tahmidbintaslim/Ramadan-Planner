@@ -26,20 +26,19 @@ Recorded on 2026-10-26 with Playwright against the live demo, as a guest (no sig
 
 What this branch ships (the live demo may lag behind it; see [Status](#status)):
 
-- **আজ (Today):** the next prayer and its countdown, Sehri and Iftar, the five prayer times, one sourced card for the moment (the sehri niyyah, the iftar dua, or the day's ayah) and a link to today's amal. Times come from the AlAdhan API (Karachi method, Hanafi Asr) for the district chosen at first run; IslamicAPI is used first when a key is set. Every time follows the 12-hour or 24-hour setting.
+- **আজ (Today):** the next prayer and its countdown, Sehri and Iftar, the five prayer times, one sourced card for the moment (the sehri niyyah, the iftar dua, or the day's ayah) and a link to today's amal. The app uses AlAdhan with the calculation method and Asr school for the selected location. If AlAdhan is unreachable, the server calculates the times locally. Every time follows the 12-hour or 24-hour setting.
 - **সময়সূচি (Sehri & Iftar Timetable):** the 30-day timetable for the stored district, or Dhaka (Asia/Dhaka) when none is stored; print and share. Outside Ramadan it shows the next one.
 - **আমল (Amal):** today's checklist by time of day, the salah tracker (five prayers), Quran khatm progress, your own goals and an optional Ramadan journal. In the last ten nights it switches to the night view with the odd nights and the Laylatul Qadr dua.
 - **কুরআন (Quran):** 114 surahs with Arabic (Amiri Quran), Bengali and English text and recitation audio, with "pick up from here". It reads from the database and falls back to [quranapi.pages.dev](https://quranapi.pages.dev).
 - **দোয়া ও যিকির (Duas & Adhkar):** the sehri niyyah, the iftar dua and the Laylatul Qadr dua with Arabic, transliteration, meaning and source.
-- Digital tasbih, the zakat calculator (you enter the nisab at today's gold or silver price; the app assumes none), prayer and Sehri/Iftar reminders (private ICS feed, Google Calendar sync, web push), Sadaqah & Support, and admin announcements.
+- Digital tasbih, the zakat calculator (you enter the nisab at today's gold or silver price; the app assumes none), prayer and Sehri/Iftar reminders (private ICS feed, Google Calendar sync, web push), Sadaqah & Support, announcements under More with a notice on Today, and Quran and hadith search on /ask.
 - Bengali first, English second; light, night and auto themes; text size ("লেখা ও থিম").
 
 Hidden until they work (`src/config/features.ts`; reachable only by URL, as a "coming soon" page, noindex): Hadith, Islamic Books, Islamic Quiz.
 
 Limitations:
 
-- Your progress is saved on this device for guests (or in your account when signed in). Times and Quran pages you have already opened keep working offline; anything new needs a connection.
-- Announcements have no place on the screens yet (the old dashboard that showed them is retired).
+- Your progress is saved on this device for guests (or in your account when signed in). Cached timings may still be available in an open tab. Opening or reloading a page offline shows the offline screen, including for Quran and Duas.
 - The niyyah and iftar dua Arabic lines are pending scholar review (marked in `src/lib/duas.ts`).
 
 ### Credits
