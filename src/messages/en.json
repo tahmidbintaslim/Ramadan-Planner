@@ -1369,7 +1369,8 @@
         },
         "results": "Results",
         "notice": "These are stored texts found by meaning, not a fatwa. For a ruling, ask a scholar.",
-        "sources": "Quran: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil. Hadith: hadith-api, public domain.",
+        "sources": "Quran: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil.",
+        "hadithSource": "Hadith source: hadith-api.",
         "empty": "Nothing found. Try wording your question differently.",
         "error": {
             "network": "Could not search. Check your connection and try again.",

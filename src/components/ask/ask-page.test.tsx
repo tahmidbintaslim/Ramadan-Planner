@@ -60,6 +60,7 @@ describe("AskPage", () => {
     ask("ধৈর্য");
 
     expect(await screen.findByText(/কোনো ফতোয়া নয়/)).toBeInTheDocument();
+    expect(screen.getByText(/তানযিল থেকে/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(PEACE_API_URL, expect.objectContaining({ method: "POST" }));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ query: "ধৈর্য", kinds: ["quran", "hadith"], limit: 6 });
 
@@ -76,6 +77,19 @@ describe("AskPage", () => {
     expect(within(hadith).getByText("Whoever tries to be patient")).toBeInTheDocument();
     expect(within(hadith).getByText("وَمَنْ يَتَصَبَّرْ")).toHaveAttribute("dir", "rtl");
     expect(within(hadith).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("only credits Quran translations when Quran translation text is returned", async () => {
+    stubFetch({ matches: [MATCHES[1]] });
+    render(
+      <WithIntl>
+        <AskPage />
+      </WithIntl>,
+    );
+    ask("ধৈর্য");
+    expect(await screen.findByTestId("ask-result-h:malik:7")).toBeInTheDocument();
+    expect(screen.queryByText(/তানযিল থেকে/)).not.toBeInTheDocument();
+    expect(screen.getByText(/হাদিসের উৎস: hadith-api/)).toBeInTheDocument();
   });
 
   it("says when the API is rate limited", async () => {

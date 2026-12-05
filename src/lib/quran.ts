@@ -38,6 +38,12 @@ export interface SurahDetail extends SurahInfo {
     ayahs: QuranAyah[];
 }
 
+/** A complete chapter can use the long cache lifetime. Retry partial text on the next request. */
+export function hasCompleteSurahTranslations({ ayahs, totalAyah }: SurahDetail): boolean {
+    return ayahs.length > 0 && ayahs.length === totalAyah &&
+        ayahs.every((ayah, index) => ayah.ayahNo === index + 1 && ayah.textEnglish?.trim() && ayah.textBengali?.trim());
+}
+
 export interface ReciterInfo {
     id: number;
     name: string;
@@ -158,7 +164,7 @@ export async function fetchSurah(surahNumber: number): Promise<SurahDetail | nul
         })),
     };
 
-    setCache(cacheKey, detail);
+    if (hasCompleteSurahTranslations(detail)) setCache(cacheKey, detail);
     return detail;
 }
 
@@ -323,17 +329,18 @@ export function mapExternalSurah(
 
 async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | null> {
     try {
+        const translations = fetchTranslations(surahNumber);
         const res = await cachedFetch(`${QURAN_API_BASE}/${surahNumber}.json`, 604800);
         if (!res.ok) return null;
         const data: ExtSurahDetail = await res.json();
         const surah = mapExternalSurah(surahNumber, data);
         if (!surah) return null;
         // Translations come only from the licensed editions; without them the reader shows Arabic only.
-        const tr = await fetchTranslations(surahNumber);
-        surah.ayahs = surah.ayahs.map((a, i) => ({
+        const tr = await translations;
+        surah.ayahs = surah.ayahs.map((a) => ({
             ...a,
-            textEnglish: tr?.english[i] ?? "",
-            textBengali: tr?.bengali[i] ?? "",
+            textEnglish: tr?.english.get(a.ayahNo) ?? "",
+            textBengali: tr?.bengali.get(a.ayahNo) ?? "",
         }));
         return surah;
     } catch {
@@ -341,16 +348,23 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
     }
 }
 
-type AlQuranEditions = { data?: { edition?: { identifier?: string }; ayahs?: { text?: string }[] }[] };
+type AlQuranEditions = {
+    data?: { edition?: { identifier?: string }; ayahs?: { numberInSurah: number; text?: string }[] }[];
+};
+type SurahTranslations = { english: Map<number, string>; bengali: Map<number, string> };
 
-async function fetchTranslations(surahNumber: number): Promise<{ english: string[]; bengali: string[] } | null> {
+async function fetchTranslations(surahNumber: number): Promise<SurahTranslations | null> {
     try {
         const ids = `${TRANSLATION_EDITIONS.english},${TRANSLATION_EDITIONS.bengali}`;
-        const res = await cachedFetch(`${TRANSLATIONS_API}/${surahNumber}/editions/${ids}`, 604800);
+        // A successful HTTP response can still be missing one edition. Retry those payloads promptly.
+        const res = await cachedFetch(`${TRANSLATIONS_API}/${surahNumber}/editions/${ids}`, 60);
         if (!res.ok) return null;
         const body: AlQuranEditions = await res.json();
-        const texts = (id: string) =>
-            (body.data?.find((e) => e.edition?.identifier === id)?.ayahs ?? []).map((a) => a.text ?? "");
+        // Match by ayah number so a missing entry never shifts the following translations.
+        const texts = (id: string) => new Map(
+            (body.data?.find((edition) => edition.edition?.identifier === id)?.ayahs ?? [])
+                .map((ayah) => [ayah.numberInSurah, ayah.text ?? ""]),
+        );
         return { english: texts(TRANSLATION_EDITIONS.english), bengali: texts(TRANSLATION_EDITIONS.bengali) };
     } catch {
         return null;

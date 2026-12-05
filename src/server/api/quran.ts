@@ -26,7 +26,7 @@ async function run(request: Request): Promise<Response> {
 
   try {
     // Lazy import: a broken Prisma/DB config is caught below too
-    const { fetchSurahList, fetchSurah, fetchReciters } = await import("@/lib/quran");
+    const { fetchSurahList, fetchSurah, fetchReciters, hasCompleteSurahTranslations } = await import("@/lib/quran");
 
     // GET /api/quran?reciters=true → reciter list
     if (recitersOnly === "true") {
@@ -66,7 +66,8 @@ async function run(request: Request): Promise<Response> {
         );
         return json(audio, { headers: { "Cache-Control": QURAN_CACHE_LONG } });
       }
-      return json(data, { headers: { "Cache-Control": QURAN_CACHE_LONG } });
+      const complete = hasCompleteSurahTranslations(data);
+      return json(data, { headers: { "Cache-Control": complete ? QURAN_CACHE_LONG : NO_STORE } });
     }
 
     // GET /api/quran → surah list (metadata)
