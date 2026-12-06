@@ -17,7 +17,8 @@ Implemented endpoints:
 - `GET /api/ramadan`
 - `GET /api/ramadan-timetable`
 - `GET /api/quran`, `?surah=1..114`, `?reciters=true`: reads the database and falls back to quranapi.pages.dev when it is empty or unreachable; `503` only when both fail
-- `GET /api/daily-content?day=1..30`: `404` when the day has no content, `503` when the database is unreachable
+- `GET /api/daily-content?day=1..30`: `404 feature_disabled` with `Cache-Control: no-store` while the
+  feature is off. When enabled, `404` when the day has no content, `503` when the database is unreachable
 
 Reminders/Integrations:
 

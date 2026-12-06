@@ -1,5 +1,6 @@
 // Server-only handler for GET /api/daily-content, ported from src/app/api/daily-content/route.ts.
 import "@tanstack/react-start/server-only";
+import { featureOn } from "@/config/features";
 import { guarded, json } from "./http";
 
 export const DAILY_CONTENT_CACHE_CONTROL = "public, s-maxage=3600, stale-while-revalidate=86400";
@@ -16,6 +17,11 @@ export function handleDailyContent(request: Request): Promise<Response> {
 }
 
 async function run(request: Request): Promise<Response> {
+  // The UI hides this feature until its content has been reviewed. Direct requests must do the same.
+  if (!featureOn("dailyContent")) {
+    return errorResponse(404, "feature_disabled", "Daily content is not available");
+  }
+
   const dayParam = new URL(request.url).searchParams.get("day");
   const day = Number.parseInt(dayParam ?? "1", 10);
 
