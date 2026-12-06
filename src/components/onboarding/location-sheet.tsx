@@ -37,6 +37,8 @@ export function LocationSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
+        // Let the closed modal release its overlay immediately so a fast reopen is not dismissed.
+        animateExit={false}
         onCloseAutoFocus={(e) => {
           const el = opener.current;
           if (el?.isConnected && el.offsetParent !== null) {
