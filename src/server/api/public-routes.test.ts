@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as features from "@/config/features";
 
 // Expected header values copied from the Next handlers in src/app/api/**/route.ts (not from the new constants),
 // so a drift in the port fails here.
@@ -42,6 +43,9 @@ const LEAK = /prisma|127\.0\.0\.1|5432|ECONNREFUSED|secret/i;
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("GET /api/timings", () => {
@@ -232,7 +236,26 @@ describe("GET /api/quran", () => {
 describe("GET /api/daily-content", () => {
   const row = { day: 3, ayahAr: "a", ayahBn: "b" };
 
-  it("200 with { ok, data } and Cache-Control; default day 1", async () => {
+  it("404 no-store without a database read when daily content is disabled", async () => {
+    vi.spyOn(features, "featureOn").mockReturnValue(false);
+    m.findUnique.mockResolvedValue({ day: 2, ayahEn: "unreviewed fixture" });
+
+    for (const query of ["", "?day=2", "?day=30", "?day=31"]) {
+      const res = await handleDailyContent(req(`/api/daily-content${query}`));
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(await res.json()).toEqual({
+        ok: false,
+        error: { code: "feature_disabled", message: "Daily content is not available" },
+      });
+    }
+
+    expect(features.featureOn).toHaveBeenCalledWith("dailyContent");
+    expect(m.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("when enabled: 200 with { ok, data } and Cache-Control; default day 1", async () => {
+    vi.spyOn(features, "featureOn").mockReturnValue(true);
     m.findUnique.mockResolvedValue(row);
     const res = await handleDailyContent(req("/api/daily-content?day=3"));
     expect(res.status).toBe(200);
@@ -243,7 +266,8 @@ describe("GET /api/daily-content", () => {
     expect(m.findUnique.mock.calls[1][0].where).toEqual({ day: 1 });
   });
 
-  it("400 invalid_day, 404 not_found, 503 unavailable: all no-store, no leak", async () => {
+  it("when enabled: 400 invalid_day, 404 not_found, 503 unavailable; all no-store, no leak", async () => {
+    vi.spyOn(features, "featureOn").mockReturnValue(true);
     const bad = await handleDailyContent(req("/api/daily-content?day=31"));
     expect(bad.status).toBe(400);
     expect(bad.headers.get("Cache-Control")).toBe("no-store");
