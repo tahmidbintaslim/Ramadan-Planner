@@ -14,7 +14,7 @@ You can use the app as a guest, with your data kept in the browser, or sign in t
 | --- | --- | --- |
 | [![Landing page in Bengali with the "start free" and "see live demo" buttons](docs/images/landing.png)](docs/images/landing.png) | [![Dashboard showing the days until Ramadan, today's prayer, sehri and iftar times for Dhaka, and the iftar countdown](docs/images/dashboard.png)](docs/images/dashboard.png) | [![Surah Al-Fatiha with Arabic text, Bengali and English translations and a recitation player](docs/images/quran-reader.png)](docs/images/quran-reader.png) |
 
-Historical captures from October 2026. The Dashboard has since been replaced by Today and Amal.
+The landing and Dashboard captures are from October 2026. The Dashboard has since been replaced by Today and Amal. The Quran reader capture is from the December 2026 translation preview.
 
 ### Guest walk-through
 

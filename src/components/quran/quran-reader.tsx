@@ -421,6 +421,9 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           <p className="text-sm text-muted-foreground">
             {surah.nameEnglish} — {surah.nameTranslation}
           </p>
+          {surah.ayahs.some((ayah) => ayah.textEnglish?.trim() || ayah.textBengali?.trim()) ? (
+            <p className="text-xs text-muted-foreground">{t("translationCredit")}</p>
+          ) : null}
           <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline">
               {formatLocalizedNumber(surah.totalAyah, locale)} {t("ayahs")}

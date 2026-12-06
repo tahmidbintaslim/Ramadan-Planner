@@ -125,6 +125,12 @@ export function AskPage() {
             ) : (
               state.matches.map((m) => <AskResultCard key={m.id} match={m} />)
             )}
+            {state.matches.some((match) => match.kind === "quran" && (match.english?.trim() || match.bengali?.trim())) ? (
+              <p className="rp-caption text-rp-muted">{t("sources")}</p>
+            ) : null}
+            {state.matches.some((match) => match.kind === "hadith") ? (
+              <p className="rp-caption text-rp-muted">{t("hadithSource")}</p>
+            ) : null}
           </>
         ) : null}
       </section>
