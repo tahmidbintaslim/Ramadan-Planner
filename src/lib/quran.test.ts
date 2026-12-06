@@ -19,6 +19,13 @@ const EXTERNAL_LIST = [
   },
 ];
 
+const TRANSLATIONS_112 = {
+  data: [
+    { edition: { identifier: "en.sahih" }, ayahs: [{ text: "Say, He is Allah, [who is] One," }, { text: "Allah, the Eternal Refuge." }] },
+    { edition: { identifier: "bn.bengali" }, ayahs: [{ text: "বলুন, তিনি আল্লাহ, এক," }, { text: "আল্লাহ অমুখাপেক্ষী।" }] },
+  ],
+};
+
 const EXTERNAL_SURAH_112 = {
   surahName: "Al-Ikhlaas",
   surahNameArabic: "الإخلاص",
@@ -94,7 +101,13 @@ describe("quran service fallback", () => {
 
   it("loads a single surah from the external API when the DB query throws", async () => {
     prismaMock.quranSurah.findUnique.mockRejectedValue(new Error("db down"));
-    fetchMock.mockResolvedValue(jsonResponse(EXTERNAL_SURAH_112));
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.includes("alquran.cloud")
+          ? jsonResponse(TRANSLATIONS_112)
+          : jsonResponse(EXTERNAL_SURAH_112),
+      ),
+    );
 
     const { fetchSurah } = await import("./quran");
     const surah = await fetchSurah(112);
@@ -103,16 +116,33 @@ describe("quran service fallback", () => {
       "https://quranapi.pages.dev/api/112.json",
       expect.anything(),
     );
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.alquran.cloud/v1/surah/112/editions/en.sahih,bn.bengali",
+      expect.anything(),
+    );
     expect(surah).not.toBeNull();
     expect(surah?.nameBengali).toBe("আল-ইখলাস");
     expect(surah?.audio["1"].reciter).toBe("Reciter One");
     expect(surah?.ayahs).toHaveLength(2);
+    // Translations come from the Tanzil editions, never from quranapi.pages.dev.
     expect(surah?.ayahs[1]).toMatchObject({
       ayahNo: 2,
       textArabicClean: "الله الصمد",
-      textEnglish: "Allah, the Eternal.",
+      textEnglish: "Allah, the Eternal Refuge.",
+      textBengali: "আল্লাহ অমুখাপেক্ষী।",
       audio: {},
     });
+  });
+
+  it("shows Arabic only when the licensed translations cannot be fetched", async () => {
+    prismaMock.quranSurah.findUnique.mockRejectedValue(new Error("db down"));
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(url.includes("alquran.cloud") ? jsonResponse({}, 502) : jsonResponse(EXTERNAL_SURAH_112)),
+    );
+
+    const { fetchSurah } = await import("./quran");
+    const surah = await fetchSurah(112);
+    expect(surah?.ayahs[1]).toMatchObject({ textArabicClean: "الله الصمد", textEnglish: "", textBengali: "" });
   });
 
   it("returns null for a surah when both sources fail", async () => {
