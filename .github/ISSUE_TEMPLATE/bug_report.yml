@@ -1,0 +1,25 @@
+name: App bug
+description: Report a reproducible problem in Ramadan Planner.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "This is a public issue. Use a test account or signed-out session. Do not include sign-in details, exact location, private prayer/reminder data, or notification payloads. For security issues, follow SECURITY.md."
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the affected page and whether the issue happens after a reload or offline, if relevant.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or app version, device, and language
+      placeholder: "Chrome 146 on Android, Bengali, signed out"
