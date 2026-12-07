@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { TimingData } from "@/types/database";
 import type { RamadanStatus } from "@/lib/ramadan-date";
 import { readKnownTimings, rememberTimings } from "@/lib/auto-night";
-import { todayISOInZone } from "@/lib/prayer-phase";
 import { fetchCached, peekCached } from "@/lib/data-cache";
 import { calcRequestParams, readStoredLocation, subscribeStoredLocation, type StoredLocation } from "@/lib/user-location";
 
@@ -83,14 +82,9 @@ function getPosition(): Promise<GeolocationPosition | null> {
 }
 
 /** Today's cached timings (Auto Night store) as a minimal TimingData, for offline use. */
-function cachedTimings(tz: string): TimingData | null {
+function cachedTimings(tz: string, todayISO: string): TimingData | null {
   const known = readKnownTimings();
-  if (!known) return null;
-  try {
-    if (known.date !== todayISOInZone(new Date(), known.timezone)) return null;
-  } catch {
-    return null;
-  }
+  if (!known || known.source !== "tz" || known.timezone !== tz || known.date !== todayISO) return null;
   const pt = known.prayerTimes;
   return {
     prayerTimes: {
@@ -102,13 +96,12 @@ function cachedTimings(tz: string): TimingData | null {
     hijriDate: { day: "", month: "", year: "", monthAr: "", monthBn: "" },
     gregorianDate: known.date,
     timezone: known.timezone,
-    location: zoneCity(known.timezone || tz),
+    location: zoneCity(tz),
   };
 }
 
 
 const LOADING: HomeTimings = { status: "loading", timings: null, tomorrow: null, cached: false, ramadan: null, location: null };
-const subscribeNoop = () => () => {};
 const validTimings = (d: TimingData | null | undefined) => (d?.prayerTimes ? d : null);
 
 /** The place the Home asks for: the stored location, else `fallback`, else the device zone (browser only). */
@@ -121,8 +114,7 @@ function homeRequest(todayISO: string, fallback: StoredLocation | undefined, coo
 }
 
 /** The Home's data straight from the shared cache (a revisit or a reload), or null when today's times are not there. */
-function homeFromCache(todayISO: string, fallback: StoredLocation | undefined): HomeTimings | null {
-  const { stored, urls } = homeRequest(todayISO, fallback);
+function homeFromCache({ stored, urls }: ReturnType<typeof homeRequest>): HomeTimings | null {
   const timings = validTimings(peekCached<TimingData>(urls.today));
   if (!timings) return null;
   return {
@@ -148,28 +140,32 @@ export function useHomeTimings(
   todayISO: string,
   { enabled = true, fallback }: { enabled?: boolean; fallback?: StoredLocation } = {},
 ): HomeTimings & { retry: () => void } {
-  // True on a client navigation's first render (not while hydrating): the cache can then be read at once.
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const [state, setState] = useState<HomeTimings>(
-    () => (enabled && mounted ? homeFromCache(todayISO, fallback) : null) ?? LOADING,
-  );
+  // On a location/date transition never expose the previous request’s timings under the new selection.
+  const presentKey = () => {
+    if (!enabled) return null;
+    const { stored, urls } = homeRequest(todayISO, fallback);
+    return JSON.stringify([urls.today, stored?.kind, stored?.districtId]);
+  };
+  const key = useSyncExternalStore(subscribeStoredLocation, presentKey, () => null);
+  const [state, setState] = useState<(HomeTimings & { key: string }) | null>(null);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => {
-    setState((prev) => ({ ...prev, status: "loading" }));
+    setState((prev) => (prev ? { ...prev, status: "loading" } : prev));
     setAttempt((n) => n + 1);
   }, []);
-  // A new location (saved from the location sheet) refetches; the current times stay until the new ones arrive.
-  useEffect(() => subscribeStoredLocation(() => setAttempt((n) => n + 1)), []);
 
   useEffect(() => {
     // Nothing is fetched (and nothing prompts) until the caller says so, e.g. while the first-run gate decides.
-    if (!enabled) return;
+    if (!key) return;
     let aborted = false;
     // Effects run only in the browser, after hydration: reading localStorage here cannot cause a mismatch.
-    const { own, stored, tz } = homeRequest(todayISO, fallback);
+    if (presentKey() !== key) return;
+    const request = homeRequest(todayISO, fallback);
+    const { own, stored, tz } = request;
+    const isCurrent = () => !aborted && presentKey() === key;
 
     const load = async (coords?: { lat: number; lng: number }) => {
-      const { urls } = homeRequest(todayISO, fallback, coords);
+      const { urls } = coords ? homeRequest(todayISO, fallback, coords) : request;
       const get = <T,>(url: string) => fetchCached<T>(url).catch(() => null);
       const [timings, tomorrow, ramadan] = await Promise.all([
         get<TimingData>(urls.today),
@@ -181,11 +177,12 @@ export function useHomeTimings(
 
     const run = async () => {
       const first = await load();
-      if (aborted) return;
+      if (!isCurrent()) return;
       if (first.timings) {
         // Fallback (landing) times are not this visitor's: Auto Night keeps its own.
         if (own || !fallback) rememberTimings(first.timings, stored ? "geo" : "tz");
         setState({
+          key,
           status: "ready",
           timings: first.timings,
           tomorrow: first.tomorrow,
@@ -194,31 +191,35 @@ export function useHomeTimings(
           location: stored,
         });
       } else {
-        const offline = cachedTimings(tz);
-        setState((prev) =>
-          prev.timings && !prev.cached
-            ? prev
-            : offline
-              ? { status: "ready", timings: offline, tomorrow: null, cached: true, ramadan: first.ramadan ?? prev.ramadan, location: stored }
-              : { status: "error", timings: null, tomorrow: null, cached: false, ramadan: first.ramadan ?? prev.ramadan, location: stored },
-        );
+        const sameRequestCache = homeFromCache(request);
+        // Auto Night stores no coordinates, so only a timezone-only result can safely use it.
+        const offline = stored ? null : cachedTimings(tz, todayISO);
+        setState((prev) => {
+          if (prev?.key === key && prev.timings && !prev.cached) return { ...prev, status: "ready" };
+          if (sameRequestCache) return { ...sameRequestCache, key, cached: true };
+          const ramadan = first.ramadan ?? (prev?.key === key ? prev.ramadan : null);
+          return offline
+            ? { key, status: "ready", timings: offline, tomorrow: null, cached: true, ramadan, location: stored }
+            : { key, status: "error", timings: null, tomorrow: null, cached: false, ramadan, location: stored };
+        });
       }
 
       // A chosen location is final: no geolocation prompt on the Home.
       if (stored) return;
       const pos = await getPosition();
-      if (!pos || aborted) return;
+      if (!pos || !isCurrent()) return;
       const better = await load({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-      if (aborted || !better.timings) return;
+      if (!isCurrent() || !better.timings) return;
       rememberTimings(better.timings, "geo");
-      setState((prev) => ({
+      setState({
+        key,
         status: "ready",
         timings: better.timings,
-        tomorrow: better.tomorrow ?? prev.tomorrow,
+        tomorrow: better.tomorrow,
         cached: false,
-        ramadan: better.ramadan ?? prev.ramadan,
+        ramadan: better.ramadan,
         location: null,
-      }));
+      });
     };
 
     void run();
@@ -227,7 +228,9 @@ export function useHomeTimings(
     };
     // `fallback` is a module constant at its one call site.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [todayISO, attempt, enabled]);
+  }, [key, attempt]);
 
-  return { ...state, retry };
+  const current = key !== null && state?.key === key ? state : null;
+  const cached = key !== null && current === null ? homeFromCache(homeRequest(todayISO, fallback)) : null;
+  return { ...(current ?? cached ?? LOADING), retry };
 }
