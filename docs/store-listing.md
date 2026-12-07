@@ -34,8 +34,8 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
 
 > Your Ramadan companion, in Bengali and English. Free, with no ads.
 >
-> • Sehri, iftar and the five prayer times for every district of Bangladesh and for cities worldwide, matched to
->   the Islamic Foundation Bangladesh timetable, with the calculation method shown.
+> • Calculated sehri, iftar and prayer times for Bangladesh districts and cities worldwide, with the method shown.
+>   Checked against selected 2026 district schedules from Islamic Foundation Bangladesh. The 2027 timetable is an estimate.
 > • The full 30-day Ramadan timetable with the three ashras.
 > • A daily amal planner, prayer and Quran tracking, khatam progress and a private journal.
 > • The Quran with Arabic, Bengali and English translations, and recitation.
@@ -49,8 +49,8 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
 
 > বাংলা ও ইংরেজিতে আপনার রমজানের সঙ্গী। বিনামূল্যে, কোনো বিজ্ঞাপন নেই।
 >
-> • বাংলাদেশের প্রতিটি জেলা ও বিশ্বের শহরগুলোর সেহরি, ইফতার ও পাঁচ ওয়াক্ত নামাজের সময়, ইসলামিক ফাউন্ডেশন
->   বাংলাদেশের সময়সূচির সঙ্গে মিলিয়ে, হিসাবের পদ্ধতিসহ।
+> • বাংলাদেশের জেলা ও বিশ্বের শহরগুলোর সেহরি, ইফতার ও নামাজের হিসাব করা সময়, পদ্ধতিসহ।
+>   ইসলামিক ফাউন্ডেশন বাংলাদেশের ২০২৬ সালের কয়েকটি জেলার সময়সূচি দিয়ে যাচাই করা হয়েছে। ২০২৭ সালের সময়সূচি আনুমানিক।
 > • তিন আশরাসহ রমজানের পুরো ৩০ দিনের সময়সূচি।
 > • দৈনিক আমলের পরিকল্পনা, নামাজ ও কুরআনের হিসাব, খতমের অগ্রগতি ও ব্যক্তিগত ডায়েরি।
 > • আরবি, বাংলা ও ইংরেজি অনুবাদ এবং তিলাওয়াতসহ কুরআন।
