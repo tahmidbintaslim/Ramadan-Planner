@@ -330,10 +330,10 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
         if (!surah) return null;
         // Translations come only from the licensed editions; without them the reader shows Arabic only.
         const tr = await fetchTranslations(surahNumber);
-        surah.ayahs = surah.ayahs.map((a, i) => ({
+        surah.ayahs = surah.ayahs.map((a) => ({
             ...a,
-            textEnglish: tr?.english[i] ?? "",
-            textBengali: tr?.bengali[i] ?? "",
+            textEnglish: tr?.english.get(a.ayahNo) ?? "",
+            textBengali: tr?.bengali.get(a.ayahNo) ?? "",
         }));
         return surah;
     } catch {
@@ -341,16 +341,27 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
     }
 }
 
-type AlQuranEditions = { data?: { edition?: { identifier?: string }; ayahs?: { text?: string }[] }[] };
+type AlQuranEditions = {
+    data?: { edition?: { identifier?: string }; ayahs?: { numberInSurah?: number; text?: string }[] }[];
+};
+type NumberedTranslations = { english: Map<number, string>; bengali: Map<number, string> };
 
-async function fetchTranslations(surahNumber: number): Promise<{ english: string[]; bengali: string[] } | null> {
+async function fetchTranslations(surahNumber: number): Promise<NumberedTranslations | null> {
     try {
         const ids = `${TRANSLATION_EDITIONS.english},${TRANSLATION_EDITIONS.bengali}`;
         const res = await cachedFetch(`${TRANSLATIONS_API}/${surahNumber}/editions/${ids}`, 604800);
         if (!res.ok) return null;
         const body: AlQuranEditions = await res.json();
-        const texts = (id: string) =>
-            (body.data?.find((e) => e.edition?.identifier === id)?.ayahs ?? []).map((a) => a.text ?? "");
+        const texts = (id: string) => {
+            const numbered = new Map<number, string>();
+            for (const ayah of body.data?.find((e) => e.edition?.identifier === id)?.ayahs ?? []) {
+                const n = ayah.numberInSurah;
+                if (typeof n === "number" && Number.isInteger(n) && n > 0 && typeof ayah.text === "string") {
+                    numbered.set(n, ayah.text);
+                }
+            }
+            return numbered;
+        };
         return { english: texts(TRANSLATION_EDITIONS.english), bengali: texts(TRANSLATION_EDITIONS.bengali) };
     } catch {
         return null;
