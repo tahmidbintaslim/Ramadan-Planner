@@ -21,8 +21,8 @@ const EXTERNAL_LIST = [
 
 const TRANSLATIONS_112 = {
   data: [
-    { edition: { identifier: "en.sahih" }, ayahs: [{ text: "Say, He is Allah, [who is] One," }, { text: "Allah, the Eternal Refuge." }] },
-    { edition: { identifier: "bn.bengali" }, ayahs: [{ text: "বলুন, তিনি আল্লাহ, এক," }, { text: "আল্লাহ অমুখাপেক্ষী।" }] },
+    { edition: { identifier: "en.sahih" }, ayahs: [{ numberInSurah: 1, text: "Say, He is Allah, [who is] One," }, { numberInSurah: 2, text: "Allah, the Eternal Refuge." }] },
+    { edition: { identifier: "bn.bengali" }, ayahs: [{ numberInSurah: 1, text: "বলুন, তিনি আল্লাহ, এক," }, { numberInSurah: 2, text: "আল্লাহ অমুখাপেক্ষী।" }] },
   ],
 };
 
@@ -143,6 +143,27 @@ describe("quran service fallback", () => {
     const { fetchSurah } = await import("./quran");
     const surah = await fetchSurah(112);
     expect(surah?.ayahs[1]).toMatchObject({ textArabicClean: "الله الصمد", textEnglish: "", textBengali: "" });
+  });
+
+  it("does not shift translations when an edition omits an ayah or returns them out of order", async () => {
+    prismaMock.quranSurah.findUnique.mockRejectedValue(new Error("db down"));
+    fetchMock.mockImplementation((url: string) => Promise.resolve(
+      url.includes("alquran.cloud") ? jsonResponse({
+        data: [
+          { edition: { identifier: "en.sahih" }, ayahs: [{ numberInSurah: 2, text: "English fixture two" }] },
+          { edition: { identifier: "bn.bengali" }, ayahs: [
+            { numberInSurah: 2, text: "Bengali fixture two" },
+            { numberInSurah: 1, text: "Bengali fixture one" },
+          ] },
+        ],
+      }) : jsonResponse(EXTERNAL_SURAH_112),
+    ));
+    const { fetchSurah } = await import("./quran");
+    const surah = await fetchSurah(112);
+    expect(surah?.ayahs).toMatchObject([
+      { ayahNo: 1, textEnglish: "", textBengali: "Bengali fixture one" },
+      { ayahNo: 2, textEnglish: "English fixture two", textBengali: "Bengali fixture two" },
+    ]);
   });
 
   it("returns null for a surah when both sources fail", async () => {
