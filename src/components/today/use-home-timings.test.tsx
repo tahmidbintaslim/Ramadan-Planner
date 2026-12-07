@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook, waitFor } from "@testing-library/react";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetDataCacheForTests } from "@/lib/data-cache";
 import { homeRequestUrls, nextDayISO, useHomeTimings } from "./use-home-timings";
@@ -13,6 +13,8 @@ const TIMINGS = {
 };
 
 afterEach(() => {
+  // Vitest globals are disabled, so unmount before clearing storage or replacing fetch.
+  cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
   resetDataCacheForTests();
