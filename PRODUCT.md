@@ -16,7 +16,7 @@ Web app and installable PWA first (TanStack Start on Vercel). A native or cross-
 
 ## Product Purpose
 
-A calm, Bengali-first Ramadan companion: calculated sehri, iftar and prayer times for the user's location, a daily plan and tracker, Quran reading and Quran and hadith search, reminders, and guidance for the last ten nights. All of it free.
+A calm, Bengali-first Ramadan companion: accurate sehri, iftar and prayer times for the user's location, a daily plan and tracker, Quran and hadith reading, reminders, and guidance for the last ten nights. All of it free.
 
 Success for Ramadan 2027 means:
 - people come back every day of the month;
@@ -26,7 +26,7 @@ Success for Ramadan 2027 means:
 ## Positioning
 
 - **Ramadan-specific:** a planner built around the month's rhythm (sehri, iftar, the last ten nights), not another all-in-one Islamic lifestyle app.
-- **No barriers:** fully free, no ads, no forced sign-up (a guest's progress is saved on the device).
+- **No barriers:** fully free, no ads, no forced sign-up (a guest's progress is saved on the device; times and Quran pages already opened work offline).
 - **Openness:** sustained by donations and open collaboration (open source, scholar-reviewed content, mosque partners) instead of a paywall, ads or data sale.
 
 ## Operating Context
@@ -43,12 +43,12 @@ Success for Ramadan 2027 means:
 - Ramadan timetable;
 - daily planner and tracker;
 - goals and tasks;
-- Quran reader (114 surahs) and Quran and hadith search;
+- Quran (114 surahs) and hadith reading;
 - reminders and web push;
 - Google Calendar and ICS calendar sync;
 - tasbih;
 - zakat calculator;
-- an Announcements page under More and a notice on Today;
+- admin announcements;
 - bilingual Bengali and English (Bengali default);
 - guest mode with local storage;
 - Clerk sign-in for cloud storage.
@@ -67,7 +67,7 @@ Success for Ramadan 2027 means:
 
 **Constraints:**
 - Prayer times, Quran and core tracking are never obscured or gated.
-- Fast on low-end Android and slow networks (small JavaScript payload, installable PWA with an offline fallback screen).
+- Fast on low-end Android and slow networks (small JavaScript payload, offline-capable PWA).
 - Every religious text cites its source.
 
 **Open decisions:**
@@ -100,9 +100,9 @@ Success for Ramadan 2027 means:
 
 1. **The moment comes first.** At sehri and iftar the next time and the next action are the whole screen; everything else waits.
 2. **Free means free.** No feature is held hostage to donations; asking for support is gentle, honest and never interrupts worship.
-3. **Trust is earned with sources.** Show the calculation method and sources, seek scholar review and keep the code open.
+3. **Trust is earned with sources.** Accurate times, cited texts, scholar review and open code.
 4. **Built with the community.** Every surface leaves a door open to contribute: donate, translate, review, partner or code.
-5. **Light enough for every phone.** Loads fast on slow data and reads well in Bengali script.
+5. **Light enough for every phone.** Keeps what was already opened available offline, loads fast on slow data, and reads well in Bengali script.
 
 ## Accessibility & Inclusion
 
@@ -127,8 +127,7 @@ Decided with the founder on 2026-11-06. "Hidden" features are switched off in `s
 | তাসবিহ, যাকাত হিসাব, রিমাইন্ডার, সাদাকা ও সহযোগিতা, সেটিংস | Live | Zakat asks for the nisab; no sample price. |
 | হাদিস (Hadith) | Hidden (not ready) | English edition names in the Bengali UI, duplicated counts, no reading flow. |
 | ইসলামিক বই (Books), ইসলামিক কুইজ (Quiz) | Hidden (not ready) | Placeholders only. |
-| Announcements | Live | Own page under More, with a notice on Today. |
-| Quran and hadith search | Live | Available at /ask. |
+| Announcements on screen | Planned | The retired dashboard showed them; they need a place that does not compete with the Home. |
 | Donations (bKash/Nagad, card), qibla, widgets, per-prayer adhan, native app | Planned | See Open decisions and the mobile research. |
 
 ## Terminology and navigation
