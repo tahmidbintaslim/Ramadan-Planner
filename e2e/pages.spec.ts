@@ -94,9 +94,37 @@ test("privacy is two taps from Settings: the row opens /privacy with its section
   await page.getByRole("link", { name: "গোপনীয়তা" }).first().click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("গোপনীয়তা");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
   await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
   // A guest has no account to export or delete.
   await page.goBack();
   await expect(page.getByTestId("delete-account")).toHaveCount(0);
 });
+
+for (const appLocale of ["en", "bn"] as const) {
+  test.describe(`signed-out account deletion instructions (${appLocale})`, () => {
+    test.use({ appLocale, javaScriptEnabled: false });
+
+    test("the public anchor offers a support request without signing in", async ({ page }) => {
+      const response = await page.goto("/privacy#account-deletion");
+      expect(response?.status()).toBe(200);
+      await expect(page).toHaveURL(/\/privacy#account-deletion$/);
+      await expect(page.locator("html")).toHaveAttribute("lang", appLocale);
+      const section = page.locator("#account-deletion");
+      const english = appLocale === "en";
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(
+        english ? "Delete your Ramadan Planner account" : "রমজান প্ল্যানার অ্যাকাউন্ট মুছে ফেলুন",
+      );
+      await expect(section).toContainText(english ? "Settings" : "সেটিংস");
+      await expect(section).toContainText(english ? "If you cannot sign in" : "সাইন ইন করতে না পারলে");
+      const link = section.getByRole("link", { name: "contact@tahmid.space" });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute(
+        "href",
+        `mailto:contact@tahmid.space?subject=${encodeURIComponent(
+          english ? "Ramadan Planner account deletion request" : "রমজান প্ল্যানার অ্যাকাউন্ট মুছে ফেলার অনুরোধ",
+        )}`,
+      );
+    });
+  });
+}

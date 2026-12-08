@@ -185,7 +185,7 @@ export function ContactPage({ serverYear }: { serverYear: number }) {
 }
 
 // The policy text is in messages (privacy.*). Change PRIVACY_UPDATED whenever it changes.
-const PRIVACY_UPDATED = "2026-11-17";
+const PRIVACY_UPDATED = "2026-12-08";
 const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "processors", "rights", "contact"] as const;
 
 /** /privacy (#52): what is stored, where, and how to download or delete it. Linked from Settings and the footer. */
@@ -193,6 +193,7 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
   const t = useTranslations("privacy");
   const locale = useLocale();
   const email = SUPPORT_CONFIG.contactEmail ?? "";
+  const deletionMail = mailtoHref(email, t("accountDeletionSubject"));
   const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bn-BD", { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(`${PRIVACY_UPDATED}T00:00:00Z`),
   );
@@ -201,6 +202,23 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
       <PageIntro title={t("title")} sub={t("intro")} />
       <section aria-label={t("title")} className={marketingSection}>
         <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+          <section
+            id="account-deletion"
+            aria-labelledby="account-deletion-heading"
+            className="flex scroll-mt-24 flex-col gap-2"
+          >
+            <h2 id="account-deletion-heading" className="rp-headline text-rp-ink">{t("accountDeletionTitle")}</h2>
+            <p className="rp-body text-rp-muted">{t("accountDeletionInApp")}</p>
+            {deletionMail && (
+              <>
+                <p className="rp-body text-rp-muted">{t("accountDeletionSignedOut")}</p>
+                <p className="rp-body text-rp-muted">
+                  <a href={deletionMail} className={textLink}>{email}</a>
+                </p>
+                <p className="rp-body text-rp-muted">{t("accountDeletionSafety")}</p>
+              </>
+            )}
+          </section>
           {PRIVACY_SECTIONS.map((key) => (
             <div key={key} className="flex flex-col gap-2">
               <h2 className="rp-headline text-rp-ink">{t(`${key}Title`)}</h2>
