@@ -15,7 +15,7 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
 | Website | https://ramadanplanner.tahmid.space |
 | Price | Free. No ads, no in-app purchases |
 | Account needed? | No. Everything works as a guest; reviewers need no login |
-| Account deletion | In the app: Settings → Delete account. On the web: same page at /settings |
+| Account deletion | In the app: Settings → Delete account. Signed-out web requests: https://ramadanplanner.tahmid.space/privacy#account-deletion |
 
 ## Text
 
@@ -64,7 +64,9 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
 
 - **Does the app collect or share user data?** Yes, collects. Not shared (the services listed on /privacy act as
   service providers).
-- **Encrypted in transit:** Yes. **Users can request deletion:** Yes (in the app, and on the web).
+- **Encrypted in transit:** Yes. **Users can request deletion:** Yes (Settings in the app; signed-out requests use the web link above).
+  Before entering the web link in Play Console, confirm the listed support inbox can handle deletion requests, then
+  open the exact production link while signed out and check that the request instructions and address are visible.
 - Data types collected, all for *App functionality*, none for ads or marketing:
   - Location → *Approximate location* (rounded to about 1 km). Optional, stored only with an account.
   - Personal info → *Name*, *Email address*. Only with an account (sign-in).
