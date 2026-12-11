@@ -28,7 +28,7 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
     expect(csp).not.toContain("upgrade-insecure-requests"); // ignored (with a warning) in Report-Only
   });
 
-  it("allows what the app loads: Clerk, Vercel insights, Quran audio, Stripe Checkout, self-hosted fonts", () => {
+  it("allows what the app loads: Clerk, Vercel and Cloudflare analytics, Quran audio, Stripe Checkout, self-hosted fonts", () => {
     expect(directive("default-src")).toEqual(["'self'"]);
     for (const host of ["https://*.clerk.accounts.dev", "https://clerk.ramadanplanner.tahmid.space"]) {
       expect(directive("script-src")).toContain(host);
@@ -40,6 +40,9 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
     expect(directive("connect-src")).toContain("https://nbsbfhtsnitkchclxlwx.supabase.co");
     expect(directive("img-src")).toContain("https://img.clerk.com");
     expect(directive("script-src")).toEqual(expect.arrayContaining(["'self'", "https://va.vercel-scripts.com", "https://js.stripe.com"]));
+    // Cloudflare Web Analytics: the beacon script and the endpoint it reports to.
+    expect(directive("script-src")).toContain("https://static.cloudflareinsights.com");
+    expect(directive("connect-src")).toContain("https://cloudflareinsights.com");
     expect(directive("frame-src")).toEqual(expect.arrayContaining(["https://checkout.stripe.com", "https://js.stripe.com"]));
     expect(directive("media-src")).toEqual(
       expect.arrayContaining(["https://*.mp3quran.net", "https://everyayah.com", "https://the-quran-project.github.io", "https://raw.githubusercontent.com"]),

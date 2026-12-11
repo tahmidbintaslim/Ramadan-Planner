@@ -1350,7 +1350,7 @@
         "locationTitle": "Location",
         "locationBody": "Your location is used only to work out prayer, sehri and iftar times. It is rounded to about 1 km before it is saved or sent anywhere.",
         "usageTitle": "Usage statistics",
-        "usageBody": "We count a few anonymous events, such as a page opening or a sign-up, to see what helps people. They hold no IP address and no device details, use no cookies, and are not recorded at all if your browser sends Do Not Track or Global Privacy Control. We also use Vercel Web Analytics, which is cookieless.",
+        "usageBody": "We count a few anonymous events, such as a page opening or a sign-up, to see what helps people. They hold no IP address and no device details, use no cookies, and are not recorded at all if your browser sends Do Not Track or Global Privacy Control. We also use Vercel Web Analytics and Cloudflare Web Analytics, which are both cookieless.",
         "processorsTitle": "Services we use",
         "processorsBody": "Clerk (sign-in), Supabase (database), Vercel (hosting and analytics), Resend (reminder emails), Stripe (donations, on the website only), AlAdhan (prayer-time calculation, which receives your rounded location) and Google Calendar (only if you connect it).",
         "rightsTitle": "Your data, your choice",

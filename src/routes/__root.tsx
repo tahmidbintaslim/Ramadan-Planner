@@ -127,6 +127,12 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ServiceWorkerRegistration />
         <PageCacheRefresh />
         <Analytics />
+        {/* Cloudflare Web Analytics: cookie-free page views and Core Web Vitals (CSP hosts in vercel.json). */}
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "5f508955c32b4bb6a33381be97464e81"}'
+        />
         <Scripts />
       </body>
     </html>
