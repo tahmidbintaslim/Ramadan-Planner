@@ -72,6 +72,25 @@ export const Route = createRootRoute({
 });
 
 /** The offline worker for every visitor (it caches only static, user-independent files; see public/sw.js). */
+// Cloudflare Web Analytics: cookie-free page views and Core Web Vitals (CSP hosts in vercel.json).
+// Loads only on the production host, so local runs, e2e tests and preview deploys send nothing
+// (the beacon's endpoint rejects other origins, which would show up as console errors).
+const CF_BEACON_HOST = "ramadanplanner.tahmid.space";
+const CF_BEACON_TOKEN = "5f508955c32b4bb6a33381be97464e81";
+
+function CloudflareBeacon() {
+  useEffect(() => {
+    if (window.location.hostname !== CF_BEACON_HOST) return;
+    if (document.querySelector("script[data-cf-beacon]")) return;
+    const script = document.createElement("script");
+    script.defer = true;
+    script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    script.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_BEACON_TOKEN }));
+    document.head.appendChild(script);
+  }, []);
+  return null;
+}
+
 function ServiceWorkerRegistration() {
   useEffect(() => {
     if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -127,6 +146,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ServiceWorkerRegistration />
         <PageCacheRefresh />
         <Analytics />
+        <CloudflareBeacon />
         <Scripts />
       </body>
     </html>
