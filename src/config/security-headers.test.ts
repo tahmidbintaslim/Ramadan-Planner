@@ -43,6 +43,10 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
     // Cloudflare Web Analytics: the beacon script and the endpoint it reports to.
     expect(directive("script-src")).toContain("https://static.cloudflareinsights.com");
     expect(directive("connect-src")).toContain("https://cloudflareinsights.com");
+    // Sentry (errors) and Microsoft Clarity (tag script, uploads, pixel), both loaded by src/lib/monitoring.ts.
+    expect(directive("connect-src")).toEqual(expect.arrayContaining(["https://*.ingest.us.sentry.io", "https://*.clarity.ms"]));
+    expect(directive("script-src")).toContain("https://*.clarity.ms");
+    expect(directive("img-src")).toContain("https://*.clarity.ms");
     expect(directive("frame-src")).toEqual(expect.arrayContaining(["https://checkout.stripe.com", "https://js.stripe.com"]));
     expect(directive("media-src")).toEqual(
       expect.arrayContaining(["https://*.mp3quran.net", "https://everyayah.com", "https://the-quran-project.github.io", "https://raw.githubusercontent.com"]),

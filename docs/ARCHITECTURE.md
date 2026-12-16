@@ -31,3 +31,6 @@
 - Quran (`src/lib/quran.ts`): reads the seeded tables and falls back to quranapi.pages.dev when they are empty or the database is unreachable.
 - Reminders: rule storage in `reminder_rules`; delivery through the ICS feed, Google Calendar sync and web push (`/api/push/dispatch`, see [reminders.md](reminders.md)).
 - Calendar (`src/lib/calendar.ts`, `src/lib/google-calendar.ts`): ICS feed and Google Calendar sync.
+- Monitoring (`src/lib/monitoring.ts`, `src/instrument.server.ts`): Sentry for errors in the browser and on the server (`VITE_SENTRY_DSN`, `SENTRY_DSN`; off when unset, no bodies, headers, cookies or user info), Microsoft Clarity on the public pages only (`VITE_CLARITY_PROJECT_ID`), next to Vercel Analytics and Cloudflare Web Analytics.
+
+Diagram: [architecture.svg](architecture.svg) (source [architecture.excalidraw](architecture.excalidraw)).

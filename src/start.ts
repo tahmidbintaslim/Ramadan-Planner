@@ -1,4 +1,5 @@
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start";
+import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from "@sentry/tanstackstart-react";
 import { errorMaskMiddleware } from "@/server/error-mask-middleware";
 import { clerkMiddleware } from "@clerk/tanstack-react-start/server";
 
@@ -47,6 +48,9 @@ const csrfMiddleware = createCsrfMiddleware({ filter: needsCsrfCheck });
 export const startInstance = createStart(() => ({
   requestMiddleware: [
     csrfMiddleware,
+    // Reports request errors to Sentry (a no-op unless SENTRY_DSN is set, see src/instrument.server.ts).
+    // After the CSRF check, which must stay first; its 403s are not errors.
+    sentryGlobalRequestMiddleware,
     // Falls back to the Next.js-era env name so deployments that have not renamed it keep working.
     clerkMiddleware({
       publishableKey:
@@ -56,5 +60,6 @@ export const startInstance = createStart(() => ({
     }),
   ],
   // Runs around every server function (outermost): masks unexpected error text, see error-mask-middleware.ts.
-  functionMiddleware: [errorMaskMiddleware],
+  // Sentry runs inside it, so it reports the original error before the mask replaces it.
+  functionMiddleware: [errorMaskMiddleware, sentryGlobalFunctionMiddleware],
 }));
