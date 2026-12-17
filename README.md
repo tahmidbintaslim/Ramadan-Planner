@@ -8,13 +8,13 @@ A free, Bengali-first Ramadan companion: prayer, sehri and iftar times for your 
 
 [![CI](https://github.com/tahmidbintaslim/Ramadan-Planner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/Ramadan-Planner/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/Ramadan-Planner)](LICENSE)
-[![Live demo: guest mode and content](https://img.shields.io/badge/live%20demo-guest%20%2B%20content-green)](https://ramadanplanner.tahmid.space)
+[![Live demo: guest mode and content](https://img.shields.io/badge/live%20demo-guest%20%2B%20content-green)](https://ramadan.tahmid.space)
 
-[Live demo](https://ramadanplanner.tahmid.space) · [Features](#features) · [Run it locally](#getting-started) · [Architecture](#architecture) · [Status](#status)
+[Live demo](https://ramadan.tahmid.space) · [Features](#features) · [Run it locally](#getting-started) · [Architecture](#architecture) · [Status](#status)
 
 </div>
 
-**Live demo:** [ramadanplanner.tahmid.space](https://ramadanplanner.tahmid.space). Guest mode and the database-backed content (daily content, hadith, announcements) work. Accounts run on a Clerk development instance, so treat sign-in as a test setup. See [Status](#status) for exactly what works there.
+**Live demo:** [ramadan.tahmid.space](https://ramadan.tahmid.space). Guest mode and the database-backed content (daily content, hadith, announcements) work. Accounts run on a Clerk development instance, so treat sign-in as a test setup. See [Status](#status) for exactly what works there.
 
 You can use the app as a guest, with your data kept in the browser, or sign in to save it to the database.
 
@@ -172,7 +172,7 @@ npm run check:csrf -- http://localhost:3001 --auto
 
 ## Deployment
 
-The app is deployed on Vercel through its GitHub integration: each pull request gets a preview deployment and `main` deploys to production at [ramadanplanner.tahmid.space](https://ramadanplanner.tahmid.space) (the old `ramadan-planner-puce.vercel.app` host redirects there). Set the variables from `.env.example` in the Vercel project settings, including `SITE_URL` (for this deployment, `https://ramadanplanner.tahmid.space`): robots.txt, sitemap.xml, canonical links and Open Graph URLs use it, and without it they fall back to the deprecated `NEXT_PUBLIC_SITE_URL`, then Vercel's `VERCEL_PROJECT_PRODUCTION_URL`. Vite inlines `VITE_*` values at build time, so redeploy after changing them. `vercel.json` schedules one daily call to the push dispatcher; [Push reminders](#push-reminders) explains what else has to call it.
+The app is deployed on Vercel through its GitHub integration: each pull request gets a preview deployment and `main` deploys to production at [ramadan.tahmid.space](https://ramadan.tahmid.space) (the old `ramadan-planner-puce.vercel.app` host redirects there). Set the variables from `.env.example` in the Vercel project settings, including `SITE_URL` (for this deployment, `https://ramadan.tahmid.space`): robots.txt, sitemap.xml, canonical links and Open Graph URLs use it, and without it they fall back to the deprecated `NEXT_PUBLIC_SITE_URL`, then Vercel's `VERCEL_PROJECT_PRODUCTION_URL`. Vite inlines `VITE_*` values at build time, so redeploy after changing them. `vercel.json` schedules one daily call to the push dispatcher; [Push reminders](#push-reminders) explains what else has to call it.
 
 ## Push reminders
 
