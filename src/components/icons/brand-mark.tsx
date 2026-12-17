@@ -1,30 +1,27 @@
-import { ICON_STROKE_WIDTH, type IconProps } from "@/components/icons/islamic-icons";
+import type { IconProps } from "@/components/icons/islamic-icons";
 
-/** Brand gold of the logo's star (Logo A). */
+/** Brand gold of the lantern's cap, ring, flame and base. */
 export const BRAND_GOLD = "#E9C46A";
 
 export interface BrandMarkProps extends IconProps {
-  /** "colour": crescent in currentColor, star filled brand gold (the logo). "mono": everything currentColor. */
+  /** "colour": lantern body in currentColor, gold parts filled brand gold (the logo). "mono": everything currentColor. */
   tone?: "colour" | "mono";
 }
 
 /**
- * The app's logo mark (Logo A): Hugeicons free "ramadan-01" crescent + star, exact paths, stroke 1.5, round caps
- * (MIT, see public/LICENSES/hugeicons-MIT.txt). For brand placements only; CrescentIcon stays the semantic icon.
+ * The app's logo mark: the lantern (mark B, Figma brand file node 44:359), drawn on a 96-unit grid.
+ * For brand placements only; CrescentIcon stays the semantic icon. Same geometry as scripts/brand/*.svg.
  */
 export function BrandMark({ size = 24, tone = "colour", title, className, ...rest }: BrandMarkProps) {
-  const star = tone === "colour" ? BRAND_GOLD : "currentColor";
+  const gold = tone === "colour" ? BRAND_GOLD : "currentColor";
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
+      // Square crop centred on the glyph (centre 48, 44.25).
+      viewBox="8 4.25 80 80"
       width={size}
       height={size}
       fill="none"
-      stroke="currentColor"
-      strokeWidth={ICON_STROKE_WIDTH}
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       role={title ? "img" : undefined}
       aria-hidden={title ? false : true}
@@ -32,12 +29,16 @@ export function BrandMark({ size = 24, tone = "colour", title, className, ...res
       {...rest}
     >
       {title ? <title>{title}</title> : null}
-      <path d="M2.5 11.8049C2.5 17.1594 6.84065 21.5 12.1951 21.5C16.601 21.5 20.3204 18.5611 21.5 14.5367C20.0791 15.5691 18.3306 16.1779 16.44 16.1779C11.6804 16.1779 7.82208 12.3196 7.82208 7.56005C7.82208 5.66937 8.43094 3.9209 9.46326 2.5C5.4389 3.67959 2.5 7.39904 2.5 11.8049Z" />
+      <circle cx="48" cy="15" r="4" stroke={gold} strokeWidth={3} />
+      <path d="M36 30L48 20L60 30H36Z" fill={gold} />
       <path
-        d="M18.1911 3.07767L18.895 4.49715C18.991 4.69475 19.2469 4.88428 19.4629 4.92057L20.7388 5.1343C21.5547 5.27141 21.7467 5.86824 21.1587 6.457L20.1668 7.45709C19.9989 7.62646 19.9069 7.9531 19.9589 8.18699L20.2428 9.425C20.4668 10.4049 19.9509 10.784 19.091 10.2718L17.8951 9.55808C17.6791 9.42903 17.3232 9.42903 17.1032 9.55808L15.9073 10.2718C15.0514 10.784 14.5315 10.4009 14.7554 9.425L15.0394 8.18699C15.0914 7.9531 14.9994 7.62646 14.8314 7.45709L13.8395 6.457C13.2556 5.86824 13.4436 5.27141 14.2595 5.1343L15.5353 4.92057C15.7473 4.88428 16.0033 4.69475 16.0993 4.49715L16.8032 3.07767C17.1872 2.30744 17.8111 2.30744 18.1911 3.07767Z"
-        fill={star}
-        stroke={star}
+        d="M36 32H60L65 50L60 70H36L31 50L36 32Z"
+        stroke="currentColor"
+        strokeWidth={5}
+        strokeLinejoin="round"
       />
+      <ellipse cx="48" cy="52" rx="5.5" ry="9" fill={gold} />
+      <rect x="37" y="73" width="22" height="6" rx="3" fill={gold} />
     </svg>
   );
 }

@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 
-// Logo mark (Hugeicons Islamic "ramadan-01") and the Hugeicons "lantern", exact paths, drawn on a 24 grid.
+// Crescent moon + star (Hugeicons "ramadan-01", the old logo, kept as hero art) and the Hugeicons "lantern", exact paths, drawn on a 24 grid.
 const CRESCENT =
   "M2.5 11.8049C2.5 17.1594 6.84065 21.5 12.1951 21.5C16.601 21.5 20.3204 18.5611 21.5 14.5367C20.0791 15.5691 18.3306 16.1779 16.44 16.1779C11.6804 16.1779 7.82208 12.3196 7.82208 7.56005C7.82208 5.66937 8.43094 3.9209 9.46326 2.5C5.4389 3.67959 2.5 7.39904 2.5 11.8049Z";
 const STAR =

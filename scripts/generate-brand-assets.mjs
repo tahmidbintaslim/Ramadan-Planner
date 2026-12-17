@@ -1,5 +1,5 @@
-// Renders the web brand assets from their SVG sources in scripts/brand/ (Logo A: Hugeicons ramadan-01, MIT, white
-// crescent + gold star on the teal gradient; see public/LICENSES/hugeicons-MIT.txt). Re-run after editing a source;
+// Renders the web brand assets from their SVG sources in scripts/brand/ (lantern mark B from the Figma brand file:
+// white lantern body, gold cap, ring, flame and base on the teal gradient). Re-run after editing a source;
 // the output names are the ones the manifest and the head reference:
 //   public/icons/icon-192.png, icon-512.png (icon.svg, full bleed)
 //   public/icons/icon-512-maskable.png (icon-maskable.svg, glyph inside the safe circle)
