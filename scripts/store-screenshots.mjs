@@ -1,10 +1,10 @@
 // Store screenshots and the Play feature graphic, taken from the live site as the apps show it (app mode: no
 // donation links). Output in store/ (see docs/store-listing.md).
-// Usage: node scripts/store-screenshots.mjs [baseUrl]   (default https://ramadanplanner.tahmid.space)
+// Usage: node scripts/store-screenshots.mjs [baseUrl]   (default https://ramadan.tahmid.space)
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
-const BASE = (process.argv[2] ?? "https://ramadanplanner.tahmid.space").replace(/\/$/, "");
+const BASE = (process.argv[2] ?? "https://ramadan.tahmid.space").replace(/\/$/, "");
 const PAGES = ["/today", "/timetable", "/plan", "/quran/1", "/duas"];
 // CSS size × scale = the store's pixel size.
 const TARGETS = [

@@ -78,9 +78,9 @@
 	     site's service worker, so pages cached on an earlier visit open offline. At most 10 entries. -->
 	<key>WKAppBoundDomains</key>
 	<array>
-		<string>ramadanplanner.tahmid.space</string>
-		<string>clerk.ramadanplanner.tahmid.space</string>
-		<string>accounts.ramadanplanner.tahmid.space</string>
+		<string>ramadan.tahmid.space</string>
+		<string>clerk.ramadan.tahmid.space</string>
+		<string>accounts.ramadan.tahmid.space</string>
 	</array>
 </dict>
 </plist>

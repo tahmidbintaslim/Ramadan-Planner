@@ -10,12 +10,12 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
 | App name | Ramadan Planner (bn: রমজান প্ল্যানার) |
 | Package / bundle id | `space.tahmid.ramadanplanner` |
 | Category | Lifestyle (App Store secondary: Reference) |
-| Privacy policy URL | https://ramadanplanner.tahmid.space/privacy |
-| Support URL / email | https://ramadanplanner.tahmid.space/contact · contact@tahmid.space |
-| Website | https://ramadanplanner.tahmid.space |
+| Privacy policy URL | https://ramadan.tahmid.space/privacy |
+| Support URL / email | https://ramadan.tahmid.space/contact · contact@tahmid.space |
+| Website | https://ramadan.tahmid.space |
 | Price | Free. No ads, no in-app purchases |
 | Account needed? | No. Everything works as a guest; reviewers need no login |
-| Account deletion | In the app: Settings → Delete account. Signed-out web requests: https://ramadanplanner.tahmid.space/privacy#account-deletion |
+| Account deletion | In the app: Settings → Delete account. Signed-out web requests: https://ramadan.tahmid.space/privacy#account-deletion |
 
 ## Text
 

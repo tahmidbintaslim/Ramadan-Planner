@@ -89,7 +89,7 @@ describe("GET /api/calendar/google/connect", () => {
     });
     let res = await handleGoogleConnect(spoofed, signedIn);
     expect(new URL(res.headers.get("Location")!).searchParams.get("redirect_uri")).toBe(
-      "https://ramadanplanner.tahmid.space/api/calendar/google/callback",
+      "https://ramadan.tahmid.space/api/calendar/google/callback",
     );
     vi.stubEnv("SITE_URL", "https://site.example/");
     res = await handleGoogleConnect(spoofed, signedIn);

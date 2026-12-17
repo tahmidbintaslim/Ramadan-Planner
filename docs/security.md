@@ -34,7 +34,7 @@ script-src 'self'
   'sha256-X2wrMMbXwF8YlnD9Zhh8bF9hOUNwmZzsH/31YtmkwZM='   TanStack Start stream bootstrap ($_TSR)
   'sha256-Jdi69ME7KHmQVBh2HLO6sVZfO4LiHOzmuLUGaT2UEUs='   TanStack Start stream end
   'sha256-REkTQ3mZNdOnZ0xWxlKdqBEAWdIVpJdIT6tm57gvq8Y='   TanStack Start stream boundary cleanup
-  https://*.clerk.accounts.dev https://clerk.ramadanplanner.tahmid.space   Clerk frontend API (clerk-js)
+  https://*.clerk.accounts.dev https://clerk.ramadan.tahmid.space   Clerk frontend API (clerk-js)
   https://challenges.cloudflare.com                                       Clerk bot protection (Turnstile)
   https://va.vercel-scripts.com                                           Vercel Analytics (debug script)
   https://static.cloudflareinsights.com                                   Cloudflare Web Analytics beacon
@@ -42,7 +42,7 @@ script-src 'self'
 style-src 'self' 'unsafe-inline';                 Clerk and Radix inject inline styles at runtime
 img-src 'self' data: blob: https://img.clerk.com;
 font-src 'self' data:;                            fonts are self-hosted (@fontsource)
-connect-src 'self' https://geocoding-api.open-meteo.com https://nbsbfhtsnitkchclxlwx.supabase.co https://*.clerk.accounts.dev https://clerk.ramadanplanner.tahmid.space
+connect-src 'self' https://geocoding-api.open-meteo.com https://nbsbfhtsnitkchclxlwx.supabase.co https://*.clerk.accounts.dev https://clerk.ramadan.tahmid.space
   https://clerk-telemetry.com https://cloudflareinsights.com https://api.stripe.com;
 media-src 'self' https://*.mp3quran.net https://everyayah.com https://the-quran-project.github.io
   https://github.com https://raw.githubusercontent.com;      Quran audio URLs returned by /api/quran
@@ -54,7 +54,7 @@ manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 How the hosts were found:
 
-- **Clerk**: a publishable key is `pk_(test|live)_` plus base64 of `<frontend-api-host>$`. Development instances use `<slug>.clerk.accounts.dev` (hence the wildcard). The production instance will use `clerk.ramadanplanner.tahmid.space`. Once production runs on the production instance, drop `*.clerk.accounts.dev`.
+- **Clerk**: a publishable key is `pk_(test|live)_` plus base64 of `<frontend-api-host>$`. Development instances use `<slug>.clerk.accounts.dev` (hence the wildcard). The production instance will use `clerk.ramadan.tahmid.space`. Once production runs on the production instance, drop `*.clerk.accounts.dev`.
 - **Quran audio**: `/api/quran?surah=N` returns `audio[].originalUrl` on `serverN.mp3quran.net` (the reader plays `originalUrl` first) and `audio[].url` on `github.com`, which redirects to `raw.githubusercontent.com`. Ayah audio in the source data uses `everyayah.com` and `the-quran-project.github.io`.
 - **Vercel Analytics**: production loads `/_vercel/insights/script.js` and posts to `/_vercel/insights/*` (same origin). `va.vercel-scripts.com` is the debug/dev script.
 - **Cloudflare Web Analytics**: the beacon loads from `static.cloudflareinsights.com` (tag in `src/routes/__root.tsx`) and posts page views and Core Web Vitals to `cloudflareinsights.com`. Cookie-free; no Cloudflare proxy in front of the site.
@@ -168,7 +168,7 @@ Also turn on the managed **Bot Protection** and **AI bots** rulesets (Log first)
 
 ## Canonical host
 
-`vercel.json` sends a 308 from `ramadan-planner-puce.vercel.app` to `https://ramadanplanner.tahmid.space`, keeping the path (`has: [{ type: "host" }]`, so it only fires on that host).
+`vercel.json` sends a 308 from `ramadan-planner-puce.vercel.app` and from the old canonical host `ramadanplanner.tahmid.space` to `https://ramadan.tahmid.space`, keeping the path (`has: [{ type: "host" }]`, so it only fires on those hosts). `/api/push/dispatch` is not redirected: Supabase pg_cron (migration 011) still calls it on the old host.
 
 - Preview deployments (`ramadan-planner-<hash>-<team>.vercel.app`, `ramadan-planner-git-<branch>-<team>.vercel.app`) do not match and are not redirected.
 - `/api/push/dispatch` is excluded so the cron entry point is never redirected.
@@ -193,7 +193,7 @@ The dispatcher re-checks every stored row before sending and deletes rows that f
 ## Other hardening in this change
 
 - The `ADMIN_EMAILS` check accepts only an email whose Clerk `verification.status` is `"verified"`.
-- OAuth redirect URIs come from `APP_URL`/`SITE_URL`. In production they never come from the request Host; the fallback is `https://ramadanplanner.tahmid.space`. Set `APP_URL` in the Vercel project anyway.
+- OAuth redirect URIs come from `APP_URL`/`SITE_URL`. In production they never come from the request Host; the fallback is `https://ramadan.tahmid.space`. Set `APP_URL` in the Vercel project anyway.
 - The `NEXT_LOCALE` cookie is `Secure` in production.
 - The CSRF exemption for `/api/stripe/webhook` is removed until the signature-verified webhook route exists. The donations change re-adds both together.
 

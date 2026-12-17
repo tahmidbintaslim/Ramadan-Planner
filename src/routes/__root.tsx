@@ -75,7 +75,7 @@ export const Route = createRootRoute({
 // Cloudflare Web Analytics: cookie-free page views and Core Web Vitals (CSP hosts in vercel.json).
 // Loads only on the production host, so local runs, e2e tests and preview deploys send nothing
 // (the beacon's endpoint rejects other origins, which would show up as console errors).
-const CF_BEACON_HOST = "ramadanplanner.tahmid.space";
+const CF_BEACON_HOST = "ramadan.tahmid.space";
 const CF_BEACON_TOKEN = "5f508955c32b4bb6a33381be97464e81";
 
 function CloudflareBeacon() {

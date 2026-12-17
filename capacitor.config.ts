@@ -8,14 +8,14 @@ const config: CapacitorConfig = {
   webDir: "native/www",
   backgroundColor: "#F3F8F6",
   server: {
-    url: "https://ramadanplanner.tahmid.space",
+    url: "https://ramadan.tahmid.space",
     errorPath: "index.html",
     // The site and Clerk's sign-in hosts; anything else opens in the system browser. No Stripe: the apps show no
     // donation links.
     allowNavigation: [
-      "ramadanplanner.tahmid.space",
-      "clerk.ramadanplanner.tahmid.space",
-      "accounts.ramadanplanner.tahmid.space",
+      "ramadan.tahmid.space",
+      "clerk.ramadan.tahmid.space",
+      "accounts.ramadan.tahmid.space",
       "*.clerk.accounts.dev",
     ],
   },
@@ -23,7 +23,7 @@ const config: CapacitorConfig = {
   ios: {
     appendUserAgent: "RamadanPlannerApp/ios",
     // Service worker (offline pages) in WKWebView; the domains are WKAppBoundDomains in ios/App/App/Info.plist.
-    // Sign-in then needs Clerk's production hosts (clerk./accounts.ramadanplanner.tahmid.space), not the dev host.
+    // Sign-in then needs Clerk's production hosts (clerk./accounts.ramadan.tahmid.space), not the dev host.
     limitsNavigationsToAppBoundDomains: true,
   },
   plugins: {

@@ -30,7 +30,7 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
 
   it("allows what the app loads: Clerk, Vercel and Cloudflare analytics, Quran audio, Stripe Checkout, self-hosted fonts", () => {
     expect(directive("default-src")).toEqual(["'self'"]);
-    for (const host of ["https://*.clerk.accounts.dev", "https://clerk.ramadanplanner.tahmid.space"]) {
+    for (const host of ["https://*.clerk.accounts.dev", "https://clerk.ramadan.tahmid.space"]) {
       expect(directive("script-src")).toContain(host);
       expect(directive("connect-src")).toContain(host);
     }
@@ -59,15 +59,20 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
     expect(scriptSrc.filter((s) => s.startsWith("'sha256-")).length).toBeGreaterThanOrEqual(3);
   });
 
-  it("redirects only the production *.vercel.app alias to the canonical host (308), never preview hosts", () => {
-    const [rule, ...rest] = vercelConfig.redirects;
-    expect(rest).toEqual([]);
-    expect(rule.permanent).toBe(true);
-    expect(rule.has).toEqual([{ type: "host", value: "ramadan-planner-puce\\.vercel\\.app" }]);
-    expect(rule.destination).toBe("https://ramadanplanner.tahmid.space/$1");
-    // The cron entry point is not redirected (Vercel Cron does not follow redirects).
-    const source = new RegExp(`^${rule.source}$`);
-    expect(source.test("/today")).toBe(true);
-    expect(source.test("/api/push/dispatch")).toBe(false);
+  it("redirects only the old production hosts to the canonical host (308), never preview hosts", () => {
+    const hosts = vercelConfig.redirects.map((r: { has: { value: string }[] }) => r.has);
+    expect(hosts).toEqual([
+      [{ type: "host", value: "ramadan-planner-puce\\.vercel\\.app" }],
+      // The pre-2026-12 canonical host (ramadanplanner.tahmid.space).
+      [{ type: "host", value: "ramadanplanner\\.tahmid\\.space" }],
+    ]);
+    for (const rule of vercelConfig.redirects) {
+      expect(rule.permanent).toBe(true);
+      expect(rule.destination).toBe("https://ramadan.tahmid.space/$1");
+      // The cron entry point is not redirected (Vercel Cron and pg_cron's net.http_get do not follow redirects).
+      const source = new RegExp(`^${rule.source}$`);
+      expect(source.test("/today")).toBe(true);
+      expect(source.test("/api/push/dispatch")).toBe(false);
+    }
   });
 });
