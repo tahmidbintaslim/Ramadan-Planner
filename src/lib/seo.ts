@@ -18,7 +18,7 @@ export function msg(root: RootData, ns: string, key: string, fallback = ""): str
 
 // The version query busts social-network caches of the old image; bump it whenever public/og.jpg changes
 // (scripts/generate-brand-assets.mjs).
-export const OG_IMAGE_PATH = "/og.jpg?v=5";
+export const OG_IMAGE_PATH = "/og.jpg?v=6";
 
 type PageHeadOptions = {
   matches: readonly MatchLike[];
