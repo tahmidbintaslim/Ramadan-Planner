@@ -1,6 +1,6 @@
 # Native apps
 
-The native apps are thin shells around the deployed site, `https://ramadanplanner.tahmid.space`. There is no second
+The native apps are thin shells around the deployed site, `https://ramadan.tahmid.space`. There is no second
 UI codebase: every web deploy updates the apps too. The web app is server-rendered (Clerk auth and API routes), so the
 shells load it by URL. They do not bundle it.
 
@@ -15,7 +15,7 @@ shows it when the site fails to load (`server.errorPath`). `native/assets/logo.p
 mobile icons and splash screens.
 
 The iOS (Capacitor) webview may only navigate to the site, the Clerk hosts (`*.clerk.accounts.dev`,
-`clerk.ramadanplanner.tahmid.space`) and `checkout.stripe.com`. Other links open in the system browser. The Tauri
+`clerk.ramadan.tahmid.space`) and `checkout.stripe.com`. Other links open in the system browser. The Tauri
 window gives the remote site no IPC access and no permissions.
 
 ## Build
@@ -26,7 +26,7 @@ eslint and the Vercel upload (`.vercelignore`).
 ### Android (any OS): Trusted Web Activity
 
 The Android app is a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity): it
-opens `https://ramadanplanner.tahmid.space/today?app=android` full screen in the user's Chrome. Web push reminders,
+opens `https://ramadan.tahmid.space/today?app=android` full screen in the user's Chrome. Web push reminders,
 Google sign-in and offline caching work as on the website, and Chrome's reminders show as the app's notifications
 (`DelegationService`). `?app=android` makes the site hide donation links (store payment rules).
 

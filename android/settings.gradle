@@ -1,4 +1,4 @@
-// Trusted Web Activity: the app opens https://ramadanplanner.tahmid.space in the user's Chrome (full screen, no
+// Trusted Web Activity: the app opens https://ramadan.tahmid.space in the user's Chrome (full screen, no
 // browser UI), so web push, sign-in and offline caching work as on the website. See docs/apps.md.
 pluginManagement {
     repositories {

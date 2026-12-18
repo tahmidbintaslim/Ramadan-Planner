@@ -5,8 +5,8 @@ plugins {
 // The site this app opens, and the start page. `?app=android` tells the site it runs in the app, so it hides the
 // donation links (src/routes/__root.tsx).
 def site = [
-    host     : 'ramadanplanner.tahmid.space',
-    launchUrl: 'https://ramadanplanner.tahmid.space/today?app=android',
+    host     : 'ramadan.tahmid.space',
+    launchUrl: 'https://ramadan.tahmid.space/today?app=android',
 ]
 
 // Release signing reads android/keystore.properties (gitignored, never committed):

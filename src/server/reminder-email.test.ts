@@ -27,7 +27,7 @@ const SEHRI = {
 };
 
 beforeEach(() => {
-  vi.stubEnv("SITE_URL", "https://ramadanplanner.tahmid.space");
+  vi.stubEnv("SITE_URL", "https://ramadan.tahmid.space");
   vi.stubEnv("REMINDER_UNSUBSCRIBE_SECRET", "fake-unsubscribe-secret-for-tests");
   vi.stubEnv("CRON_SECRET", "");
   vi.stubEnv("RESEND_API_KEY", "re_fake_key_for_tests");
@@ -74,11 +74,11 @@ describe("composeReminderEmail", () => {
     const email = composeReminderEmail({ ...SEHRI, locale: "bn", userId: USER, ruleId: RULE });
     expect(email.subject).toBe("সেহরি শেষ হতে আর ১৫ মিনিট — ভোর ৪:৪৮");
     expect(email.html).toContain('lang="bn"');
-    expect(email.html).toContain("https://ramadanplanner.tahmid.space/today");
+    expect(email.html).toContain("https://ramadan.tahmid.space/today");
     expect(email.text).toContain("ঢাকা, বাংলাদেশ");
     expect(email.text).toContain("এই রিমাইন্ডারের ইমেইল বন্ধ করুন");
     const url = unsubscribeUrl(USER, RULE)!;
-    expect(url).toMatch(/^https:\/\/ramadanplanner\.tahmid\.space\/api\/reminders\/unsubscribe\?u=/);
+    expect(url).toMatch(/^https:\/\/ramadan\.tahmid\.space\/api\/reminders\/unsubscribe\?u=/);
     expect(email.text).toContain(url);
     expect(email.headers).toEqual({ "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
   });
@@ -101,7 +101,7 @@ describe("composeReminderEmail", () => {
   it("without any secret, links to /reminders and offers no one-click header", () => {
     vi.stubEnv("REMINDER_UNSUBSCRIBE_SECRET", "");
     const email = composeReminderEmail({ ...SEHRI, locale: "en", userId: USER, ruleId: RULE });
-    expect(email.headers).toEqual({ "List-Unsubscribe": "<https://ramadanplanner.tahmid.space/reminders>" });
+    expect(email.headers).toEqual({ "List-Unsubscribe": "<https://ramadan.tahmid.space/reminders>" });
   });
 });
 

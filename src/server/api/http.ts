@@ -101,7 +101,7 @@ export function redirect(url: URL | string, setCookies: string[] = []): Response
 }
 
 /** Canonical production origin, used when no app/site URL is configured. */
-export const CANONICAL_APP_URL = "https://ramadanplanner.tahmid.space";
+export const CANONICAL_APP_URL = "https://ramadan.tahmid.space";
 
 /**
  * Public app origin for OAuth redirect URIs: `APP_URL` (old `NEXT_PUBLIC_APP_URL`), else `SITE_URL` (old
