@@ -3,7 +3,6 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
-import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite";
 import { securityHeaders } from "./src/config/security-headers";
 
 // Public keys the client bundle reads from import.meta.env.VITE_*. Deployments that still only define the
@@ -68,15 +67,6 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       tanstackStart(),
       viteReact(),
-      // Loads src/instrument.server.ts in the Nitro server. No source-map upload yet (needs SENTRY_AUTH_TOKEN),
-      // so nothing is uploaded or injected at build time. Must stay last.
-      sentryTanstackStart({
-        sourcemaps: { upload: false, injectDebugIds: false },
-        release: { create: false },
-        telemetry: false,
-        // The global middlewares in src/start.ts report errors; per-middleware spans are not needed.
-        autoInstrumentMiddleware: false,
-      }),
     ],
   };
 });

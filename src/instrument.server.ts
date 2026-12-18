@@ -1,5 +1,7 @@
-// Sentry on the server. The sentryTanstackStart Vite plugin (vite.config.ts) bundles this file into the Nitro build
-// and loads it when the server starts. Off unless SENTRY_DSN is set.
+// Sentry on the server. Not loaded for now: the sentryTanstackStart Vite plugin that bundled this file into the
+// Nitro build also made pg ignore DATABASE_URL and connect to 127.0.0.1:5432, so every database call failed in
+// production from Dec 18, 2026. Re-add the plugin only with a build check that the server reaches DATABASE_URL's
+// host. Off unless SENTRY_DSN is set.
 import * as Sentry from "@sentry/tanstackstart-react";
 
 const dsn = process.env.SENTRY_DSN;
