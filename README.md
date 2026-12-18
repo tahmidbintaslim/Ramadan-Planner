@@ -58,6 +58,10 @@ Icons: [Hugeicons](https://hugeicons.com) (the free Islamic icon set and the MIT
 
 ## Architecture
 
+![Ramadan Planner architecture](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
+
 ```mermaid
 flowchart LR
   browser["Browser<br/>guest data in localStorage<br/>service worker for push"]
