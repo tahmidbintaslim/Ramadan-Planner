@@ -1,6 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { RouteError, RouteProgress } from "@/components/shared/route-states";
+import { startBrowserMonitoring } from "@/lib/monitoring";
 
 // A quick back/forward starts a new view transition before the last one is ready; the browser then rejects the old
 // one's `ready` with "Transition was skipped". The router only awaits `updateCallbackDone`, so that rejection goes
@@ -15,7 +16,7 @@ if (typeof document !== "undefined" && typeof document.startViewTransition === "
 }
 
 export function getRouter() {
-  return createRouter({
+  const router = createRouter({
     routeTree,
     scrollRestoration: true,
     // Link intent (hover, touchstart, focus) loads the route's code and runs its loader, which warms the shared
@@ -30,6 +31,9 @@ export function getRouter() {
     // Pages cross-fade (200 ms, see globals.css) where the browser supports view transitions; others swap as before.
     defaultViewTransition: true,
   });
+  // Sentry and Clarity in the browser, each only when its VITE_ variable is set (src/lib/monitoring.ts).
+  if (!router.isServer) startBrowserMonitoring(router);
+  return router;
 }
 
 declare module "@tanstack/react-router" {

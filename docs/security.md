@@ -38,12 +38,14 @@ script-src 'self'
   https://challenges.cloudflare.com                                       Clerk bot protection (Turnstile)
   https://va.vercel-scripts.com                                           Vercel Analytics (debug script)
   https://static.cloudflareinsights.com                                   Cloudflare Web Analytics beacon
-  https://js.stripe.com;                                                  Stripe.js (donations)
+  https://js.stripe.com                                                   Stripe.js (donations)
+  https://*.clarity.ms;                                                   Microsoft Clarity tag (public pages only)
 style-src 'self' 'unsafe-inline';                 Clerk and Radix inject inline styles at runtime
-img-src 'self' data: blob: https://img.clerk.com;
+img-src 'self' data: blob: https://img.clerk.com https://*.clarity.ms;
 font-src 'self' data:;                            fonts are self-hosted (@fontsource)
 connect-src 'self' https://geocoding-api.open-meteo.com https://nbsbfhtsnitkchclxlwx.supabase.co https://*.clerk.accounts.dev https://clerk.ramadan.tahmid.space
-  https://clerk-telemetry.com https://cloudflareinsights.com https://api.stripe.com;
+  https://clerk-telemetry.com https://cloudflareinsights.com https://api.stripe.com
+  https://*.ingest.us.sentry.io https://*.clarity.ms;
 media-src 'self' https://*.mp3quran.net https://everyayah.com https://the-quran-project.github.io
   https://github.com https://raw.githubusercontent.com;      Quran audio URLs returned by /api/quran
 worker-src 'self' blob:;                          /sw.js; Clerk uses blob workers
@@ -58,6 +60,8 @@ How the hosts were found:
 - **Quran audio**: `/api/quran?surah=N` returns `audio[].originalUrl` on `serverN.mp3quran.net` (the reader plays `originalUrl` first) and `audio[].url` on `github.com`, which redirects to `raw.githubusercontent.com`. Ayah audio in the source data uses `everyayah.com` and `the-quran-project.github.io`.
 - **Vercel Analytics**: production loads `/_vercel/insights/script.js` and posts to `/_vercel/insights/*` (same origin). `va.vercel-scripts.com` is the debug/dev script.
 - **Cloudflare Web Analytics**: the beacon loads from `static.cloudflareinsights.com` (tag in `src/routes/__root.tsx`) and posts page views and Core Web Vitals to `cloudflareinsights.com`. Cookie-free; no Cloudflare proxy in front of the site.
+- **Sentry**: the browser SDK (`src/lib/monitoring.ts`, only when `VITE_SENTRY_DSN` is set) posts events to `<org>.ingest.us.sentry.io`.
+- **Microsoft Clarity**: only when `VITE_CLARITY_PROJECT_ID` is set, on the public pages (`/`, `/features`, `/pricing`, `/contact`, `/privacy`); the tag loads from `www.clarity.ms`, its script from `scripts.clarity.ms`, and it posts to `*.clarity.ms`.
 - **Peace AI search**: /ask posts the question from the browser to the public `peace-api` edge function on `nbsbfhtsnitkchclxlwx.supabase.co` (URL in `src/config/peace-api.ts`).
 - **Stripe**: Checkout is a top-level redirect to `checkout.stripe.com`. Stripe.js and its frames are on `js.stripe.com`, and its API is `api.stripe.com`.
 
