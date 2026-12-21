@@ -1,0 +1,336 @@
+{
+  "$comment": "Draft for scholar review (#33, #34). Texts are not stored here: scripts/seed-daily-content.ts reads each ayah from quran_ayahs (Tanzil: Saheeh International and Muhiuddin Khan) and each hadith from the hadith table (eng-/ben- editions), and each dua from src/lib/duas.ts and the messages files. Hadith numbers are the in-book numbers stored in the app's hadith table; the scholar confirms the canonical numbers.",
+  "reviewStatus": "draft",
+  "days": [
+    {
+      "day": 1,
+      "ayah": "2:183",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 118
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ অন্তত একজনকে ইফতার করান।",
+      "dayTaskEn": "Sponsor iftar for at least one person today."
+    },
+    {
+      "day": 2,
+      "ayah": "2:185",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 163
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ ১০ মিনিট বেশি কুরআন তিলাওয়াত করুন।",
+      "dayTaskEn": "Read Quran 10 extra minutes today."
+    },
+    {
+      "day": 3,
+      "ayah": "2:186",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 524
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ ১০০ বার ইস্তিগফার পড়ুন।",
+      "dayTaskEn": "Recite Istighfar 100 times today."
+    },
+    {
+      "day": 4,
+      "ayah": "2:152",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 3
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ কোনো প্রয়োজনে থাকা কাউকে সহায়তা করুন।",
+      "dayTaskEn": "Help someone in need today."
+    },
+    {
+      "day": 5,
+      "ayah": "2:153",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 22
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ নামাজের পর ৫ মিনিট দোয়া করুন।",
+      "dayTaskEn": "Make dua for 5 minutes after salah."
+    },
+    {
+      "day": 6,
+      "ayah": "2:286",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 111
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ একটি পরিবারকে খাবার দিয়ে সাহায্য করুন।",
+      "dayTaskEn": "Support a family with food today."
+    },
+    {
+      "day": 7,
+      "ayah": "3:133",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 26
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ মোবাইল ব্যবহারের সময় কমিয়ে ইবাদতে মন দিন।",
+      "dayTaskEn": "Reduce screen time and increase ibadah today."
+    },
+    {
+      "day": 8,
+      "ayah": "3:134",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 147
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ পরিবারের সাথে দীনী আলোচনা করুন।",
+      "dayTaskEn": "Have a short Islamic reflection with family."
+    },
+    {
+      "day": 9,
+      "ayah": "13:28",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 118
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ অন্তত ২০ মিনিট তিলাওয়াত করুন।",
+      "dayTaskEn": "Recite Quran for at least 20 minutes today."
+    },
+    {
+      "day": 10,
+      "ayah": "39:53",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 163
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ কারও সাথে সুন্দর আচরণকে অগ্রাধিকার দিন।",
+      "dayTaskEn": "Prioritize excellent character in all interactions today."
+    },
+    {
+      "day": 11,
+      "ayah": "2:261",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 524
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ অন্তত একজনকে ইফতার করান।",
+      "dayTaskEn": "Sponsor iftar for at least one person today."
+    },
+    {
+      "day": 12,
+      "ayah": "17:9",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 3
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ ১০ মিনিট বেশি কুরআন তিলাওয়াত করুন।",
+      "dayTaskEn": "Read Quran 10 extra minutes today."
+    },
+    {
+      "day": 13,
+      "ayah": "20:114",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 22
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ ১০০ বার ইস্তিগফার পড়ুন।",
+      "dayTaskEn": "Recite Istighfar 100 times today."
+    },
+    {
+      "day": 14,
+      "ayah": "29:45",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 111
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ কোনো প্রয়োজনে থাকা কাউকে সহায়তা করুন।",
+      "dayTaskEn": "Help someone in need today."
+    },
+    {
+      "day": 15,
+      "ayah": "2:45",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 26
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ নামাজের পর ৫ মিনিট দোয়া করুন।",
+      "dayTaskEn": "Make dua for 5 minutes after salah."
+    },
+    {
+      "day": 16,
+      "ayah": "94:5",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 147
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ একটি পরিবারকে খাবার দিয়ে সাহায্য করুন।",
+      "dayTaskEn": "Support a family with food today."
+    },
+    {
+      "day": 17,
+      "ayah": "94:6",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 118
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ মোবাইল ব্যবহারের সময় কমিয়ে ইবাদতে মন দিন।",
+      "dayTaskEn": "Reduce screen time and increase ibadah today."
+    },
+    {
+      "day": 18,
+      "ayah": "65:3",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 163
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ পরিবারের সাথে দীনী আলোচনা করুন।",
+      "dayTaskEn": "Have a short Islamic reflection with family."
+    },
+    {
+      "day": 19,
+      "ayah": "49:13",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 524
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ অন্তত ২০ মিনিট তিলাওয়াত করুন।",
+      "dayTaskEn": "Recite Quran for at least 20 minutes today."
+    },
+    {
+      "day": 20,
+      "ayah": "16:90",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 3
+      },
+      "dua": "iftar",
+      "dayTaskBn": "আজ কারও সাথে সুন্দর আচরণকে অগ্রাধিকার দিন।",
+      "dayTaskEn": "Prioritize excellent character in all interactions today."
+    },
+    {
+      "day": 21,
+      "ayah": "97:1",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 22
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ অন্তত একজনকে ইফতার করান।",
+      "dayTaskEn": "Sponsor iftar for at least one person today."
+    },
+    {
+      "day": 22,
+      "ayah": "97:2",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 111
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ ১০ মিনিট বেশি কুরআন তিলাওয়াত করুন।",
+      "dayTaskEn": "Read Quran 10 extra minutes today."
+    },
+    {
+      "day": 23,
+      "ayah": "97:3",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 26
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ ১০০ বার ইস্তিগফার পড়ুন।",
+      "dayTaskEn": "Recite Istighfar 100 times today."
+    },
+    {
+      "day": 24,
+      "ayah": "97:4",
+      "hadith": {
+        "collection": "abudawud",
+        "number": 147
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ কোনো প্রয়োজনে থাকা কাউকে সহায়তা করুন।",
+      "dayTaskEn": "Help someone in need today."
+    },
+    {
+      "day": 25,
+      "ayah": "97:5",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 118
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ নামাজের পর ৫ মিনিট দোয়া করুন।",
+      "dayTaskEn": "Make dua for 5 minutes after salah."
+    },
+    {
+      "day": 26,
+      "ayah": "44:3",
+      "hadith": {
+        "collection": "bukhari",
+        "number": 163
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ একটি পরিবারকে খাবার দিয়ে সাহায্য করুন।",
+      "dayTaskEn": "Support a family with food today."
+    },
+    {
+      "day": 27,
+      "ayah": "40:60",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 524
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ মোবাইল ব্যবহারের সময় কমিয়ে ইবাদতে মন দিন।",
+      "dayTaskEn": "Reduce screen time and increase ibadah today."
+    },
+    {
+      "day": 28,
+      "ayah": "7:23",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 3
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ পরিবারের সাথে দীনী আলোচনা করুন।",
+      "dayTaskEn": "Have a short Islamic reflection with family."
+    },
+    {
+      "day": 29,
+      "ayah": "2:201",
+      "hadith": {
+        "collection": "nawawi",
+        "number": 22
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ অন্তত ২০ মিনিট তিলাওয়াত করুন।",
+      "dayTaskEn": "Recite Quran for at least 20 minutes today."
+    },
+    {
+      "day": 30,
+      "ayah": "14:7",
+      "hadith": {
+        "collection": "ibnmajah",
+        "number": 111
+      },
+      "dua": "qadr",
+      "dayTaskBn": "আজ কারও সাথে সুন্দর আচরণকে অগ্রাধিকার দিন।",
+      "dayTaskEn": "Prioritize excellent character in all interactions today."
+    }
+  ]
+}
