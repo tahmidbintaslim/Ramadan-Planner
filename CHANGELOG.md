@@ -16,7 +16,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship
-- Daily amal planner, prayer and Quran tracking, khatam progress and a Ramadan journal.
+- Daily amal planner, prayer and Quran tracking, a 30-para khatam plan whose daily share adapts to what
+  is left, and a Ramadan journal.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
 - Sourced duas, a tasbih counter and a zakat calculator.

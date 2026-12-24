@@ -266,3 +266,21 @@ test.describe("amal row swipe (touch)", () => {
     expect(appErrors()).toEqual([]);
   });
 });
+
+test.describe("khatam plan", () => {
+  test.use({ viewport: { width: 390, height: 844 }, appLocale: "bn", timezoneId: TZ });
+
+  test("ticks juz off, adapts today's share, and survives a reload", async ({ page, appErrors }) => {
+    await mockRamadan(page, 20, dhakaToday(12));
+    await visit(page, "/plan");
+    const card = page.getByTestId("khatam-card");
+    // Day 20 with nothing read: 30 juz over the 10 days to the 29th.
+    await expect(card.getByRole("status")).toContainText("আজ আরও ৩ পারা");
+    for (const juz of ["১", "২", "৩"]) await card.getByRole("button", { name: `পারা ${juz}`, exact: true }).click();
+    await expect(card.getByRole("status")).toHaveText("আজকের অংশ পড়া হয়েছে।");
+    await page.reload();
+    await expect(card.getByRole("button", { name: "পারা ৩", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(card.getByRole("link", { name: "পারা ৪ পড়ুন" })).toHaveAttribute("href", "/quran/3#ayah-93");
+    expect(appErrors()).toEqual([]);
+  });
+});

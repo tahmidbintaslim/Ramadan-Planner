@@ -39,7 +39,7 @@ function readRaw(key: string): string | null {
 }
 
 /** A localStorage entry as a React external store (re-read on our own event and on other tabs' writes). */
-function useStoredRaw(key: string, event: string): string | null {
+export function useStoredRaw(key: string, event: string): string | null {
   return useSyncExternalStore(
     (onChange) => {
       window.addEventListener(event, onChange);

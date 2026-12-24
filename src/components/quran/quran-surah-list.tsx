@@ -14,6 +14,7 @@ import { ChevronRightIcon, QuranIcon } from "@/components/icons/islamic-icons";
 import { Bookmark, Search, X } from "lucide-react";
 import type { SurahInfo } from "@/lib/quran";
 import { cn } from "@/lib/utils";
+import { KhatamCard } from "./khatam-card";
 import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
 import { JUZ_STARTS, juzStart } from "@/lib/juz";
 import { formatLocalizedNumber } from "@/lib/locale-number";
@@ -268,19 +269,22 @@ export function QuranSurahList({ initialSurahs = [] }: { initialSurahs?: SurahIn
       </div>
 
       {tab === "para" ? (
-        <Card className="gap-0 overflow-hidden py-0">
-          <ul className="divide-y divide-rp-rule" data-testid="juz-list">
-            {JUZ_STARTS.map((_, i) => {
-              const n = formatLocalizedNumber(i + 1, locale);
-              const at = juzStart(i + 1);
-              return (
-                <li key={n}>
-                  <PlaceRow at={at} surah={surahAt(at)} badge={n} title={t("juz", { n })} />
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
+        <>
+          <KhatamCard />
+          <Card className="gap-0 overflow-hidden py-0">
+            <ul className="divide-y divide-rp-rule" data-testid="juz-list">
+              {JUZ_STARTS.map((_, i) => {
+                const n = formatLocalizedNumber(i + 1, locale);
+                const at = juzStart(i + 1);
+                return (
+                  <li key={n}>
+                    <PlaceRow at={at} surah={surahAt(at)} badge={n} title={t("juz", { n })} />
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </>
       ) : tab === "bookmark" ? (
         bookmarks.length === 0 ? (
           <p className="py-8 text-center text-rp-muted">{t("noBookmarks")}</p>
