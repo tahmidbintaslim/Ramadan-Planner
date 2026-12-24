@@ -55,6 +55,10 @@ Google sign-in and offline caching work as on the website, and Chrome's reminder
 
 ### Desktop (build on each OS for that OS)
 
+GitHub builds all of them: Actions → **Desktop release** → Run workflow (or push a `v*` tag), then download the
+`ramadan-planner-windows`, `-macos` and `-linux` artifacts. They are unsigned (see "What the founder must provide").
+To build by hand:
+
 1. Install Rust (`rustup`) and the Tauri system dependencies for your OS: https://v2.tauri.app/start/prerequisites/.
    On Linux that means `webkit2gtk-4.1`, `gtk3`, `libsoup3` and friends. On Windows it means WebView2, which
    Windows 11 already has.
