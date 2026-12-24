@@ -30,6 +30,7 @@ import { getPrayerPhase, type PhaseTimings } from "@/lib/prayer-phase";
 import { cn } from "@/lib/utils";
 import { DEFAULT_DISTRICT_ID, districtById, districtName } from "@/lib/districts";
 import { SUPPORT_CONFIG } from "@/config/support";
+import type { DhakaDay } from "@/actions/timetable";
 
 type Icon = ComponentType<IconProps> | ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 type T = ReturnType<typeof useTranslations<"landing">>;
@@ -169,7 +170,16 @@ export function FeatureRow({ f, index, t }: { f: (typeof FEATURES)[number]; inde
  */
 export { useFooterYear } from "./marketing-shell";
 
-export function LandingPage({ serverYear = new Date().getFullYear(), initialNow }: { serverYear?: number; initialNow?: Date }) {
+export function LandingPage({
+  serverYear = new Date().getFullYear(),
+  initialNow,
+  initialDhaka = null,
+}: {
+  serverYear?: number;
+  initialNow?: Date;
+  /** Dhaka's times from the server render (null on client navigation or when the source failed). */
+  initialDhaka?: DhakaDay | null;
+}) {
   const t = useTranslations("landing");
   const tHome = useTranslations("home");
   const tPrayer = useTranslations("prayer");
@@ -177,7 +187,7 @@ export function LandingPage({ serverYear = new Date().getFullYear(), initialNow 
   const lang = locale === "en" ? "en" : "bn";
   const startHref = useStartHref();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { home, phaseTimings, timeZone, now } = useLiveTimes(initialNow);
+  const { home, phaseTimings, timeZone, now } = useLiveTimes(initialNow, initialDhaka);
   const calcSource = useCalcSource();
   const chosen = useDistrictLabel();
   const timings = home.timings;
@@ -191,7 +201,7 @@ export function LandingPage({ serverYear = new Date().getFullYear(), initialNow 
   const fresh = !home.cached && timings?.source;
   const source = tPrayer(fresh ? "source" : "sampleSource", {
     source: fresh
-      ? (calcSource(timings.calc, timings.source) ?? tHome(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
+      ? (calcSource(timings.calc, timings.source, timings.official) ?? tHome(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
       : tHome("sourceUnverified"),
   });
   const weekday = (() => {

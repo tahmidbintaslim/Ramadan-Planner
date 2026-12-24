@@ -14,35 +14,48 @@ import { ShareIcon } from "@/components/icons/islamic-icons";
 import { Printer } from "lucide-react";
 import { oddNightStartingAfter } from "@/lib/ramadan-nights";
 import { todayISOInZone } from "@/lib/prayer-phase";
-import { BD_TIME_ZONE, readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
+import { BD_TIME_ZONE, locationFromDistrict, readStoredLocation, subscribeStoredLocation, writeStoredLocation } from "@/lib/user-location";
 // The stored location's coordinates and zone, else Dhaka's (never the device zone); no geolocation on this public page.
 import { screenTimetableUrl, timetableUrl, useCached } from "@/lib/data-cache";
-import { districtById, districtName } from "@/lib/districts";
+import { districtById, districtName, type District } from "@/lib/districts";
+import { Link } from "@/components/shared/link";
+import { ShareCardButton } from "@/components/prayer/share-card-button";
+import { useClockFormat } from "@/hooks/use-clock-format";
+import { longDateOf } from "@/components/today/home-overview";
 import type { RamadanTimetable, TimetableDay } from "@/lib/ramadan-timetable";
 import { TIMETABLE_GRID, TimetableRow } from "./timetable-row";
 import {
   DECADES,
   type Locale,
   dateRange,
+  ddmmyyyyToISO,
   decadeDays,
   defaultDecade,
   digits,
+  formatClock,
   formatRange,
   isRamadanNow,
   rowState,
 } from "./timetable-logic";
 
+const linkClass = "rp-callout inline-flex min-h-11 items-center text-rp-accent underline-offset-4 hover:underline";
+
 type WeekdayKey = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 
-/** `initial`: the Dhaka timetable from the server render (null on client navigation or when the source failed). */
-export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable | null }) {
+/**
+ * `initial`: the Dhaka timetable from the server render (null on client navigation or when the source failed).
+ * `district`: a district's own public page; it shows `initial` for that district whatever place the visitor stored.
+ */
+export function TimetableScreen({ initial = null, district }: { initial?: RamadanTimetable | null; district?: District }) {
   const t = useTranslations("timetablePage");
   const locale = useLocale() as Locale;
+  const tCard = useTranslations("shareCard");
   const calcSource = useCalcSource();
+  const [clockFormat] = useClockFormat();
 
   const [decade, setDecade] = useState<number | null>(null);
   // Shared data cache: a revisit (or a hover-preloaded visit) renders the table at once.
-  const url = useSyncExternalStore(subscribeStoredLocation, screenTimetableUrl, () => null);
+  const url = useSyncExternalStore(subscribeStoredLocation, () => (district ? null : screenTimetableUrl()), () => null);
   const { data, error, retry } = useCached<RamadanTimetable>(url);
   // The server's Dhaka rows stand in while hydrating and while a visitor with no stored place (the same request)
   // loads; anyone with their own place sees the loading state, never Dhaka's times as theirs.
@@ -52,11 +65,12 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
   // The caption names the stored district, else Dhaka (the default), in the UI language; a GPS-only location keeps
   // the server's label.
   const placeLabel = useMemo(() => {
+    if (district) return districtName(district, locale);
     if (!timetable) return null;
     const stored = readStoredLocation();
     const d = districtById(stored?.districtId ?? (stored ? undefined : "dhaka"));
     return d ? districtName(d, locale) : (stored?.label ?? null);
-  }, [timetable, locale]);
+  }, [timetable, locale, district]);
   const days = timetable?.days ?? [];
   const todayISO = useMemo(
     () => (timetable ? todayISOInZone(new Date(), timetable.timezone) : ""),
@@ -65,6 +79,27 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
   const activeDecade = decade ?? (timetable ? defaultDecade(days, todayISO) : 0);
   const range = dateRange(days);
   const duringRamadan = timetable ? isRamadanNow(days, todayISO) : false;
+  const source = calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })!;
+  // Shared links open the district's own page (its times show without choosing a place first).
+  const path = useSyncExternalStore(
+    subscribeStoredLocation,
+    () => {
+      const id = district?.id ?? readStoredLocation()?.districtId;
+      return id ? `/sehri-iftar/${id}` : "/timetable";
+    },
+    () => (district ? `/sehri-iftar/${district.id}` : "/timetable"),
+  );
+  // The picture shows today's fast in Ramadan, otherwise the first one.
+  const cardDay = days.find((d) => rowState(d, todayISO) === "today") ?? days[0];
+  const card = cardDay && {
+    title: duringRamadan ? tCard("today") : tCard("ramadan", { year: digits(cardDay.gregorianDate.slice(-4), locale) }),
+    place: placeLabel ?? timetable!.location,
+    date: `${t("rozaLabel", { day: digits(cardDay.day, locale) })} · ${longDateOf(new Date(`${ddmmyyyyToISO(cardDay.gregorianDate)}T12:00:00Z`), "UTC", locale)}`,
+    sehri: { label: t("sehriEnds"), time: formatClock(cardDay.sehri, locale, clockFormat) },
+    iftar: { label: t("iftar"), time: formatClock(cardDay.iftar, locale, clockFormat) },
+    source,
+    note: duringRamadan ? "" : tCard("moon"),
+  };
 
   const rowLabels = useCallback(
     (d: TimetableDay) => ({
@@ -81,7 +116,7 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
 
   async function share() {
     track("timetable_share");
-    const url = `${window.location.origin}/timetable`;
+    const url = `${window.location.origin}${path}`;
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: t("title"), text: t("shareText"), url });
@@ -99,7 +134,7 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
   return (
     <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 print:max-w-none print:text-black">
       <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink print:text-black">{t("title")}</h1>
+        <h1 className="rp-large-title text-rp-ink print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
         {timetable && range ? (
           <p className="rp-small text-rp-muted print:text-black" data-testid="timetable-caption">
             {t("caption", { location: placeLabel ?? timetable.location, range: formatRange(range, locale) })}
@@ -181,12 +216,13 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
 
           <p className="rp-caption text-rp-muted print:text-black">
             {t("tableNote")}{" "}
-            {t("source", { source: calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })! })}
+            {t("source", { source })}
             <span className="print:hidden"> · </span>
-            <ReportTimeLink source={calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })!} />
+            <ReportTimeLink source={source} />
           </p>
 
-          <div className="flex gap-3 print:hidden">
+          <div className="flex flex-wrap gap-3 print:hidden">
+            <ShareCardButton card={card ?? null} path={path} />
             <Button variant="soft" onClick={share}>
               <ShareIcon />
               {t("share")}
@@ -195,6 +231,16 @@ export function TimetableScreen({ initial = null }: { initial?: RamadanTimetable
               <Printer aria-hidden="true" />
               {t("print")}
             </Button>
+          </div>
+          <div className="flex flex-wrap gap-x-6 print:hidden">
+            {district ? (
+              <Link href="/today" onClick={() => writeStoredLocation(locationFromDistrict(district))} className={linkClass}>
+                {t("useDistrict", { district: placeLabel! })}
+              </Link>
+            ) : null}
+            <Link href="/sehri-iftar" className={linkClass}>
+              {t("allDistricts")}
+            </Link>
           </div>
         </>
       ) : null}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DISTRICTS,
+  DIVISIONS,
   POPULAR_DISTRICT_IDS,
   districtById,
   districtName,
@@ -82,5 +83,14 @@ describe("nearestDistrict", () => {
     expect(nearestDistrict(23.78, 90.4)?.id).toBe("dhaka");
     expect(nearestDistrict(24.89, 91.86)?.id).toBe("sylhet");
     expect(nearestDistrict(51.51, -0.13)).toBeUndefined();
+  });
+});
+
+describe("DIVISIONS", () => {
+  it("splits every district once, each division led by its own town", () => {
+    expect(DIVISIONS.flatMap((d) => d.districts)).toEqual(DISTRICTS);
+    expect(DIVISIONS.every((d) => d.districts.includes(d.town))).toBe(true);
+    // The first and last district of each division pin the boundaries.
+    expect(DIVISIONS.map((d) => [d.districts[0].id, d.districts.at(-1)!.id])).toMatchSnapshot();
   });
 });

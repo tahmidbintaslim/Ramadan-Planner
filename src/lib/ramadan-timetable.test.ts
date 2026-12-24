@@ -80,7 +80,7 @@ describe("fetchRamadanTimetable", () => {
       }),
     );
 
-    const timetable = await fetchRamadanTimetable(23.81, 90.41, "", "Asia/Dhaka", "Dhaka");
+    const timetable = await fetchRamadanTimetable(23.7, 90.3, "", "Asia/Dhaka", "Dhaka");
 
     expect(requested).toEqual(["2027-1", "2027-2", "2027-3"]);
     expect(timetable.hijriYear).toBe("1448");

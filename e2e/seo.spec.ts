@@ -15,10 +15,10 @@ test("sitemap.xml lists the public pages and 114 surahs", async ({ request }) =>
   expect(res.headers()["content-type"]).toMatch(/^application\/xml/);
   const urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&")));
   // Each page twice: Bengali (bare) and English (?lang=en).
-  expect(urls).toHaveLength((10 + 114) * 2);
+  expect(urls).toHaveLength((11 + 64 + 114) * 2);
   const bn = urls.filter((u) => !u.search).map((u) => u.pathname);
   // /hadith is switched off (src/config/features.ts) until it works; /duas and /zakat are public.
-  expect(bn.slice(0, 10)).toEqual(["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/timetable", "/support", "/duas", "/zakat"]);
+  expect(bn.slice(0, 11)).toEqual(["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"]);
   expect(urls.filter((u) => u.search === "?lang=en")).toHaveLength(124);
 });
 

@@ -209,6 +209,8 @@ export interface TimingData {
     location: string;
     /** Which upstream calculated the times; "local" = our server, when AlAdhan was unreachable. Absent in older caches. */
     source?: "islamicapi" | "aladhan" | "local";
+    /** Sehri, Fajr and iftar are from the official Islamic Foundation Bangladesh table; the rest from `source`. */
+    official?: boolean;
     /** The AlAdhan method id, Asr school (0 Standard, 1 Hanafi) and country the times were calculated for. */
     calc?: { method: number; school: number; country?: string };
 }

@@ -71,7 +71,9 @@ values (see `.github/workflows`). Never commit real keys.
    migration, before the old host is ever removed.
 8. Engineering follow-ups: per-user ±minute adjustment of prayer times (needs reminders and ICS changed too),
    loading Clerk only when needed, a lighter Bengali font, enforcing the CSP with a nonce, the tasbih bead ring, a
-   two-column desktop timetable, a fallback for the ICS feed and `/api/ramadan` when AlAdhan is down, server-side Sentry.
+   two-column desktop timetable, server-side Sentry.
+   Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
+   where the figures come from). Without it the app falls back to the calculated times.
 9. Tag `v1.0.0` on `main` once the store builds are accepted.
 
 ## Pull requests
