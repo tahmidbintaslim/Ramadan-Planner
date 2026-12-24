@@ -88,9 +88,9 @@ test.describe("timetable (mobile)", () => {
     // A click before React attaches its handlers is lost.
     await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
     await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
-    await page.getByRole("button", { name: "শেয়ার" }).click();
+    await page.getByRole("button", { name: /^লিংক/ }).click();
     await expect(page.getByText("লিংক কপি হয়েছে")).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/timetable$/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sehri-iftar\/dhaka$/);
   });
 });
 

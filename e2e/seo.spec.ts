@@ -9,7 +9,7 @@ test("robots.txt disallows /api/ and points at the sitemap", async ({ request })
   expect(body).toMatch(/^Sitemap: https?:\/\/[^\s]+\/sitemap\.xml$/m);
 });
 
-test("sitemap.xml lists the public pages and 114 surahs", async ({ request }) => {
+test("sitemap.xml lists the public pages, 64 districts and 114 surahs", async ({ request }) => {
   const res = await request.get("/sitemap.xml");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toMatch(/^application\/xml/);
@@ -19,7 +19,7 @@ test("sitemap.xml lists the public pages and 114 surahs", async ({ request }) =>
   const bn = urls.filter((u) => !u.search).map((u) => u.pathname);
   // /hadith is switched off (src/config/features.ts) until it works; /duas and /zakat are public.
   expect(bn.slice(0, 11)).toEqual(["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"]);
-  expect(urls.filter((u) => u.search === "?lang=en")).toHaveLength(124);
+  expect(urls.filter((u) => u.search === "?lang=en")).toHaveLength(11 + 64 + 114);
 });
 
 test("favicon is served from public/", async ({ request }) => {
