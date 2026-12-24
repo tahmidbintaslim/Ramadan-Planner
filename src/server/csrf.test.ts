@@ -156,7 +156,7 @@ describe("start.ts CSRF middleware", () => {
   });
 
   it("the exemption list is exactly the cron route, the HMAC-signed email unsubscribe the signature-verified Stripe webhook and the public read-only MCP server", () => {
-    expect([...CSRF_EXEMPT_PATHS].sort()).toEqual(["/api/push/dispatch", "/mcp", "/api/reminders/unsubscribe", "/api/stripe/webhook"]);
+    expect([...CSRF_EXEMPT_PATHS].sort()).toEqual(["/api/push/dispatch", "/api/reminders/unsubscribe", "/api/stripe/webhook", "/mcp"]);
   });
 
   it("donation checkout and portal stay origin-checked", async () => {
