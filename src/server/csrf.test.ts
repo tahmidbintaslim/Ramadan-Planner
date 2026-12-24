@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 const clerkMarker = vi.hoisted(() => ({ clerk: true }));
 vi.mock("@clerk/tanstack-react-start/server", () => ({ clerkMiddleware: () => clerkMarker }));
 
+import { cspMiddleware } from "@/server/csp-middleware";
 import { CSRF_EXEMPT_PATHS, startInstance } from "@/start";
 import { errorMaskMiddleware } from "@/server/error-mask-middleware";
 import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from "@sentry/tanstackstart-react";
@@ -37,11 +38,12 @@ async function expectRejected(r: Awaited<ReturnType<typeof runCsrf>>) {
 describe("start.ts CSRF middleware", () => {
   it("is the first request middleware, before Clerk's", async () => {
     const list = await middlewares();
-    expect(list).toHaveLength(3);
+    expect(list).toHaveLength(4);
     expect(list[0]).not.toBe(clerkMarker);
     expect(typeof list[0].options?.server).toBe("function");
-    expect(list[1]).toBe(sentryGlobalRequestMiddleware);
-    expect(list[2]).toBe(clerkMarker);
+    expect(list[1]).toBe(cspMiddleware);
+    expect(list[2]).toBe(sentryGlobalRequestMiddleware);
+    expect(list[3]).toBe(clerkMarker);
   });
 
   it("registers the error mask as a global FUNCTION middleware (a separate list from the request middleware)", async () => {

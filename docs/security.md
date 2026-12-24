@@ -18,22 +18,17 @@ This page covers the platform-level protections: HTTP headers, the CSP, rate lim
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Paths (for example the ICS secret URL) never leak to other sites in `Referer`. |
 | `Permissions-Policy` | `geolocation=(self), camera=(), microphone=()` | Location is used for prayer times; camera and microphone never. |
 | `X-Frame-Options` | `DENY` | No framing (clickjacking). `frame-ancestors 'none'` in the CSP does the same for modern browsers. |
-| `Content-Security-Policy-Report-Only` | see below | Reported, not enforced, until it is proven against real traffic. |
+| `Content-Security-Policy` | see below | Enforced on every HTML page. Sent by the server, not `vercel.json`. |
 
 The Node server build (`npm run build` without `NITRO_PRESET`, used locally and by e2e) sends the same headers: `vite.config.ts` copies the `"/(.*)"` rule from `vercel.json` into Nitro route rules (`src/config/security-headers.ts`). `vercel.json` is the single source of truth. Vercel builds leave the headers to `vercel.json`, so they are not sent twice.
 
-### Content Security Policy (Report-Only)
+### Content Security Policy (enforced)
+
+`src/server/csp-middleware.ts` makes a nonce for each request, `src/router.tsx` hands it to TanStack Start (which puts it on its own scripts and Clerk's), and the theme scripts read it from the router. The policy text is `src/config/csp.ts`. A new third-party host must be added there, or the browser blocks it. `e2e/csp.spec.ts` fails if a page loses its nonce or something is blocked.
 
 ```
 default-src 'self';
-script-src 'self'
-  'sha256-xscK79fMu9z153gt8TpeaTbKTyJnOKxS2xLDWgDmc90='   theme-color pre-hydration script (src/routes/__root.tsx)
-  'sha256-w7NdUm/7kBaUmzyuBCjDUPefwwqNgPQDkm7HtLmQzmg='   next-themes pre-hydration script (theme-provider.tsx props)
-  'sha256-WBdaHO0Km8lSuTtyGyZ0irW414W/MYySk4PnhsmVk7s='   AUTO_NIGHT_SCRIPT (src/lib/auto-night.ts)
-  'sha256-zFML+AEdb/HsbX66VlYzBOqJKNNHs5/WNGYP8JiblyY='   TanStack Router scroll restoration
-  'sha256-X2wrMMbXwF8YlnD9Zhh8bF9hOUNwmZzsH/31YtmkwZM='   TanStack Start stream bootstrap ($_TSR)
-  'sha256-Jdi69ME7KHmQVBh2HLO6sVZfO4LiHOzmuLUGaT2UEUs='   TanStack Start stream end
-  'sha256-REkTQ3mZNdOnZ0xWxlKdqBEAWdIVpJdIT6tm57gvq8Y='   TanStack Start stream boundary cleanup
+script-src 'self' 'nonce-<per request>'
   https://*.clerk.accounts.dev https://clerk.ramadan.tahmid.space   Clerk frontend API (clerk-js)
   https://challenges.cloudflare.com                                       Clerk bot protection (Turnstile)
   https://va.vercel-scripts.com                                           Vercel Analytics (debug script)
@@ -65,24 +60,11 @@ How the hosts were found:
 - **Peace AI search**: /ask posts the question from the browser to the public `peace-api` edge function on `nbsbfhtsnitkchclxlwx.supabase.co` (URL in `src/config/peace-api.ts`).
 - **Stripe**: Checkout is a top-level redirect to `checkout.stripe.com`. Stripe.js and its frames are on `js.stripe.com`, and its API is `api.stripe.com`.
 
-#### Inline scripts: hashes now, nonces before enforcing
+Notes:
 
-Run `node scripts/csp-inline-hashes.mjs <baseUrl>` against a running build to list every inline script with its hash, marked static or DYNAMIC.
-
-- **Static (pinned above)**: the theme-color script in `__root.tsx`, the next-themes script (fixed by the `ThemeProvider` props), `AUTO_NIGHT_SCRIPT`, and TanStack's scroll-restoration and stream scripts. These hashes change when the script text changes, or when TanStack Router/Start or next-themes is upgraded. Re-run the script then and update `vercel.json` (`src/config/security-headers.test.ts` checks the policy shape, not the hash values).
-- **Dynamic (not hashable)**:
-  - `$_TSR.router=…`: TanStack Start's per-request dehydrated router state. It differs on every page.
-  - `window.__clerk_init_state = …`: Clerk's SSR state. It is constant while signed out but carries the session when signed in.
-
-  Report-Only will report these two on every page. Before switching to an enforced `Content-Security-Policy`, move to a per-request nonce:
-  1. Generate a nonce per request in a request middleware (`src/start.ts`).
-  2. Pass it to the router (`createRouter({ ssr: { nonce } })` in `src/router.tsx`) so Start puts it on its scripts.
-  3. Put it on the hand-written inline scripts.
-  4. Send the CSP header from the server, with `'nonce-…' 'strict-dynamic'`, instead of from `vercel.json`. A static file cannot carry a per-request nonce.
-
-  `@clerk/tanstack-react-start` 1.7.9 has no nonce option for its init-state script. Check for one when upgrading; otherwise that script needs a hash of its signed-out form plus `'strict-dynamic'`, or a wrapper.
-- Measured on the Node build (Chrome, signed out, `/`, `/today`, `/quran/1`, `/timetable`, `/settings`): the only reports are those two dynamic scripts. There is also one `'unsafe-eval'` report on pages that load the planner chunk. It comes from Zod 4's feature probe (`try { Function("") } catch {}`), which falls back to its non-JIT path when blocked. To silence it, call `z.config({ jitless: true })` once at startup; do not add `'unsafe-eval'`.
-- No reporting endpoint is configured yet: violations show in the browser console. To collect them, add `report-to`/`report-uri` pointing at a collector, for example Sentry's CSP endpoint.
+- Zod 4 probes `Function("")` once and falls back when it is blocked; if the console shows that `'unsafe-eval'` line, it is harmless. Do not add `'unsafe-eval'`.
+- Vercel's preview toolbar is not in the policy, so it is blocked on preview deployments.
+- No reporting endpoint is configured: violations show in the browser console only.
 
 #### Checking the headers
 

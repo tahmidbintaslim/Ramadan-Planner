@@ -18,5 +18,5 @@
 
 - Auth pages and logged-in pages: noindex.
 - Log minimal detail; never log secrets or tokens. API routes return fixed error messages and keep details in server logs.
-- Headers, CSP (Report-Only), rate limiting and the Vercel Firewall rules: see [security.md](security.md).
+- Headers, CSP, rate limiting and the Vercel Firewall rules: see [security.md](security.md).
 - Not done yet: a privacy policy, data export and account deletion.

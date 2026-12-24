@@ -1,7 +1,7 @@
 "use client";
 
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
-import { useRouterState } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { AUTO_NIGHT_SCRIPT, isAutoNight } from "@/lib/auto-night";
 import { useKnownTimings } from "@/hooks/use-shell-day";
@@ -71,9 +71,11 @@ function initialAutoMode(): Mode | undefined {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [autoMode, setAutoMode] = useState<Mode | undefined>(initialAutoMode);
+  const nonce = useRouter().options.ssr?.nonce;
 
   return (
     <NextThemesProvider
+      nonce={nonce}
       attribute="class"
       defaultTheme="system"
       themes={[...THEME_PREFERENCES]}
@@ -83,7 +85,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       disableTransitionOnChange
     >
       {/* Runs right after next-themes' own script (which renders "auto" as Light) and applies Night when due. */}
-      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: AUTO_NIGHT_SCRIPT }} />
+      <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: AUTO_NIGHT_SCRIPT }} />
       <AutoNight onMode={setAutoMode} />
       <ThemeColorSync />
       {children}
