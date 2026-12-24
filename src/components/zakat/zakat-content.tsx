@@ -117,7 +117,7 @@ export function ZakatContent() {
                   value={field.value}
                   onChange={(e) => field.set(e.target.value)}
                   aria-describedby={field.id === "nisab" ? "nisab-hint" : undefined}
-                  className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 text-end tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+                  className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 text-end dark:bg-transparent tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-rp-focus"
                 />
               </li>
             ))}

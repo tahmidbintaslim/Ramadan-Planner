@@ -14,7 +14,7 @@ A free, Bengali-first Ramadan companion: prayer, sehri and iftar times for your 
 
 </div>
 
-**Live demo:** [ramadan.tahmid.space](https://ramadan.tahmid.space). Guest mode and the database-backed content (daily content, hadith, announcements) work. Accounts run on a Clerk development instance, so treat sign-in as a test setup. See [Status](#status) for exactly what works there.
+**Live demo:** [ramadan.tahmid.space](https://ramadan.tahmid.space). Guest mode and the database-backed content (daily content, hadith, announcements) work. See [Status](#status) for exactly what works there.
 
 You can use the app as a guest, with your data kept in the browser, or sign in to save it to the database.
 

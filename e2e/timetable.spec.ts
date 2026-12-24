@@ -84,6 +84,9 @@ test.describe("timetable (mobile)", () => {
     await page.goto("/timetable");
     await mockTimetable(page);
     await page.reload({ waitUntil: "load" });
+    await expect(page.locator('[data-decade-panel="maghfirah"] li').first()).toBeVisible();
+    // A click before React attaches its handlers is lost.
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
     await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
     await page.getByRole("button", { name: "শেয়ার" }).click();
     await expect(page.getByText("লিংক কপি হয়েছে")).toBeVisible();

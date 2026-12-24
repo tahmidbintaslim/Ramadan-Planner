@@ -3,6 +3,7 @@ import { ClerkFailed, ClerkLoading } from "@clerk/tanstack-react-start";
 import { useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CrescentIcon } from "@/components/icons/islamic-icons";
 
 /** How long the sign-in/sign-up form may take to appear before the fallback card replaces the wait. */
@@ -34,9 +35,21 @@ export function ClerkUnavailableCard({ mode }: { mode: "signIn" | "signUp" }) {
   );
 }
 
+function AuthFormLoading({ mode }: { mode: "signIn" | "signUp" }) {
+  const t = useTranslations("auth");
+  return (
+    <section aria-busy="true" data-testid="auth-loading" className="flex flex-col gap-4 rounded-rp-lg bg-rp-surface p-6 shadow-rp-soft">
+      <h1 className="rp-h1 text-center text-rp-ink">{t(mode === "signIn" ? "login" : "signup")}</h1>
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton key={i} className="h-12 w-full rounded-rp-md" />
+      ))}
+    </section>
+  );
+}
+
 /**
- * Wraps the Clerk form: if Clerk fails to load, or is still loading after CLERK_FALLBACK_MS, the fallback card
- * shows instead of an empty page. The server render and the first client render show only the children.
+ * Wraps the Clerk form: a titled outline of the form shows while Clerk loads (server render included), and the
+ * fallback card if Clerk fails or is still loading after CLERK_FALLBACK_MS. The page is never empty.
  */
 export function ClerkGate({ mode, children }: { mode: "signIn" | "signUp"; children: ReactNode }) {
   const [timedOut, setTimedOut] = useState(false);
@@ -49,11 +62,7 @@ export function ClerkGate({ mode, children }: { mode: "signIn" | "signUp"; child
       <ClerkFailed>
         <ClerkUnavailableCard mode={mode} />
       </ClerkFailed>
-      {timedOut ? (
-        <ClerkLoading>
-          <ClerkUnavailableCard mode={mode} />
-        </ClerkLoading>
-      ) : null}
+      <ClerkLoading>{timedOut ? <ClerkUnavailableCard mode={mode} /> : <AuthFormLoading mode={mode} />}</ClerkLoading>
       {children}
     </>
   );

@@ -35,7 +35,29 @@ keys.forEach((k) => {
   if (!(k in fb)) missingBn.push(k);
 });
 
-console.log("MISSING_IN_EN");
-console.log(missingEn.join("\n"));
-console.log("\nMISSING_IN_BN");
-console.log(missingBn.join("\n"));
+// A key counts as used when any dotted tail of it ("a.b.c", "b.c", "c") is a string in the code or matches a
+// template there (`feat${key}Title`). That errs towards "used", so what is listed is safe to delete.
+const files = fs
+  .readdirSync(path.join(__dirname, "..", "src"), { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile() && /\.tsx?$/.test(e.name) && !/\.test\./.test(e.name))
+  .map((e) => fs.readFileSync(path.join(e.parentPath, e.name), "utf8"));
+const src = files.join("\n");
+const literals = new Set([...src.matchAll(/(["'`])([\w.-]+)\1/g)].map((m) => m[2]));
+const templates = [...src.matchAll(/(\bt\w*\(\s*)?`([\w.-]*(?:\$\{[^`{}]*\}[\w.-]*)+)`/g)]
+  .map(([, call, text]) => ({ call, parts: text.split(/\$\{[^}]*\}/) }))
+  .filter(({ call, parts }) => (call ? parts.join("") !== "" : parts.join("").length > 2))
+  .map(({ parts }) => new RegExp(`^${parts.map((x) => x.replaceAll(".", "\\.")).join("[\\w-]+")}$`));
+const unused = Object.keys(fe).filter((key) => {
+  const parts = key.split(".");
+  const tails = parts.map((_, i) => parts.slice(i).join("."));
+  return !tails.some((tail) => literals.has(tail) || templates.some((re) => re.test(tail)));
+});
+
+for (const [title, list] of [
+  ["MISSING_IN_EN", missingEn],
+  ["MISSING_IN_BN", missingBn],
+  ["UNUSED (no code uses them)", unused],
+]) {
+  console.log(`${title}\n${list.join("\n")}\n`);
+  if (list.length > 0) process.exitCode = 1;
+}

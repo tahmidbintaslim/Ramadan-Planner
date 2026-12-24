@@ -38,6 +38,34 @@ export function robotsTxt(baseUrl: string): string {
   return ["User-agent: *", "Allow: /", "Disallow: /api/", `Sitemap: ${baseUrl}/sitemap.xml`].join("\n") + "\n";
 }
 
+/** /llms.txt (https://llmstxt.org): what the site is and where its data is, for AI assistants and search. */
+export function llmsTxt(baseUrl: string): string {
+  return `# Ramadan Planner (রমজান প্ল্যানার)
+
+> A free, Bengali-first Ramadan companion: sehri, iftar and prayer times for every Bangladesh district and cities worldwide, a Ramadan timetable, a daily amal planner, the Quran with translations and recitation, and reminders. No ads, no account needed. Every page is in Bengali; add ?lang=en for English.
+
+## Pages
+
+- [Home](${baseUrl}/?lang=en): today's sehri, iftar and prayer times
+- [Ramadan timetable](${baseUrl}/timetable?lang=en): sehri and iftar for each day of Ramadan
+- [Quran](${baseUrl}/quran?lang=en): all 114 surahs; one surah is ${baseUrl}/quran/{1-114}?lang=en
+- [Duas](${baseUrl}/duas?lang=en): Ramadan duas with their references
+- [Zakat calculator](${baseUrl}/zakat?lang=en)
+- [Features](${baseUrl}/features?lang=en)
+- [Privacy](${baseUrl}/privacy?lang=en)
+
+## For AI assistants
+
+- MCP server (Streamable HTTP, no sign-in, read-only): ${baseUrl}/mcp
+- Tools: get_prayer_times, get_ramadan_timetable, get_quran_verses
+
+## Notes
+
+- Prayer times come from AlAdhan, with the Islamic Foundation Bangladesh adjustment for Bangladesh.
+- Ramadan dates are expected dates; the moon sighting decides the first day.
+`;
+}
+
 // Public pages only. The Next sitemap also listed the signed-in noindex pages /plan, /today, /reminders,
 // /settings; they were dropped deliberately (Task 10 fix round 1).
 // /duas joined in the Home design fixes (public, sourced duas). Features switched off in src/config/features.ts

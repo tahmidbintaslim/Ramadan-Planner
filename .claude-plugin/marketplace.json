@@ -1,0 +1,11 @@
+{
+  "name": "ramadan-planner",
+  "owner": { "name": "Ramadan Planner", "url": "https://ramadan.tahmid.space" },
+  "plugins": [
+    {
+      "name": "ramadan-planner",
+      "source": "./integrations/claude-plugin",
+      "description": "Prayer times, the Ramadan timetable and Quran verses, from ramadan.tahmid.space."
+    }
+  ]
+}

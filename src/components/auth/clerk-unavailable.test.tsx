@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import type { ReactNode } from "react";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Outlet,
@@ -51,10 +51,11 @@ async function renderGate(mode: "signIn" | "signUp", locale: "bn" | "en" = "bn")
 }
 
 describe("ClerkGate", () => {
-  it("shows only the form while Clerk loads, then the fallback after the timeout", async () => {
+  it("shows a titled outline while Clerk loads, not the fallback", async () => {
     await renderGate("signIn");
     vi.useFakeTimers();
     expect(screen.queryByTestId("clerk-unavailable")).toBeNull();
+    expect(within(screen.getByTestId("auth-loading")).getByRole("heading", { level: 1, name: "সাইন ইন" })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(CLERK_FALLBACK_MS - 100));
     expect(screen.queryByTestId("clerk-unavailable")).toBeNull();
   });

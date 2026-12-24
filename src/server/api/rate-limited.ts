@@ -4,6 +4,7 @@
 // single client could most cheaply abuse. Vercel Firewall rules are the real layer (docs/security.md).
 import "@tanstack/react-start/server-only";
 import { createRateLimiter, DEFAULT_LIMIT, withRateLimit } from "@/server/rate-limit";
+import { handleMcp } from "@/server/mcp";
 import { handlePushSubscribe } from "./push-subscribe";
 import { handleRamadan } from "./ramadan";
 import { handleRamadanTimetable } from "./ramadan-timetable";
@@ -16,6 +17,8 @@ const limiters = {
   ramadanTimetable: createRateLimiter(DEFAULT_LIMIT),
   pushSubscribe: createRateLimiter(DEFAULT_LIMIT),
   usageEvents: createRateLimiter(DEFAULT_LIMIT),
+  // Higher: hosted assistants send many people's calls from a few shared addresses.
+  mcp: createRateLimiter({ limit: 600, windowMs: 60_000 }),
 };
 
 export const rateLimitedTimings = (request: Request) =>
@@ -32,3 +35,5 @@ export const rateLimitedPushSubscribe = (request: Request) =>
 
 export const rateLimitedUsageEvent = (request: Request) =>
   withRateLimit(limiters.usageEvents, request, () => handleUsageEvent(request));
+
+export const rateLimitedMcp = (request: Request) => withRateLimit(limiters.mcp, request, () => handleMcp(request));

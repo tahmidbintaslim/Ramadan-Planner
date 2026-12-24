@@ -1,0 +1,8 @@
+{
+  "name": "ramadan-planner",
+  "version": "1.0.0",
+  "description": "Prayer times, the Ramadan timetable and Quran verses, from ramadan.tahmid.space.",
+  "author": { "name": "Ramadan Planner", "url": "https://ramadan.tahmid.space" },
+  "homepage": "https://ramadan.tahmid.space",
+  "license": "MIT"
+}

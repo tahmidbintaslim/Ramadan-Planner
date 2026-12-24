@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  Bookmark,
   Play,
   SkipBack,
   SkipForward,
@@ -29,6 +30,8 @@ import {
 } from "lucide-react";
 import type { SurahDetail, QuranAyah, ReciterInfo } from "@/lib/quran";
 import { cn } from "@/lib/utils";
+import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
+import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { writeLastRead } from "@/lib/quran-last-read";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { Switch } from "@/components/ui/switch";
@@ -55,6 +58,16 @@ interface QuranReaderProps {
 
 // Default reciter id (Mishary Rashid Al Afasy)
 const DEFAULT_RECITER = "1";
+
+/** The audio source names its reciters in English only. */
+const RECITERS_BN: Record<number, string> = {
+  1: "মিশারি রাশিদ আল-আফাসি",
+  2: "আবু বকর আশ-শাতরি",
+  3: "নাসের আল-কাতামি",
+  4: "ইয়াসের আদ-দোসারি",
+  5: "হানি আর-রিফাই",
+};
+const localReciterName = (r: ReciterInfo, locale: string) => (locale.startsWith("bn") && RECITERS_BN[r.id]) || r.name;
 
 // Compact widths: an opaque mini-player docked on top of the tab bar (56px + 1px rule + safe area), full width, so it
 // never floats over ayah text. Regular widths (side nav, no tab bar): an in-flow card. The wrapper's pb-32 keeps the
@@ -86,6 +99,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       /* storage blocked: the choice lasts for this visit */
     }
   };
+  const bookmarks = useQuranBookmarks();
+  const bookmarked = new Set(bookmarks.filter((b) => b.surah === surahNumber).map((b) => b.ayah));
   const [surah, setSurah] = useState<SurahDetail | null>(initialText);
   const [loading, setLoading] = useState(initialText === null);
   const hasText = initialText !== null;
@@ -395,6 +410,10 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
     );
   }
 
+  const reciterName = localReciterName(
+    reciters.find((r) => String(r.id) === selectedReciter) ?? { id: Number(DEFAULT_RECITER), name: "Mishary Rashid Al Afasy" },
+    locale,
+  );
   const audioIndex = audioAyah === null ? -1 : surah.ayahs.findIndex((a) => a.ayahNo === audioAyah);
 
   return (
@@ -418,9 +437,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           <p className="font-quran text-[24px] leading-[48px]" dir="rtl" lang="ar">
             {surah.nameArabicLong || surah.nameArabic}
           </p>
-          <p className="text-sm text-muted-foreground">
-            {surah.nameEnglish} — {surah.nameTranslation}
-          </p>
+          {/* The meaning exists in English only, so the Bengali page leaves it out. */}
+          {showBengaliName ? null : <p className="text-sm text-muted-foreground">{surah.nameTranslation}</p>}
           <p className="text-xs text-muted-foreground">{t("translationCredit")}</p>
           <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline">
@@ -439,8 +457,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                 >
                   <span className="hidden sm:inline">{t("reciter")}:</span>
                   <span className="inline-block align-middle">
-                    {reciters.find((r) => String(r.id) === selectedReciter)
-                      ?.name ?? "Mishary Rashid Al Afasy"}
+                    {reciterName}
                   </span>
                   <ChevronDown className="h-4 w-4 ml-1" />
                 </Button>
@@ -467,7 +484,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                       key={reciter.id}
                       value={String(reciter.id)}
                     >
-                      {reciter.name}
+                      {localReciterName(reciter, locale)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -503,7 +520,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
             </p>
             <p className="rp-small truncate text-rp-muted">
               {showBengaliName ? surah.nameBengali || surah.nameEnglish : surah.nameEnglish} ·{" "}
-              {reciters.find((r) => String(r.id) === selectedReciter)?.name ?? "Mishary Rashid Al Afasy"}
+              {reciterName}
             </p>
           </div>
           <Button
@@ -580,6 +597,16 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                     {formatLocalizedNumber(ayah.ayahNo, locale)}
                   </Badge>
                   <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-11"
+                      onClick={() => toggleBookmark({ surah: surahNumber, ayah: ayah.ayahNo })}
+                      aria-label={t("bookmarkAyah", { n: formatLocalizedNumber(ayah.ayahNo, locale) })}
+                      aria-pressed={bookmarked.has(ayah.ayahNo)}
+                    >
+                      <Bookmark className={cn("size-4", bookmarked.has(ayah.ayahNo) && "fill-current text-primary")} aria-hidden />
+                    </Button>
                     {/* Play audio for this ayah */}
                     <Button
                       variant="ghost"

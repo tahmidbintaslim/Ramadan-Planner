@@ -12,6 +12,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { WithIntl } from "@/components/prayer/test-utils";
+import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { writeLastRead } from "@/lib/quran-last-read";
 import { QuranSurahList } from "./quran-surah-list";
 
@@ -59,16 +60,27 @@ describe("Quran list", () => {
     expect(within(rows[1]).getAllByText("২").length).toBeGreaterThan(0);
   });
 
-  it("has four tabs; only the surah tab works, the others are disabled and say soon", async () => {
+  it("the para tab lists all 30 with links to where each begins", async () => {
     await renderList();
-    const group = screen.getByRole("group", { name: "কুরআনের তালিকা" });
-    const surah = within(group).getByRole("button", { name: "সূরা" });
-    expect(surah).toHaveAttribute("aria-pressed", "true");
-    for (const name of [/পারা/, /পৃষ্ঠা/, /বুকমার্ক/]) {
-      const tab = within(group).getByRole("button", { name });
-      expect(tab).toBeDisabled();
-      expect(tab).toHaveTextContent("শিগগিরই");
-    }
+    fireEvent.click(screen.getByRole("button", { name: "পারা" }));
+    const rows = within(screen.getByTestId("juz-list")).getAllByRole("link");
+    expect(rows).toHaveLength(30);
+    expect(rows[1]).toHaveTextContent("পারা ২");
+    expect(rows[1]).toHaveTextContent("আল-বাকারা · আয়াত ১৪২");
+    expect(rows[1].getAttribute("href")).toContain("ayah-142");
+    expect(rows[29]).toHaveAttribute("href", "/quran/78");
+  });
+
+  it("the bookmarks tab explains itself when empty, then lists marked ayahs and removes them", async () => {
+    await renderList("en");
+    fireEvent.click(screen.getByRole("button", { name: "Bookmarks" }));
+    expect(screen.getByText(/No bookmarks yet/)).toBeInTheDocument();
+    act(() => void toggleBookmark({ surah: 2, ayah: 255 }));
+    const list = screen.getByTestId("bookmark-list");
+    expect(within(list).getByRole("link")).toHaveTextContent("Al-Baqara");
+    expect(within(list).getByRole("link").getAttribute("href")).toContain("ayah-255");
+    fireEvent.click(within(list).getByRole("button", { name: "Remove bookmark" }));
+    expect(screen.getByText(/No bookmarks yet/)).toBeInTheDocument();
   });
 
   it("filters by name or number and reports the count", async () => {

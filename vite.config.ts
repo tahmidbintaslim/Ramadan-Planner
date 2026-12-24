@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       nitro({
+        plugins: ["./src/server/nitro-plugin.ts"],
         // Vercel functions run in Seoul (icn1), beside the Supabase database (ap-northeast-2); also set in
         // vercel.json. Written into the function's .vc-config.json so the prebuilt output carries it too.
         vercel: { functions: { regions: ["icn1"] } },

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRamadanStatus } from "./ramadan-date";
+import { getRamadanStatus, localRamadanStatus } from "./ramadan-date";
 
 describe("getRamadanStatus", () => {
   afterEach(() => {
@@ -42,6 +42,44 @@ describe("getRamadanStatus", () => {
     expect(status.ramadanStartGregorian).toBe("09-02-2027");
     expect(status.ramadanEndGregorian).toBe("10-03-2027");
     expect(status.daysUntil).toBe(106);
+  });
+});
+
+describe("when the source is down", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("gives the same answer as the live source (production, 24 Dec 2026, Bangladesh)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-24T16:50:00Z"));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await getRamadanStatus("Asia/Dhaka", "BD")).toEqual({
+      phase: "pre-ramadan",
+      currentDay: null,
+      daysUntil: 47,
+      ramadanStartGregorian: "09-02-2027",
+      ramadanEndGregorian: "10-03-2027",
+      hijriMonth: 7,
+      hijriMonthName: "Rajab",
+      hijriDay: "13",
+      hijriYear: "1448",
+      ramadanTotalDays: 30,
+    });
+  });
+
+  it("knows the first and last day of Ramadan and the days around them", () => {
+    const at = (iso: string) => {
+      const s = localRamadanStatus(iso, -1);
+      return [s.phase, s.currentDay, s.daysUntil, s.ramadanStartGregorian];
+    };
+    expect(at("2027-02-08")).toEqual(["pre-ramadan", null, 1, "09-02-2027"]);
+    expect(at("2027-02-09")).toEqual(["ramadan", 1, null, "09-02-2027"]);
+    expect(at("2027-03-10")).toEqual(["ramadan", 30, null, "09-02-2027"]);
+    expect(at("2027-03-11")).toEqual(["post-ramadan", null, null, null]);
+    expect(at("2026-06-20")[0]).toBe("pre-ramadan");
   });
 });
 

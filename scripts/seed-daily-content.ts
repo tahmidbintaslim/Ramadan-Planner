@@ -1,134 +1,239 @@
 /**
- * Seed daily_content rows (Day 1..30) via pg.
- * Usage: npx tsx scripts/seed-daily-content.ts
+ * Build the daily_content rows (Day 1..30) from a plan of references and write them, or print them for review.
+ *
+ *   npx tsx scripts/seed-daily-content.ts content/daily-content.plan.json --review review.md
+ *   npx tsx scripts/seed-daily-content.ts content/daily-content.plan.json --write
+ *
+ * The script used to write generated placeholder text (the Bismillah labelled as 2:183, "Day N: ..." in place of
+ * translations), and that is what production held (#33). It carries no religious text of its own now. The plan
+ * names an ayah ("2:183"), a hadith (collection and number) and a dua id for each day; the texts come from the app's
+ * own data: quran_ayahs (Tanzil: Saheeh International and Muhiuddin Khan), the hadith table (eng-/ben- editions)
+ * and the sourced duas (src/lib/duas.ts and the messages files).
+ *
+ * --review writes a Markdown sheet with every text, for the scholar (#34). It reads the database and writes nothing
+ * to it. --write needs the plan's reviewStatus to be "approved" and a reviewedBy name, and writes all 30 rows in one
+ * transaction only after every row passes validateDailyContent. The dailyContent feature flag stays off until then.
  */
 
+import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
 import { Client } from "pg";
+import { validateDailyContent, type DailyContentRow } from "../src/lib/daily-content-validate";
+import { DUAS, type DuaId } from "../src/lib/duas";
+import bnMessages from "../src/messages/bn.json";
+import enMessages from "../src/messages/en.json";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 dotenv.config({ path: path.resolve(process.cwd(), ".env"), override: false });
 
-const DB_URL = process.env.DIRECT_URL || process.env.DATABASE_URL;
-if (!DB_URL) {
-  console.error("No DATABASE_URL or DIRECT_URL found in environment");
-  process.exit(1);
+const CHECKLIST_TEMPLATE = ["morningDhikr", "eveningDhikr", "istighfar", "charity", "goodDeeds", "durud"];
+
+type Collection = "bukhari" | "muslim" | "abudawud" | "tirmidhi" | "nasai" | "ibnmajah" | "malik" | "nawawi";
+
+interface PlanDay {
+  day: number;
+  ayah: string;
+  hadith: { collection: Collection; number: number };
+  dua: DuaId;
+  dayTaskBn: string;
+  dayTaskEn: string;
 }
 
-const CHECKLIST_TEMPLATE = [
-  "morningDhikr",
-  "eveningDhikr",
-  "istighfar",
-  "charity",
-  "goodDeeds",
-  "durud",
-];
+interface Plan {
+  reviewStatus: "draft" | "approved";
+  reviewedBy?: string;
+  days: PlanDay[];
+}
 
-const DAY_TASKS_BN = [
-  "আজ অন্তত একজনকে ইফতার করান।",
-  "আজ ১০ মিনিট বেশি কুরআন তিলাওয়াত করুন।",
-  "আজ ১০০ বার ইস্তিগফার পড়ুন।",
-  "আজ কোনো প্রয়োজনে থাকা কাউকে সহায়তা করুন।",
-  "আজ নামাজের পর ৫ মিনিট দোয়া করুন।",
-  "আজ একটি পরিবারকে খাবার দিয়ে সাহায্য করুন।",
-  "আজ মোবাইল ব্যবহারের সময় কমিয়ে ইবাদতে মন দিন।",
-  "আজ পরিবারের সাথে দীনী আলোচনা করুন।",
-  "আজ অন্তত ২০ মিনিট তিলাওয়াত করুন।",
-  "আজ কারও সাথে সুন্দর আচরণকে অগ্রাধিকার দিন।",
-];
+const COLLECTION_NAMES: Record<Collection, { bn: string; en: string }> = {
+  bukhari: { bn: "সহিহ বুখারী", en: "Sahih al-Bukhari" },
+  muslim: { bn: "সহিহ মুসলিম", en: "Sahih Muslim" },
+  abudawud: { bn: "সুনান আবু দাউদ", en: "Sunan Abi Dawud" },
+  tirmidhi: { bn: "জামে আত-তিরমিজি", en: "Jami at-Tirmidhi" },
+  nasai: { bn: "সুনান আন-নাসাঈ", en: "Sunan an-Nasai" },
+  ibnmajah: { bn: "সুনান ইবনে মাজাহ", en: "Sunan Ibn Majah" },
+  malik: { bn: "মুয়াত্তা মালিক", en: "Muwatta Malik" },
+  nawawi: { bn: "আন-নববীর চল্লিশ হাদিস", en: "An-Nawawi's Forty" },
+};
 
-const DAY_TASKS_EN = [
-  "Sponsor iftar for at least one person today.",
-  "Read Quran 10 extra minutes today.",
-  "Recite Istighfar 100 times today.",
-  "Help someone in need today.",
-  "Make dua for 5 minutes after salah.",
-  "Support a family with food today.",
-  "Reduce screen time and increase ibadah today.",
-  "Have a short Islamic reflection with family.",
-  "Recite Quran for at least 20 minutes today.",
-  "Prioritize excellent character in all interactions today.",
-];
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+const bnNum = (s: string | number) => String(s).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
 
-function dailyTask(day: number, locale: "bn" | "en"): string {
-  const idx = (day - 1) % 10;
-  return locale === "bn" ? DAY_TASKS_BN[idx] : DAY_TASKS_EN[idx];
+type DuaMessages = Record<DuaId, { meaning: string; reference: string; when: string }>;
+const bnDuas = (bnMessages as unknown as { duas: { items: DuaMessages } }).duas.items;
+const enDuas = (enMessages as unknown as { duas: { items: DuaMessages } }).duas.items;
+
+function parseAyah(ref: string): [number, number] {
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(ref);
+  if (!m) throw new Error(`ayah "${ref}" is not surah:ayah`);
+  return [Number(m[1]), Number(m[2])];
+}
+
+async function buildRows(client: Client, plan: Plan): Promise<DailyContentRow[]> {
+  const rows: DailyContentRow[] = [];
+  for (const d of plan.days) {
+    const [surah, ayah] = parseAyah(d.ayah);
+    const q = await client.query(
+      "SELECT text_arabic, text_english, text_bengali FROM quran_ayahs WHERE surah_no = $1 AND ayah_no = $2",
+      [surah, ayah],
+    );
+    if (q.rowCount !== 1) throw new Error(`day ${d.day}: ayah ${d.ayah} not found in quran_ayahs`);
+
+    const { collection, number } = d.hadith;
+    const h = await client.query(
+      `SELECT e.text AS en, b.text AS bn, e.reference->>'book' AS book
+         FROM hadith e JOIN hadith b ON b.edition_name = $2 AND b.hadith_no = e.hadith_no
+        WHERE e.edition_name = $1 AND e.hadith_no = $3`,
+      [`eng-${collection}`, `ben-${collection}`, number],
+    );
+    if (h.rowCount !== 1) throw new Error(`day ${d.day}: hadith ${collection} ${number} not found in both languages`);
+    const book = h.rows[0].book as string | null;
+    const names = COLLECTION_NAMES[collection];
+
+    const dua = DUAS.find((x) => x.id === d.dua);
+    if (!dua) throw new Error(`day ${d.day}: unknown dua ${d.dua}`);
+
+    rows.push({
+      day: d.day,
+      ayahAr: q.rows[0].text_arabic,
+      ayahBn: q.rows[0].text_bengali,
+      ayahEn: q.rows[0].text_english,
+      ayahRef: `আল-কুরআন ${bnNum(surah)}:${bnNum(ayah)}`,
+      hadithAr: null,
+      hadithBn: h.rows[0].bn,
+      hadithEn: h.rows[0].en,
+      hadithRef: book
+        ? `${names.bn}, অধ্যায় ${bnNum(book)}, হাদিস ${bnNum(number)}`
+        : `${names.bn}, হাদিস ${bnNum(number)}`,
+      duaAr: dua.arabic,
+      duaBn: bnDuas[d.dua].meaning,
+      duaEn: enDuas[d.dua].meaning,
+      duaContext: `${bnDuas[d.dua].when} · ${bnDuas[d.dua].reference}`,
+      dayTaskBn: d.dayTaskBn,
+      dayTaskEn: d.dayTaskEn,
+      sourceNote:
+        `Ayah ${d.ayah}: Tanzil (Saheeh International; Muhiuddin Khan). ` +
+        `Hadith: ${names.en}${book ? ` book ${book}` : ""}, hadith ${number}, from the app's hadith table (in-book number). ` +
+        `Dua: ${enDuas[d.dua].reference}.`,
+    });
+  }
+  return rows;
+}
+
+function reviewSheet(plan: Plan, rows: DailyContentRow[], problems: string[]): string {
+  const out = [
+    "# Ramadan Planner daily content: scholar review",
+    "",
+    `Status: ${plan.reviewStatus}. Generated ${new Date().toISOString().slice(0, 10)} from content/daily-content.plan.json.`,
+    "Every text below is read from the app's own data; nothing here was written for this sheet.",
+    "Hadith numbers are the in-book numbers in the app's hadith table. Please confirm the canonical numbers,",
+    "the grading, and that each hadith fits its day. The Arabic of the iftar dua is still marked for review in the app.",
+    "",
+  ];
+  if (problems.length) out.push("## Automatic checks", "", ...problems.map((p) => `- ${p}`), "");
+  for (const r of rows) {
+    out.push(
+      `## Day ${r.day}`,
+      "",
+      `**Ayah, ${r.ayahRef}**`,
+      "",
+      `> ${r.ayahAr}`,
+      "",
+      r.ayahBn,
+      "",
+      r.ayahEn,
+      "",
+      `**Hadith, ${r.hadithRef}**`,
+      "",
+      r.hadithBn,
+      "",
+      r.hadithEn,
+      "",
+      `**Dua** (${r.duaContext})`,
+      "",
+      `> ${r.duaAr}`,
+      "",
+      `${r.duaBn} / ${r.duaEn}`,
+      "",
+      `**Task:** ${r.dayTaskBn} / ${r.dayTaskEn}`,
+      "",
+    );
+  }
+  return out.join("\n");
 }
 
 async function main() {
+  const [file, mode, out] = process.argv.slice(2);
+  if (!file || (mode !== "--review" && mode !== "--write") || (mode === "--review" && !out)) {
+    console.error("Usage: npx tsx scripts/seed-daily-content.ts <plan.json> --review <out.md> | --write");
+    process.exit(1);
+  }
+  const plan = JSON.parse(fs.readFileSync(path.resolve(file), "utf8")) as Plan;
+  if (mode === "--write" && (plan.reviewStatus !== "approved" || !plan.reviewedBy?.trim())) {
+    console.error('❌ The plan is not approved: set "reviewStatus": "approved" and "reviewedBy" after the scholar review.');
+    process.exit(1);
+  }
+
+  const DB_URL = process.env.DIRECT_URL || process.env.DATABASE_URL;
+  if (!DB_URL) {
+    console.error("No DATABASE_URL or DIRECT_URL found in environment");
+    process.exit(1);
+  }
   const client = new Client({ connectionString: DB_URL });
   await client.connect();
-
   try {
-    for (let day = 1; day <= 30; day++) {
-      const ayahRef = day % 2 === 0 ? "সূরা আল-বাকারা ২:১৮৩" : "সূরা আল-ফাতিহা ১:১";
-      const hadithRef = day % 2 === 0 ? "সহিহ মুসলিম" : "বুখারী ও মুসলিম";
+    const rows = await buildRows(client, plan);
+    const problems = validateDailyContent(rows);
 
-      await client.query(
-        `INSERT INTO daily_content (
-          day,
-          ayah_ar, ayah_bn, ayah_en, ayah_ref,
-          hadith_ar, hadith_bn, hadith_en, hadith_ref,
-          dua_ar, dua_bn, dua_en, dua_context,
-          day_task_bn, day_task_en,
-          checklist_template,
-          updated_at
-        ) VALUES (
-          $1,
-          $2, $3, $4, $5,
-          $6, $7, $8, $9,
-          $10, $11, $12, $13,
-          $14, $15,
-          $16::jsonb,
-          NOW()
-        )
-        ON CONFLICT (day) DO UPDATE SET
-          ayah_ar = EXCLUDED.ayah_ar,
-          ayah_bn = EXCLUDED.ayah_bn,
-          ayah_en = EXCLUDED.ayah_en,
-          ayah_ref = EXCLUDED.ayah_ref,
-          hadith_ar = EXCLUDED.hadith_ar,
-          hadith_bn = EXCLUDED.hadith_bn,
-          hadith_en = EXCLUDED.hadith_en,
-          hadith_ref = EXCLUDED.hadith_ref,
-          dua_ar = EXCLUDED.dua_ar,
-          dua_bn = EXCLUDED.dua_bn,
-          dua_en = EXCLUDED.dua_en,
-          dua_context = EXCLUDED.dua_context,
-          day_task_bn = EXCLUDED.day_task_bn,
-          day_task_en = EXCLUDED.day_task_en,
-          checklist_template = EXCLUDED.checklist_template,
-          updated_at = NOW()`,
-        [
-          day,
-          "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ",
-          `দিন ${day}: আল্লাহর নামে শুরু করুন এবং নিয়ত ঠিক রাখুন।`,
-          `Day ${day}: Begin in the name of Allah and renew your intention.`,
-          ayahRef,
-          null,
-          `দিন ${day}: ঈমানের সাথে রোযা রাখলে ক্ষমা লাভ হয়।`,
-          `Day ${day}: Fasting with faith and hope brings forgiveness.`,
-          hadithRef,
-          "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
-          "হে আল্লাহ! আপনি ক্ষমাশীল, ক্ষমা করতে ভালোবাসেন, তাই আমাকে ক্ষমা করুন।",
-          "O Allah, You are Most Forgiving and love forgiveness, so forgive me.",
-          "রমজানে মাগফিরাত ও আত্মশুদ্ধির জন্য দোয়া",
-          dailyTask(day, "bn"),
-          dailyTask(day, "en"),
-          JSON.stringify(CHECKLIST_TEMPLATE),
-        ],
-      );
+    if (mode === "--review") {
+      fs.writeFileSync(path.resolve(out), reviewSheet(plan, rows, problems));
+      console.log(`✅ Review sheet written to ${out}${problems.length ? ` (${problems.length} check(s) failed)` : ""}.`);
+      return;
     }
 
-    const count = await client.query("SELECT count(*)::int AS count FROM daily_content");
-    console.log(`✅ daily_content seeded. Row count: ${count.rows[0].count}`);
+    if (problems.length > 0) {
+      console.error(`❌ ${problems.length} problem(s); nothing was written:`);
+      for (const p of problems) console.error(`  - ${p}`);
+      process.exit(1);
+    }
+    await client.query("BEGIN");
+    try {
+      for (const r of rows) {
+        await client.query(
+          `INSERT INTO daily_content (
+            day, ayah_ar, ayah_bn, ayah_en, ayah_ref,
+            hadith_ar, hadith_bn, hadith_en, hadith_ref,
+            dua_ar, dua_bn, dua_en, dua_context,
+            day_task_bn, day_task_en, checklist_template, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, NOW())
+          ON CONFLICT (day) DO UPDATE SET
+            ayah_ar = EXCLUDED.ayah_ar, ayah_bn = EXCLUDED.ayah_bn, ayah_en = EXCLUDED.ayah_en,
+            ayah_ref = EXCLUDED.ayah_ref, hadith_ar = EXCLUDED.hadith_ar, hadith_bn = EXCLUDED.hadith_bn,
+            hadith_en = EXCLUDED.hadith_en, hadith_ref = EXCLUDED.hadith_ref, dua_ar = EXCLUDED.dua_ar,
+            dua_bn = EXCLUDED.dua_bn, dua_en = EXCLUDED.dua_en, dua_context = EXCLUDED.dua_context,
+            day_task_bn = EXCLUDED.day_task_bn, day_task_en = EXCLUDED.day_task_en,
+            checklist_template = EXCLUDED.checklist_template, updated_at = NOW()`,
+          [
+            r.day, r.ayahAr, r.ayahBn, r.ayahEn, r.ayahRef,
+            r.hadithAr ?? null, r.hadithBn, r.hadithEn, r.hadithRef,
+            r.duaAr, r.duaBn, r.duaEn, r.duaContext ?? null,
+            r.dayTaskBn, r.dayTaskEn, JSON.stringify(CHECKLIST_TEMPLATE),
+          ],
+        );
+      }
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    }
+    console.log(`✅ daily_content: wrote ${rows.length} rows (reviewed by ${plan.reviewedBy}).`);
   } finally {
     await client.end();
   }
 }
 
 main().catch((err) => {
-  console.error("❌ Failed to seed daily_content:", err);
+  console.error("❌ Failed:", err);
   process.exit(1);
 });

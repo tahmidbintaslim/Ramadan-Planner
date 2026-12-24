@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "ramadan-planner": { "type": "http", "url": "https://ramadan.tahmid.space/mcp" }
+  }
+}

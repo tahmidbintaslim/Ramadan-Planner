@@ -8,6 +8,9 @@ import {
   rememberTimings,
   type KnownTimings,
 } from "@/lib/auto-night";
+import { hijriMonthLabel } from "@/lib/hijri-months";
+import { localizeAsciiDigits } from "@/lib/locale-number";
+import type { RamadanStatus } from "@/lib/ramadan-date";
 import { todayISOInZone } from "@/lib/prayer-phase";
 import { calcRequestParams, readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
 import { fetchCached, useCached } from "@/lib/data-cache";
@@ -87,12 +90,27 @@ export function useKnownTimings(enabled: boolean): KnownTimings | null {
   return known;
 }
 
-/** Current Ramadan day (1-30), or null outside Ramadan / while unknown. One cached request per local day. */
-export function useRamadanDay(): number | null {
+/** Today's place in the Hijri year, or undefined while unknown. One cached request per local day. */
+function useRamadanStatus() {
   // The URL carries today's date: any render after local midnight asks for the new day.
   const url = useSyncExternalStore(subscribeStoredLocation, () => shellUrls().ramadan, () => null);
-  const { data } = useCached<{ phase?: string; currentDay?: number | null }>(url);
+  return useCached<Partial<RamadanStatus>>(url).data;
+}
+
+/** Current Ramadan day (1-30), or null outside Ramadan / while unknown. */
+export function useRamadanDay(): number | null {
+  const data = useRamadanStatus();
   return data?.phase === "ramadan" && typeof data.currentDay === "number" && data.currentDay >= 1 && data.currentDay <= 30
     ? data.currentDay
     : null;
 }
+
+/** "১২ রমজান ১৪৪৮" / "12 Ramadan 1448", or null while unknown (the API sends "?" for a day or year it cannot tell). */
+export function hijriLabel(data: Partial<RamadanStatus> | null | undefined, locale: string): string | null {
+  const [day, year] = [Number(data?.hijriDay), Number(data?.hijriYear)];
+  const month = hijriMonthLabel(data?.hijriMonth, data?.hijriMonthName, locale);
+  if (!day || !year || !month) return null;
+  return localizeAsciiDigits(`${day} ${month} ${year}`, locale);
+}
+
+export const useHijriLabel = (locale: string) => hijriLabel(useRamadanStatus(), locale);
