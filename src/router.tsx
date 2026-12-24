@@ -1,4 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
+import { getGlobalStartContext } from "@tanstack/react-start";
 import { routeTree } from "./routeTree.gen";
 import { RouteError, RouteProgress } from "@/components/shared/route-states";
 import { startBrowserMonitoring } from "@/lib/monitoring";
@@ -18,6 +19,8 @@ if (typeof document !== "undefined" && typeof document.startViewTransition === "
 export function getRouter() {
   const router = createRouter({
     routeTree,
+    // Server only: this request's CSP nonce, for every inline script (src/server/csp-middleware.ts).
+    ssr: { nonce: (getGlobalStartContext() as { cspNonce?: string } | undefined)?.cspNonce },
     scrollRestoration: true,
     // Link intent (hover, touchstart, focus) loads the route's code and runs its loader, which warms the shared
     // data cache (src/lib/prefetch-app-data.ts).

@@ -23,6 +23,8 @@ test.describe("district timetables", () => {
   test("the share button makes a picture; using the district stores it", async ({ page }) => {
     await page.goto("/sehri-iftar/sylhet", { waitUntil: "load" });
     // No file sharing in this browser: the picture downloads.
+    // A click before React attaches its handlers is lost.
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
     await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true }));
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("share-card").click()]);
     expect(download.suggestedFilename()).toBe("sehri-iftar.png");

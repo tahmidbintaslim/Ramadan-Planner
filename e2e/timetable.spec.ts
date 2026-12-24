@@ -98,6 +98,8 @@ test("a failed share shows the share message, not the load error", async ({ page
   await page.goto("/timetable");
   await mockTimetable(page);
   await page.reload({ waitUntil: "load" });
+  // A click before React attaches its handlers is lost.
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
   await page.evaluate(() => {
     Object.defineProperty(navigator, "share", { value: () => Promise.reject(new Error("nope")), configurable: true });
   });
