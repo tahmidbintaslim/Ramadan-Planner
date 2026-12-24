@@ -9,17 +9,17 @@ test("robots.txt disallows /api/ and points at the sitemap", async ({ request })
   expect(body).toMatch(/^Sitemap: https?:\/\/[^\s]+\/sitemap\.xml$/m);
 });
 
-test("sitemap.xml lists the public pages and 114 surahs", async ({ request }) => {
+test("sitemap.xml lists the public pages, 64 districts and 114 surahs", async ({ request }) => {
   const res = await request.get("/sitemap.xml");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toMatch(/^application\/xml/);
   const urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&")));
   // Each page twice: Bengali (bare) and English (?lang=en).
-  expect(urls).toHaveLength((10 + 114) * 2);
+  expect(urls).toHaveLength((11 + 64 + 114) * 2);
   const bn = urls.filter((u) => !u.search).map((u) => u.pathname);
   // /hadith is switched off (src/config/features.ts) until it works; /duas and /zakat are public.
-  expect(bn.slice(0, 10)).toEqual(["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/timetable", "/support", "/duas", "/zakat"]);
-  expect(urls.filter((u) => u.search === "?lang=en")).toHaveLength(124);
+  expect(bn.slice(0, 11)).toEqual(["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"]);
+  expect(urls.filter((u) => u.search === "?lang=en")).toHaveLength(11 + 64 + 114);
 });
 
 test("favicon is served from public/", async ({ request }) => {

@@ -50,6 +50,8 @@ import { Route as AppAdminAnnouncementsRouteImport } from './routes/_app.admin.a
 import { Route as AppHadithIndexRouteImport } from './routes/_app.hadith.index'
 import { Route as AppQuranIndexRouteImport } from './routes/_app.quran.index'
 import { Route as AppQuranSurahRouteImport } from './routes/_app.quran.$surah'
+import { Route as AppSehriIftarIndexRouteImport } from './routes/_app.sehri-iftar.index'
+import { Route as AppSehriIftarDistrictRouteImport } from './routes/_app.sehri-iftar.$district'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth.sign-in.$'
 import { Route as AuthSignUpSplatRouteImport } from './routes/_auth.sign-up.$'
 import { Route as ApiAnnouncementsIndexRouteImport } from './routes/api/announcements.index'
@@ -271,6 +273,16 @@ const AppQuranSurahRoute = AppQuranSurahRouteImport.update({
   path: '/quran/$surah',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSehriIftarIndexRoute = AppSehriIftarIndexRouteImport.update({
+  id: '/sehri-iftar/',
+  path: '/sehri-iftar/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSehriIftarDistrictRoute = AppSehriIftarDistrictRouteImport.update({
+  id: '/sehri-iftar/$district',
+  path: '/sehri-iftar/$district',
+  getParentRoute: () => AppRoute,
+} as any)
 const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
@@ -391,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/quran/$surah': typeof AppQuranSurahRoute
+  '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -404,6 +417,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AppAdminIndexRoute
   '/hadith/': typeof AppHadithIndexRoute
   '/quran/': typeof AppQuranIndexRoute
+  '/sehri-iftar/': typeof AppSehriIftarIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
   '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -448,6 +462,7 @@ export interface FileRoutesByTo {
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/quran/$surah': typeof AppQuranSurahRoute
+  '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -461,6 +476,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AppAdminIndexRoute
   '/hadith': typeof AppHadithIndexRoute
   '/quran': typeof AppQuranIndexRoute
+  '/sehri-iftar': typeof AppSehriIftarIndexRoute
   '/api/announcements': typeof ApiAnnouncementsIndexRoute
   '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -508,6 +524,7 @@ export interface FileRoutesById {
   '/api/timings': typeof ApiTimingsRoute
   '/_app/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/_app/quran/$surah': typeof AppQuranSurahRoute
+  '/_app/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
   '/_auth/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -521,6 +538,7 @@ export interface FileRoutesById {
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/hadith/': typeof AppHadithIndexRoute
   '/_app/quran/': typeof AppQuranIndexRoute
+  '/_app/sehri-iftar/': typeof AppSehriIftarIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
   '/_app/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -567,6 +585,7 @@ export interface FileRouteTypes {
     | '/api/timings'
     | '/admin/announcements'
     | '/quran/$surah'
+    | '/sehri-iftar/$district'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -580,6 +599,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/hadith/'
     | '/quran/'
+    | '/sehri-iftar/'
     | '/api/announcements/'
     | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -624,6 +644,7 @@ export interface FileRouteTypes {
     | '/api/timings'
     | '/admin/announcements'
     | '/quran/$surah'
+    | '/sehri-iftar/$district'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -637,6 +658,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/hadith'
     | '/quran'
+    | '/sehri-iftar'
     | '/api/announcements'
     | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -683,6 +705,7 @@ export interface FileRouteTypes {
     | '/api/timings'
     | '/_app/admin/announcements'
     | '/_app/quran/$surah'
+    | '/_app/sehri-iftar/$district'
     | '/_auth/sign-in/$'
     | '/_auth/sign-up/$'
     | '/api/announcements/$id'
@@ -696,6 +719,7 @@ export interface FileRouteTypes {
     | '/_app/admin/'
     | '/_app/hadith/'
     | '/_app/quran/'
+    | '/_app/sehri-iftar/'
     | '/api/announcements/'
     | '/_app/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -1030,6 +1054,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppQuranSurahRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/sehri-iftar/': {
+      id: '/_app/sehri-iftar/'
+      path: '/sehri-iftar'
+      fullPath: '/sehri-iftar/'
+      preLoaderRoute: typeof AppSehriIftarIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sehri-iftar/$district': {
+      id: '/_app/sehri-iftar/$district'
+      path: '/sehri-iftar/$district'
+      fullPath: '/sehri-iftar/$district'
+      preLoaderRoute: typeof AppSehriIftarDistrictRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_auth/sign-in/$': {
       id: '/_auth/sign-in/$'
       path: '/sign-in/$'
@@ -1161,9 +1199,11 @@ interface AppRouteChildren {
   AppZakatRoute: typeof AppZakatRoute
   AppAdminAnnouncementsRoute: typeof AppAdminAnnouncementsRoute
   AppQuranSurahRoute: typeof AppQuranSurahRoute
+  AppSehriIftarDistrictRoute: typeof AppSehriIftarDistrictRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppHadithIndexRoute: typeof AppHadithIndexRoute
   AppQuranIndexRoute: typeof AppQuranIndexRoute
+  AppSehriIftarIndexRoute: typeof AppSehriIftarIndexRoute
   AppHadithEditionChapterRoute: typeof AppHadithEditionChapterRoute
   AppHadithEditionIndexRoute: typeof AppHadithEditionIndexRoute
 }
@@ -1184,9 +1224,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppZakatRoute: AppZakatRoute,
   AppAdminAnnouncementsRoute: AppAdminAnnouncementsRoute,
   AppQuranSurahRoute: AppQuranSurahRoute,
+  AppSehriIftarDistrictRoute: AppSehriIftarDistrictRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppHadithIndexRoute: AppHadithIndexRoute,
   AppQuranIndexRoute: AppQuranIndexRoute,
+  AppSehriIftarIndexRoute: AppSehriIftarIndexRoute,
   AppHadithEditionChapterRoute: AppHadithEditionChapterRoute,
   AppHadithEditionIndexRoute: AppHadithEditionIndexRoute,
 }

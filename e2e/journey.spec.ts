@@ -75,7 +75,7 @@ test("site nav: features, pricing and contact are reachable from the header (or 
   const phone = (page.viewportSize()?.width ?? 0) < 1000;
   for (const [name, path, h1] of [
     ["ফিচার", "/features", "রমজানের প্রতিটি দিনের জন্য"],
-    ["মূল্য", "/pricing", "সবার জন্য বিনামূল্যে"],
+    ["বিনামূল্যে", "/pricing", "সবার জন্য বিনামূল্যে"],
     ["যোগাযোগ", "/contact", "যোগাযোগ"],
   ] as const) {
     if (phone) await page.getByRole("button", { name: "মেনু" }).click();

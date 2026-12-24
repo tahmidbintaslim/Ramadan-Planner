@@ -84,5 +84,7 @@ export const SECONDARY_NAV: NavItem[] = ([] as NavItem[]).concat([
 /** Active when the path is the item's path or below it (hash-only links never match). */
 export function isNavActive(pathname: string, href: string): boolean {
   if (href.includes("#")) return false;
+  // The district timetables (/sehri-iftar/...) belong to the timetable tab.
+  if (href === TIMETABLE_HREF && /^\/sehri-iftar(\/|$)/.test(pathname)) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

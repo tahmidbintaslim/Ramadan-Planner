@@ -4,6 +4,7 @@ import { aladhanParams, resolveCalc, type CalcOptions } from "@/lib/calc-method"
 import type { PrayerTimes, TimingData } from "@/types/database";
 import { HIJRI_MONTHS_BN } from "./hijri-months";
 import { localTimingData } from "./local-prayer-times";
+import { officialTimes } from "./official-times";
 import { getHijriAdjustmentParams, hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
 
 // AlAdhan API response types
@@ -86,6 +87,7 @@ function setCache(key: string, data: TimingData): void {
 // IslamicAPI is no longer tried first: it cannot be asked for a method, so it would ignore the country's.
 const ALADHAN_BASE = "https://api.aladhan.com/v1/timings";
 
+/** One day's times: AlAdhan's (or our own calculation), with the official sehri, Fajr and iftar where published. */
 export async function fetchPrayerTimes(
     latitude: number,
     longitude: number,
@@ -95,6 +97,20 @@ export async function fetchPrayerTimes(
     calc: CalcOptions = {},
 ): Promise<TimingData> {
     const country = resolveCountryCode({ country: calc.country, timezone, latitude, longitude });
+    const data = await fetchCalculatedTimes(latitude, longitude, date, timezone, locationLabel, calc, country);
+    const official = officialTimes(latitude, longitude, date, { ...calc, country });
+    return official ? { ...data, prayerTimes: { ...data.prayerTimes, ...official }, official: true } : data;
+}
+
+async function fetchCalculatedTimes(
+    latitude: number,
+    longitude: number,
+    date: string,
+    timezone: string,
+    locationLabel: string,
+    calc: CalcOptions,
+    country: string | undefined,
+): Promise<TimingData> {
     const methodParams = aladhanParams({ ...calc, country });
     const adjustmentParams = getHijriAdjustmentParams(hijriOffsetWithAdjust(country, calc.hijriAdjust));
     const key = cacheKey(latitude, longitude, date, timezone, methodParams + adjustmentParams);

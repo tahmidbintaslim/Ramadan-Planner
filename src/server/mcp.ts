@@ -57,8 +57,9 @@ const flipDate = (date: string) => date.split("-").reverse().join("-");
 /** About 1 km, as /api/timings does, so nearby callers share one upstream request. */
 const round = (n: number) => Math.round(n * 100) / 100;
 
+const OFFICIAL = "Islamic Foundation Bangladesh, official Ramadan 1448 table";
 const sourceName = (source?: string) =>
-  source === "local" ? "Ramadan Planner's own calculation (AlAdhan was unreachable)" : "AlAdhan";
+  source === "ifb" ? OFFICIAL : source === "local" ? "Ramadan Planner's own calculation (AlAdhan was unreachable)" : "AlAdhan";
 
 async function prayerTimes(input: { place: string; date?: string }) {
   if (input.date && (!isValidDateParam(input.date) || Math.abs(Date.parse(input.date) - Date.now()) > 400 * DAY_MS)) {
@@ -78,7 +79,7 @@ async function prayerTimes(input: { place: string; date?: string }) {
     sehriEnds: sehri,
     iftar,
     prayers,
-    source: sourceName(data.source),
+    source: data.official ? `Sehri, Fajr and iftar: ${OFFICIAL}. Other prayers: ${sourceName(data.source)}` : sourceName(data.source),
     url: `${CANONICAL_APP_URL}/timetable?lang=en`,
   };
 }

@@ -6,7 +6,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BD_TIME_ZONE, calcRequestParams, readStoredLocation, type StoredLocation } from "@/lib/user-location";
 
-export const DATA_CACHE_KEY = "rp_data_cache_v1";
+export const DATA_CACHE_KEY = "rp_data_cache_v2";
 /** Persisted size cap (characters of JSON); the oldest entries go first. */
 export const DATA_CACHE_MAX_CHARS = 300_000;
 const DAY_MS = 86_400_000;

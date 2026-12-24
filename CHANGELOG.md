@@ -8,8 +8,9 @@ deploys from `main`, and the Android and iOS store builds are made from the tag.
 The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 
 ### Times
-- Sehri, iftar and the five prayers for all 64 districts of Bangladesh and cities worldwide, calibrated to the
-  Islamic Foundation Bangladesh timetable, with the calculation method and source shown.
+- Sehri, iftar and the five prayers for all 64 districts of Bangladesh and cities worldwide, with the calculation method
+  and source shown. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
+- A public timetable page for each of the 64 districts, and a sehri and iftar picture to share.
 - The 30-day Ramadan timetable with the three ashras, printable.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.

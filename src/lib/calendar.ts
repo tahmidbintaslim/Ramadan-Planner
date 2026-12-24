@@ -1,6 +1,8 @@
 import { cachedFetch } from "@/lib/ttl-cache";
-import { aladhanParams } from "@/lib/calc-method";
+import { aladhanParams, type CalcOptions } from "@/lib/calc-method";
 import { resolveCountryCode } from "@/lib/hijri-offsets";
+import { localDay } from "@/lib/local-prayer-times";
+import { officialTimes } from "@/lib/official-times";
 import { addDays } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
@@ -132,6 +134,18 @@ async function fetchMonthCalendar(
   return json.data;
 }
 
+/** One month from our own calculation, in AlAdhan's shape (no last third: tahajjud then uses its fixed time). */
+function localMonth(year: number, month: number, latitude: number, longitude: number, timezone: string, calc: CalcOptions): AlAdhanCalendarDay[] {
+  return Array.from({ length: new Date(Date.UTC(year, month, 0)).getUTCDate() }, (_, i) => {
+    const date = `${String(i + 1).padStart(2, "0")}-${String(month).padStart(2, "0")}-${year}`;
+    const t = localDay(latitude, longitude, date, timezone, calc);
+    return {
+      date: { gregorian: { date } },
+      timings: { Imsak: t.sehri, Fajr: t.fajr, Dhuhr: t.dhuhr, Asr: t.asr, Maghrib: t.maghrib, Isha: t.isha },
+    };
+  });
+}
+
 async function fetchDateMap(
   latitude: number,
   longitude: number,
@@ -155,6 +169,7 @@ async function fetchDateMap(
   }
 
   const dateMap = new Map<string, Record<string, string>>();
+  const calc = { country: resolveCountryCode({ timezone, latitude, longitude }) };
 
   for (const item of months) {
     const monthData = await fetchMonthCalendar(
@@ -163,10 +178,18 @@ async function fetchDateMap(
       latitude,
       longitude,
       timezone,
-    );
+    ).catch((error) => {
+      // AlAdhan down: calculate the month here, so a calendar app never sees its events vanish.
+      console.warn("AlAdhan calendar failed, using local calculation:", error);
+      return localMonth(item.year, item.month, latitude, longitude, timezone, calc);
+    });
     for (const day of monthData) {
-      const key = parseDdMmYyyy(day.date.gregorian.date);
-      dateMap.set(key, day.timings);
+      const date = day.date.gregorian.date;
+      const official = officialTimes(latitude, longitude, date, calc);
+      dateMap.set(
+        parseDdMmYyyy(date),
+        official ? { ...day.timings, Imsak: official.sehri, Fajr: official.fajr, Maghrib: official.maghrib } : day.timings,
+      );
     }
   }
 

@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DIVISIONS > splits every district once, each division led by its own town 1`] = `
+[
+  [
+    "dhaka",
+    "tangail",
+  ],
+  [
+    "chattogram",
+    "bandarban",
+  ],
+  [
+    "rajshahi",
+    "sirajganj",
+  ],
+  [
+    "khulna",
+    "satkhira",
+  ],
+  [
+    "barishal",
+    "pirojpur",
+  ],
+  [
+    "sylhet",
+    "sunamganj",
+  ],
+  [
+    "rangpur",
+    "thakurgaon",
+  ],
+  [
+    "mymensingh",
+    "sherpur",
+  ],
+]
+`;

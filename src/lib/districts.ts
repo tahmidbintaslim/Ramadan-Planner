@@ -88,6 +88,27 @@ export const DISTRICTS: readonly District[] = [
   { id: "sherpur", bn: "শেরপুর", en: "Sherpur", lat: 25.02, lng: 90.02 },
 ];
 
+/**
+ * The eight divisions in the order of DISTRICTS, each named after its main town: [that town's district id, how many
+ * districts follow].
+ */
+const DIVISION_SIZES = [
+  ["dhaka", 13],
+  ["chattogram", 11],
+  ["rajshahi", 8],
+  ["khulna", 10],
+  ["barishal", 6],
+  ["sylhet", 4],
+  ["rangpur", 8],
+  ["mymensingh", 4],
+] as const;
+
+export const DIVISIONS: readonly { town: District; districts: readonly District[] }[] = DIVISION_SIZES.map(([id, size], i) => {
+  const from = DIVISION_SIZES.slice(0, i).reduce((n, [, s]) => n + s, 0);
+  const districts = DISTRICTS.slice(from, from + size);
+  return { town: districts.find((d) => d.id === id)!, districts };
+});
+
 /** The divisional towns, offered as one-tap chips. */
 export const POPULAR_DISTRICT_IDS = [
   "dhaka",

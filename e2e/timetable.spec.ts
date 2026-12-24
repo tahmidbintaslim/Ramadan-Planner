@@ -36,7 +36,7 @@ test.describe("timetable (mobile)", () => {
     await page.reload({ waitUntil: "load" });
 
     await expect(page.getByRole("heading", { level: 1, name: "সেহরি ও ইফতারের সময়সূচি" })).toBeVisible();
-    await expect(page.getByTestId("timetable-caption")).toContainText("(আনুমানিক)");
+    await expect(page.getByTestId("timetable-caption")).toContainText("(চাঁদ দেখা সাপেক্ষে)");
 
     // Day 15 is today: the middle decade is selected and the row is highlighted.
     const middle = page.getByRole("button", { name: "মাগফিরাতের দশক" });
@@ -74,7 +74,7 @@ test.describe("timetable (mobile)", () => {
     await expect(page.locator("[data-decade-panel] li:visible")).toHaveCount(30);
     await expect(page.getByRole("navigation")).toHaveCount(0);
     await expect(page.locator("header")).toBeHidden();
-    await expect(page.getByRole("button", { name: "শেয়ার" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "লিংক শেয়ার" })).toBeHidden();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(255, 255, 255)");
   });
@@ -88,9 +88,9 @@ test.describe("timetable (mobile)", () => {
     // A click before React attaches its handlers is lost.
     await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
     await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
-    await page.getByRole("button", { name: "শেয়ার" }).click();
+    await page.getByRole("button", { name: /^লিংক/ }).click();
     await expect(page.getByText("লিংক কপি হয়েছে")).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/timetable$/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sehri-iftar\/dhaka$/);
   });
 });
 
@@ -101,7 +101,7 @@ test("a failed share shows the share message, not the load error", async ({ page
   await page.evaluate(() => {
     Object.defineProperty(navigator, "share", { value: () => Promise.reject(new Error("nope")), configurable: true });
   });
-  await page.getByRole("button", { name: /শেয়ার|Share/ }).click();
+  await page.getByRole("button", { name: /লিংক শেয়ার|Share link/ }).click();
   await expect(page.getByText(/লিংক কপি করা যায়নি|Could not copy the link/)).toBeVisible();
   await expect(page.getByText(/সময়সূচি লোড করা যায়নি|Could not load the timetable/)).toHaveCount(0);
 });

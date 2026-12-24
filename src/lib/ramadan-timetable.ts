@@ -16,6 +16,7 @@ import { fastTimesFromAlAdhan } from "@/lib/fast-times";
 import { aladhanParams, resolveCalc, type CalcOptions } from "@/lib/calc-method";
 import { hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
 import { localRamadanDays } from "./local-prayer-times";
+import { officialRamadanDays, officialTimes } from "./official-times";
 
 // ── Types ─────────────────────────────────────────────
 export interface TimetableDay {
@@ -43,8 +44,8 @@ export interface RamadanTimetable {
     method: string;
     /** The AlAdhan method id, Asr school and country the times were calculated for. */
     calc?: { method: number; school: number; country?: string };
-    /** "local" when our server calculated the month because AlAdhan was unreachable. */
-    source?: "local";
+    /** "ifb": the official Islamic Foundation table. "local": our server calculated it, AlAdhan was unreachable. */
+    source?: "local" | "ifb";
 }
 
 // ── Cache ─────────────────────────────────────────────
@@ -189,6 +190,18 @@ export async function fetchRamadanTimetable(
 ): Promise<RamadanTimetable> {
     const country = resolveCountryCode({ country: calc.country, timezone, latitude, longitude });
     const methodParams = aladhanParams({ ...calc, country });
+    const official = officialRamadanDays(latitude, longitude, { ...calc, country });
+    if (official) {
+        return {
+            days: official,
+            location: locationLabel,
+            timezone,
+            hijriYear: "1448",
+            method: methodParams,
+            calc: { ...resolveCalc({ ...calc, country }), ...(country ? { country } : {}) },
+            source: "ifb",
+        };
+    }
     const offset = hijriOffsetWithAdjust(country, calc.hijriAdjust);
     const cacheKey = `timetable-${latitude.toFixed(2)},${longitude.toFixed(2)},${timezone},${methodParams},${offset}`;
     const cached = cache.get(cacheKey);
@@ -248,7 +261,7 @@ export async function fetchRamadanTimetable(
         gregorianDate: d.date.gregorian.date,
         weekday: d.date.gregorian.weekday.en.slice(0, 3),
         // The same function as the Home's Sehri and Iftar (src/lib/fast-times.ts).
-        ...fastTimesFromAlAdhan(d.timings),
+        ...(officialTimes(latitude, longitude, d.date.gregorian.date, { ...calc, country }) ?? fastTimesFromAlAdhan(d.timings)),
     }));
 
     const timetable: RamadanTimetable = {

@@ -25,6 +25,11 @@ const surahData = (n: number) => ({
   surah: { surahNo: n, nameEnglish: `Surah ${n}`, nameBengali: `সূরা ${n}`, totalAyah: 7 },
 });
 
+const districtData = (id: string) => ({
+  id,
+  timetable: { hijriYear: "1448", days: [{ day: 1, gregorianDate: "09-02-2027", weekday: "Tue", sehri: "05:18", fajr: "05:21", iftar: "17:52", maghrib: "17:52" }] },
+});
+
 const router = createRouter({ routeTree });
 
 function mergedHead(path: string) {
@@ -33,7 +38,8 @@ function mergedHead(path: string) {
     routeId: m.routeId,
     params: m.params,
     loaderData:
-      m.routeId === "__root__" ? rootLoaderData : m.routeId === "/_app/quran/$surah" ? surahData(Number((m.params as { surah: string }).surah)) : undefined,
+      m.routeId === "__root__" ? rootLoaderData : m.routeId === "/_app/quran/$surah" ? surahData(Number((m.params as { surah: string }).surah))
+          : m.routeId === "/_app/sehri-iftar/$district" ? districtData((m.params as { district: string }).district) : undefined,
   }));
   const meta: Meta[] = [];
   const links: { rel: string; href: string }[] = [];

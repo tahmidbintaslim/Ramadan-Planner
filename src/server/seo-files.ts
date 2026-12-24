@@ -1,4 +1,5 @@
 import { isHiddenPath } from "@/config/features";
+import { DISTRICTS } from "@/lib/districts";
 
 // robots.txt and sitemap.xml bodies. Ported from src/app/robots.txt/route.ts and src/app/sitemap.xml/route.ts
 // (same URLs, same lines, same whitespace). Pure functions so tests can pin the output.
@@ -48,6 +49,7 @@ export function llmsTxt(baseUrl: string): string {
 
 - [Home](${baseUrl}/?lang=en): today's sehri, iftar and prayer times
 - [Ramadan timetable](${baseUrl}/timetable?lang=en): sehri and iftar for each day of Ramadan
+- [District timetables](${baseUrl}/sehri-iftar?lang=en): all 64 districts of Bangladesh; one district is ${baseUrl}/sehri-iftar/{district}?lang=en, e.g. ${baseUrl}/sehri-iftar/sylhet?lang=en
 - [Quran](${baseUrl}/quran?lang=en): all 114 surahs; one surah is ${baseUrl}/quran/{1-114}?lang=en
 - [Duas](${baseUrl}/duas?lang=en): Ramadan duas with their references
 - [Zakat calculator](${baseUrl}/zakat?lang=en)
@@ -61,7 +63,7 @@ export function llmsTxt(baseUrl: string): string {
 
 ## Notes
 
-- Prayer times come from AlAdhan, with the Islamic Foundation Bangladesh adjustment for Bangladesh.
+- Ramadan 2027 (1448 AH) sehri, Fajr azan and iftar for the 64 districts of Bangladesh are the official Islamic Foundation Bangladesh times. Other prayer times come from AlAdhan, with the Islamic Foundation adjustment for Bangladesh.
 - Ramadan dates are expected dates; the moon sighting decides the first day.
 `;
 }
@@ -70,12 +72,12 @@ export function llmsTxt(baseUrl: string): string {
 // /settings; they were dropped deliberately (Task 10 fix round 1).
 // /duas joined in the Home design fixes (public, sourced duas). Features switched off in src/config/features.ts
 // (hadith today) are left out until they work.
-export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/hadith", "/timetable", "/support", "/duas", "/zakat"].filter((p) => !isHiddenPath(p));
+export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/hadith", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"].filter((p) => !isHiddenPath(p));
 export const SURAH_COUNT = 114;
 
-/** Every path the sitemap lists, in order (static pages, then /quran/1..114). */
+/** Every path the sitemap lists, in order (static pages, the district timetables, then /quran/1..114). */
 export function sitemapPaths(): string[] {
-  const paths = [...SITEMAP_STATIC_PAGES];
+  const paths = [...SITEMAP_STATIC_PAGES, ...DISTRICTS.map((d) => `/sehri-iftar/${d.id}`)];
   for (let i = 1; i <= SURAH_COUNT; i++) paths.push(`/quran/${i}`);
   return paths;
 }
