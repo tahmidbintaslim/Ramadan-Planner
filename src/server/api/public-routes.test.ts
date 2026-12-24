@@ -28,6 +28,7 @@ vi.mock("@/lib/quran", () => ({
   fetchSurahList: m.fetchSurahList,
   fetchSurah: m.fetchSurah,
   fetchReciters: m.fetchReciters,
+  hasAllTranslations: ({ ayahs }: { ayahs: { textEnglish?: string }[] }) => ayahs.every((a) => a.textEnglish),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { dailyContent: { findUnique: m.findUnique } } }));
 
@@ -179,6 +180,13 @@ describe("GET /api/quran", () => {
       expect(await res.json()).toEqual(body);
     }
     expect(m.fetchSurah).toHaveBeenCalledWith(2);
+  });
+
+  it("does not let a CDN keep a surah whose translation is missing", async () => {
+    m.fetchSurah.mockResolvedValue({ surahNo: 1, ayahs: [{ ayahNo: 1, textEnglish: "" }] });
+    const res = await handleQuran(req("/api/quran?surah=1"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("audioReciter returns only that reciter's link per ayah, falling back to the default reciter", async () => {

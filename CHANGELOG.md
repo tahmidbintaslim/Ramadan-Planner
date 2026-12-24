@@ -21,6 +21,10 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 ### Reminders
 - Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar).
 
+### AI assistants
+- A public, read-only connector (MCP) for Claude, ChatGPT and other assistants: prayer times, the Ramadan timetable
+  and Quran verses (`docs/ai.md`), and `/llms.txt`.
+
 ### Everyone
 - Works fully as a guest, with data kept on the device; an optional account keeps it across devices.
 - Bengali first, with English; light and dark; installable, with an offline page when there is no connection.

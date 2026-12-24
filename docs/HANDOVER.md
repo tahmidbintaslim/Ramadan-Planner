@@ -15,6 +15,7 @@ an optional account syncs across devices. No ads; donations on the website only.
 - Android: Trusted Web Activity in `android/` (Google Play, package `space.tahmid.ramadanplanner`)
 - iOS: Capacitor shell in `ios/` (App Store, same bundle id)
 - Desktop: Tauri 2 shell in `src-tauri/` (not released)
+- AI assistants: public read-only MCP server at `/mcp` (`docs/ai.md`)
 
 ## Stack
 
@@ -64,7 +65,7 @@ values (see `.github/workflows`). Never commit real keys.
    Build a fresh bundle first: the existing one predates the host and logo change.
 4. **App Store**: Apple Developer team, App Store Connect app, re-check the app in the simulator, signed build from a
    Mac, TestFlight (`docs/apps.md`).
-5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in #116).
+5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
 7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
    migration, before the old host is ever removed.
@@ -73,19 +74,11 @@ values (see `.github/workflows`). Never commit real keys.
    two-column desktop timetable, a fallback for the ICS feed and `/api/ramadan` when AlAdhan is down, server-side Sentry.
 9. Tag `v1.0.0` on `main` once the store builds are accepted.
 
-## Open pull requests, reviewed 24 December 2026
+## Pull requests
 
-| PR | Recommendation |
-| --- | --- |
-| #121 mysql2, parse5, semver patches | Merge. CI green; clears the high alert. Replaces #120. |
-| #104 Ask: remove "public domain" claim | Merge. CI green, two strings. |
-| #118 GitHub Actions updates | Merge. CI green; then run the Android release workflow once, it uses the new upload action. |
-| #116 Daily content draft and guarded seed | Merge the tooling when wanted; it cannot write until a scholar approves. |
-| #119 20 npm updates | Not as is: lock file out of sync (`npm ci` fails). Regenerate it, then test sign-in. |
-| #95 Quran translation cache | Conflicts. Most of it landed in #87; still useful: not caching incomplete chapters. Redo as a small PR. |
-| #123 Second handover guide | Close. `docs/handover.md` and this file differ only by case and collide on macOS and Windows. |
-| #97 Revert of the release polish | Close. Outdated and conflicting; the test it was opened for passes on `main`. |
-| #120, #75, #76 semver, Node 26 types, TypeScript 7 | Close. #121 covers semver; the project runs Node 22; typescript-eslint does not accept TypeScript 7 yet. |
+One release pull request at a time. The useful parts of #95, #104, #116, #118 and #121 are in the AI assistants release;
+#75, #76, #97, #119, #120 and #123 were closed. #119 (20 npm updates, with minor versions of TanStack Start and Clerk) is
+left for after launch, because it needs sign-in tested by hand.
 
 ## Open issues, checked against `main` on 24 December 2026
 

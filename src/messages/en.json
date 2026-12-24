@@ -1371,6 +1371,8 @@
         "recordingsPolicy": "Microsoft Privacy Statement",
         "errorsTitle": "Error reports",
         "errorsBody": "When something breaks, Sentry sends us the error, the page it happened on and basic browser details so we can fix it, plus loading times for a small share of visits. We have turned off the collection of names, emails, cookies and what you type. It sets no cookies.",
+        "assistantsTitle": "AI assistants",
+        "assistantsBody": "If you use our connector in an AI assistant such as Claude or ChatGPT, the assistant sends us the place and date, or the surah and ayahs, that you ask about. We use them only to answer; the place name goes to Open-Meteo to find its location, and its approximate location to AlAdhan for the times. The connector cannot see your account or your planner. What you type to the assistant is covered by that company's own privacy policy.",
         "processorsTitle": "Services we use",
         "processorsBody": "Clerk (sign-in), Supabase (database), Vercel (hosting and analytics), Cloudflare (analytics), Sentry (error reports), Microsoft Clarity (session recordings, only if you allow them), Resend (reminder emails), Stripe (donations, on the website only), AlAdhan (prayer-time calculation, which receives your rounded location) and Google Calendar (only if you connect it).",
         "rightsTitle": "Your data, your choice",

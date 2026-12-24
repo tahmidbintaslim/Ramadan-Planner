@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { robotsTxt, seoBaseUrl, sitemapXml, xmlEscape, resetSeoBaseUrlWarning, SITEMAP_HEADERS, ROBOTS_HEADERS } from "./seo-files";
+import { llmsTxt, robotsTxt, seoBaseUrl, sitemapXml, xmlEscape, resetSeoBaseUrlWarning, SITEMAP_HEADERS, SITEMAP_STATIC_PAGES, ROBOTS_HEADERS } from "./seo-files";
 import { getSiteUrl } from "./site-url";
 
 // Copy of the logic in the deleted src/app/robots.txt/route.ts and src/app/sitemap.xml/route.ts, with the two
@@ -124,5 +124,15 @@ describe("base URL safety", () => {
     vi.stubEnv("NODE_ENV", "production");
     expect(seoBaseUrl("https://site.example")).toBe("https://site.example");
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("llms.txt", () => {
+  it("points assistants at the MCP server and only at pages the sitemap lists", () => {
+    const text = llmsTxt("https://x.test");
+    expect(text).toContain("https://x.test/mcp");
+    const pages = [...text.matchAll(/\]\(https:\/\/x\.test([^?)]+)/g)].map((m) => m[1]);
+    expect(pages.length).toBeGreaterThan(5);
+    for (const p of pages) expect(SITEMAP_STATIC_PAGES).toContain(p);
   });
 });

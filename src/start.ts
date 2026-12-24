@@ -21,6 +21,9 @@ export const CSRF_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   // Reminder email unsubscribe (src/server/api/reminder-unsubscribe.ts): mail clients POST the RFC 8058
   // one-click cross-site with no cookies; the HMAC in the query string authenticates it, no session.
   "/api/reminders/unsubscribe",
+  // Public MCP server (src/server/mcp.ts): AI clients POST it cross-site. Read-only public data; it never reads
+  // the session, so there is nothing for a forged request to change or steal.
+  "/mcp",
 ]);
 
 /**

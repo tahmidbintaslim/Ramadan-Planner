@@ -20,6 +20,11 @@ Implemented endpoints:
 - `GET /api/daily-content?day=1..30`: `404 feature_disabled` with `Cache-Control: no-store` while the
   feature is off. When enabled, `404` when the day has no content, `503` when the database is unreachable
 
+AI assistants (see [ai.md](ai.md)):
+
+- `POST /mcp`: public MCP server (CSRF-exempt, no session, 600 requests a minute per IP); `405` for other methods
+- `GET /llms.txt`
+
 Reminders/Integrations:
 
 - `POST /api/push/subscribe` (signed in)

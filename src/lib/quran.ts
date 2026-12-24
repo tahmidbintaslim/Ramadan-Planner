@@ -118,6 +118,11 @@ export async function fetchSurahList(): Promise<SurahInfo[]> {
     return rows;
 }
 
+/** False while a source is missing text: such a surah is shown but not cached, so the next request tries again. */
+export function hasAllTranslations({ ayahs, totalAyah }: SurahDetail): boolean {
+    return ayahs.length === totalAyah && ayahs.every((a) => a.textEnglish?.trim() && a.textBengali?.trim());
+}
+
 /**
  * Fetch a full surah with ayahs (Arabic + English + Bengali + audio).
  * Returns null only when both the DB and the external API fail.
@@ -158,7 +163,7 @@ export async function fetchSurah(surahNumber: number): Promise<SurahDetail | nul
         })),
     };
 
-    setCache(cacheKey, detail);
+    if (hasAllTranslations(detail)) setCache(cacheKey, detail);
     return detail;
 }
 
