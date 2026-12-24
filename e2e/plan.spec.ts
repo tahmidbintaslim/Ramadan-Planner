@@ -284,3 +284,32 @@ test.describe("khatam plan", () => {
     expect(appErrors()).toEqual([]);
   });
 });
+
+test.describe("pause mode", () => {
+  test.use({ viewport: { width: 390, height: 844 }, appLocale: "en" });
+
+  test("pauses prayer tracking, counts fasts to make up, and sends neither to the server", async ({ page, appErrors }) => {
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (/rp_pause|"fasts"/.test(`${r.url()} ${r.postData() ?? ""}`)) sent.push(r.url());
+    });
+    await visit(page, "/plan");
+    const fajr = page.getByRole("button", { name: "Fajr", exact: true });
+    await expect(fajr).toBeVisible();
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(fajr).toHaveCount(0);
+    await page.getByRole("button", { name: "One fast more" }).click();
+    await page.getByRole("button", { name: "One fast more" }).click();
+    await page.reload();
+    const fasts = page.getByRole("group", { name: "Fasts to make up" });
+    await expect(fasts).toContainText("2");
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    // Resumed: prayers are back, and the count stays until it reaches 0.
+    await expect(fajr).toBeVisible();
+    await page.getByRole("button", { name: "One fast fewer" }).click();
+    await page.getByRole("button", { name: "One fast fewer" }).click();
+    await expect(fasts).toHaveCount(0);
+    expect(sent).toEqual([]);
+    expect(appErrors()).toEqual([]);
+  });
+});

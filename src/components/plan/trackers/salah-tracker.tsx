@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "@/i18n/use-intl";
+import { useMemo, useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { formatLocalizedNumber } from "@/lib/locale-number";
+import { PAUSE_EVENT, PAUSE_KEY, parsePause, writePause } from "@/lib/pause";
 import { cn } from "@/lib/utils";
 import { useGuestData } from "@/hooks/use-guest-data";
 import { useLocalDayKey, useLocalTodayISO } from "@/hooks/use-local-day";
+import { useStoredRaw } from "@/hooks/use-shell-day";
 import { SignupPrompt } from "@/components/shared/signup-prompt";
 import { useAuth } from "@/components/providers/auth-provider";
 import { saveDailyLogAction } from "@/actions/planner";
@@ -23,6 +28,10 @@ const pickPrayers = (log: { prayers: Record<string, boolean> } | null) => log?.p
 export function SalahTracker({ day }: { day: number }) {
   const t = useTranslations("salah");
   const tToday = useTranslations("today");
+  const tPause = useTranslations("pause");
+  const locale = useLocale();
+  const pauseRaw = useStoredRaw(PAUSE_KEY, PAUSE_EVENT);
+  const pause = useMemo(() => parsePause(pauseRaw), [pauseRaw]);
   const { isGuest, loading } = useAuth();
   const todayISO = useLocalTodayISO();
 
@@ -77,55 +86,96 @@ export function SalahTracker({ day }: { day: number }) {
     <>
       <Card>
         <CardHeader>
-          <h2 id="plan-salah" className="rp-h2 text-rp-ink">{tToday("salahTracker")}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="plan-salah" className="rp-h2 text-rp-ink">{tToday("salahTracker")}</h2>
+            <Button type="button" variant="quiet" onClick={() => writePause({ ...pause, paused: !pause.paused })}>
+              {tPause(pause.paused ? "resume" : "pause")}
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent>
-          <div role="group" aria-labelledby="plan-salah" className="grid grid-cols-5 gap-2">
-            {PRAYERS.map((prayer) => {
-              const isDone = completed[prayer];
-              return (
-                <button
-                  key={prayer}
-                  type="button"
-                  aria-pressed={Boolean(isDone)}
-                  onClick={() => togglePrayer(prayer)}
-                  disabled={locked}
-                  className={cn(
-                    "flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-rp-md border px-1 py-2 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                    isDone
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-rp-rule bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
-                  )}
-                >
-                  <div
+        <CardContent className="space-y-4">
+          {pause.paused ? (
+            <p role="status" className="rp-small rounded-rp-md bg-rp-page p-4 text-rp-ink">{tPause("body")}</p>
+          ) : (
+            <div role="group" aria-labelledby="plan-salah" className="grid grid-cols-5 gap-2">
+              {PRAYERS.map((prayer) => {
+                const isDone = completed[prayer];
+                return (
+                  <button
+                    key={prayer}
+                    type="button"
+                    aria-pressed={Boolean(isDone)}
+                    onClick={() => togglePrayer(prayer)}
+                    disabled={locked}
                     className={cn(
-                      "h-8 w-8 rounded-full border-2 flex items-center justify-center transition-colors",
+                      "flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-rp-md border px-1 py-2 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                       isDone
-                        ? "border-primary-foreground bg-primary-foreground/20"
-                        : "border-rp-input",
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-rp-rule bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
                     )}
                   >
-                    {isDone && (
-                      <svg
-                        className="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={3}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-[13px] leading-[18px] font-medium">{t(prayer)}</span>
-                </button>
-              );
-            })}
-          </div>
+                    <div
+                      className={cn(
+                        "h-8 w-8 rounded-full border-2 flex items-center justify-center transition-colors",
+                        isDone
+                          ? "border-primary-foreground bg-primary-foreground/20"
+                          : "border-rp-input",
+                      )}
+                    >
+                      {isDone && (
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={3}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M5 13l4 4L19 7"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                    <span className="text-[13px] leading-[18px] font-medium">{t(prayer)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {pause.paused || pause.fasts > 0 ? (
+            <div className="space-y-1">
+              <div role="group" aria-labelledby="fasts-owed" className="flex items-center justify-between gap-2">
+                <span id="fasts-owed" className="rp-row text-rp-ink">{tPause("fasts")}</span>
+                <span className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="soft"
+                    size="icon"
+                    aria-label={tPause("less")}
+                    disabled={pause.fasts === 0}
+                    onClick={() => writePause({ ...pause, fasts: pause.fasts - 1 })}
+                  >
+                    <Minus aria-hidden="true" />
+                  </Button>
+                  <span aria-live="polite" className="rp-row min-w-8 text-center tabular-nums text-rp-ink">
+                    {formatLocalizedNumber(pause.fasts, locale)}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="soft"
+                    size="icon"
+                    aria-label={tPause("more")}
+                    onClick={() => writePause({ ...pause, fasts: pause.fasts + 1 })}
+                  >
+                    <Plus aria-hidden="true" />
+                  </Button>
+                </span>
+              </div>
+              <p className="rp-caption text-rp-muted">{tPause("note")}</p>
+            </div>
+          ) : null}
           <TrackerError loadFailed={server.loadFailed} saveFailed={saveFailed} />
         </CardContent>
       </Card>

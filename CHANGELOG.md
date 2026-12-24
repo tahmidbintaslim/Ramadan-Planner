@@ -18,6 +18,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 ### Worship
 - Daily amal planner, prayer and Quran tracking, a 30-para khatam plan whose daily share adapts to what
   is left, and a Ramadan journal.
+- Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
 - Sourced duas, a tasbih counter and a zakat calculator.

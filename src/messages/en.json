@@ -116,6 +116,15 @@
         "saveError": "Couldn’t save, so the change was undone. Please try again.",
         "loadError": "Couldn’t load today’s entries. Please try again later."
     },
+    "pause": {
+        "pause": "Pause",
+        "resume": "Resume",
+        "body": "Prayer tracking is paused. Resume whenever you are ready. Reminders you have set will still come.",
+        "fasts": "Fasts to make up",
+        "less": "One fast fewer",
+        "more": "One fast more",
+        "note": "Private: saved on this device only, never sent to us."
+    },
     "salah": {
         "fajr": "Fajr",
         "dhuhr": "Dhuhr",
