@@ -846,10 +846,12 @@
         "tab": {
             "surah": "Surah",
             "para": "Juz",
-            "page": "Page",
             "bookmark": "Bookmarks"
         },
-        "soon": "Soon",
+        "juz": "Juz {n}",
+        "noBookmarks": "No bookmarks yet. Open a surah and tap the bookmark beside an ayah.",
+        "bookmarkAyah": "Bookmark ayah {n}",
+        "removeBookmark": "Remove bookmark",
         "loading": "Loading",
         "surahFallback": "Surah {n}",
         "ayahOf": "Ayah {n} / {total}",

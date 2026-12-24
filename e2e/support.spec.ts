@@ -35,9 +35,9 @@ test.describe("Quran list (mobile)", () => {
     await expect(rows.nth(1)).toHaveAttribute("href", "/quran/2");
     await expect(rows.nth(1)).toContainText("মাদানি · ২৮৬ আয়াত");
     await expect(page.getByTestId("last-read-card")).toHaveCount(0);
-    // Para / page / bookmark have no data yet: present but disabled.
-    await expect(page.getByRole("button", { name: /পারা/ })).toBeDisabled();
     await expect(page.getByRole("button", { name: "সূরা" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "পারা" }).click();
+    await expect(page.getByTestId("juz-list").getByRole("link").nth(1)).toHaveAttribute("href", /\/quran\/2#ayah-142$/);
     expect(appErrors()).toEqual([]);
     expect(consoleEntries.filter((e) => HYDRATION.test(e.text))).toEqual([]);
   });

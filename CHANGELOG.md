@@ -15,7 +15,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 
 ### Worship
 - Daily amal planner, prayer and Quran tracking, khatam progress and a Ramadan journal.
-- Quran reader with Arabic, Bengali and English, and recitation audio.
+- Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
+  on the device.
 - Sourced duas, a tasbih counter and a zakat calculator.
 
 ### Reminders

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,9 +11,13 @@ import { Input } from "@/components/ui/input";
 import { GirihPattern } from "@/components/design/girih-pattern";
 import { MihrabArch } from "@/components/design/mihrab-arch";
 import { ChevronRightIcon, QuranIcon } from "@/components/icons/islamic-icons";
-import { Search } from "lucide-react";
+import { Bookmark, Search, X } from "lucide-react";
 import type { SurahInfo } from "@/lib/quran";
+import { cn } from "@/lib/utils";
+import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
+import { JUZ_STARTS, juzStart } from "@/lib/juz";
 import { formatLocalizedNumber } from "@/lib/locale-number";
+import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { lastReadHref, readLastRead, type LastRead } from "@/lib/quran-last-read";
 import { SURAH_LIST_KEY, isFresh, setCached, useCached } from "@/lib/data-cache";
 
@@ -121,20 +126,40 @@ const FALLBACK_SURAHS: SurahInfo[] = [
 ];
 
 
-// Only the surah index is available from the data today. Para (juz) and page indexes and bookmarks have no data
-// source yet, so those tabs are shown disabled with "শীঘ্রই" (soon) instead of pretending to work.
-const TABS = ["surah", "para", "page", "bookmark"] as const;
+const TABS = ["surah", "para", "bookmark"] as const;
+
+const surahName = (surah: SurahInfo | undefined, locale: string) =>
+  surah && (locale.startsWith("bn") ? surah.nameBengali || surah.nameEnglish : surah.nameEnglish);
+
+const ROW =
+  "flex min-h-16 items-center gap-3 px-4 py-2 outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring";
+const NUMBER =
+  "flex size-10 shrink-0 items-center justify-center rounded-full bg-rp-accent-tint text-[14px] font-semibold text-rp-accent";
+
+/** One place in the Quran (a juz's start or a bookmark): a badge, a title, the surah and ayah, and a link there. */
+function PlaceRow({ at, surah, badge, title }: { at: LastRead; surah: SurahInfo | undefined; badge: ReactNode; title?: string }) {
+  const t = useTranslations("quranReader");
+  const locale = useLocale();
+  const name = surahName(surah, locale) ?? t("surahFallback", { n: formatLocalizedNumber(at.surah, locale) });
+  const ayah = t("lastReadAyah", { n: formatLocalizedNumber(at.ayah, locale) });
+  return (
+    <Link href={lastReadHref(at)} className={cn(ROW, "min-w-0 flex-1")}>
+      <span aria-hidden="true" className={NUMBER}>{badge}</span>
+      <span className="min-w-0 flex-1">
+        <span className="rp-row block text-rp-ink">{title ?? name}</span>
+        <span className="rp-caption block text-rp-muted">{title ? `${name} · ${ayah}` : ayah}</span>
+      </span>
+      <ChevronRightIcon size={20} aria-hidden="true" className="shrink-0 text-rp-muted" />
+    </Link>
+  );
+}
 
 function LastReadCard({ surah, lastRead: saved }: { surah: SurahInfo | undefined; lastRead: LastRead }) {
   const t = useTranslations("quranReader");
   // Never point past the end of the surah (stale or hand-edited storage).
   const lastRead: LastRead = surah ? { ...saved, ayah: Math.max(1, Math.min(saved.ayah, surah.totalAyah)) } : saved;
   const locale = useLocale();
-  const name = surah
-    ? locale.startsWith("bn")
-      ? surah.nameBengali || surah.nameEnglish
-      : surah.nameEnglish
-    : t("surahFallback", { n: formatLocalizedNumber(lastRead.surah, locale) });
+  const name = surahName(surah, locale) ?? t("surahFallback", { n: formatLocalizedNumber(lastRead.surah, locale) });
 
   return (
     <section
@@ -186,7 +211,6 @@ export function normalizeSearch(text: string): string {
 export function QuranSurahList({ initialSurahs = [] }: { initialSurahs?: SurahInfo[] }) {
   const t = useTranslations("quranReader");
   const locale = useLocale();
-  const showBengaliName = locale.startsWith("bn");
   const hasList = initialSurahs.length > 0;
   // Without the loader's list: the shared data cache (filled by an earlier visit), else /api/quran, else the first ten.
   const cached = useCached<SurahInfo[]>(hasList ? null : SURAH_LIST_KEY);
@@ -194,6 +218,8 @@ export function QuranSurahList({ initialSurahs = [] }: { initialSurahs?: SurahIn
   const loading = !hasList && cached.data === undefined && !cached.error;
   const [searchQuery, setSearchQuery] = useState("");
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("surah");
+  const bookmarks = useQuranBookmarks();
 
   // localStorage is read after mount so the server and first client render agree (no card until known).
   useEffect(() => {
@@ -220,7 +246,7 @@ export function QuranSurahList({ initialSurahs = [] }: { initialSurahs?: SurahIn
     ].some((name) => normalizeSearch(name).includes(q));
   });
 
-  const lastReadSurah = lastRead ? surahs.find((s) => s.surahNo === lastRead.surah) : undefined;
+  const surahAt = (at: LastRead) => surahs.find((s) => s.surahNo === at.surah);
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
@@ -231,86 +257,114 @@ export function QuranSurahList({ initialSurahs = [] }: { initialSurahs?: SurahIn
         </p>
       </div>
 
-      {lastRead ? <LastReadCard surah={lastReadSurah} lastRead={lastRead} /> : null}
+      {lastRead ? <LastReadCard surah={surahAt(lastRead)} lastRead={lastRead} /> : null}
 
       <div role="group" aria-label={t("tabsLabel")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {TABS.map((tab) => {
-          const active = tab === "surah";
-          return (
-            <Chip key={tab} selected={active} disabled={!active} data-tab={tab}>
-              {t(`tab.${tab}`)}
-              {active ? null : <span className="sr-only"> ({t("soon")})</span>}
-            </Chip>
-          );
-        })}
+        {TABS.map((id) => (
+          <Chip key={id} selected={tab === id} onClick={() => setTab(id)}>
+            {t(`tab.${id}`)}
+          </Chip>
+        ))}
       </div>
 
-      <div className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-rp-muted" />
-        <Input
-          type="search"
-          aria-label={t("searchPlaceholder")}
-          placeholder={t("searchPlaceholder")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-12 rounded-rp-full border-rp-input bg-rp-surface pl-11"
-        />
-      </div>
-      {searchQuery ? (
-        <p role="status" className="rp-small text-rp-muted">
-          {t("found", { count: formatLocalizedNumber(filteredSurahs.length, locale) })}
-        </p>
-      ) : null}
-
-      <Card className="gap-0 overflow-hidden py-0">
-        {loading ? (
-          <div role="status" aria-label={t("loading")} className="divide-y divide-rp-rule">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex min-h-16 items-center gap-3 px-4">
-                <Skeleton className="size-10 rounded-full" />
-                <Skeleton className="h-5 w-40" />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <ul className="divide-y divide-rp-rule" data-testid="surah-list">
-            {filteredSurahs.map((surah) => (
-              <li key={surah.surahNo}>
-                <Link
-                  href={`/quran/${surah.surahNo}`}
-                  className="flex min-h-16 items-center gap-3 px-4 py-2 outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rp-accent-tint text-[14px] font-semibold text-rp-accent"
-                  >
-                    {formatLocalizedNumber(surah.surahNo, locale)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="rp-row block truncate text-rp-ink">
-                      <span className="sr-only">{formatLocalizedNumber(surah.surahNo, locale)}. </span>
-                      {showBengaliName ? surah.nameBengali || surah.nameEnglish : surah.nameEnglish}
-                    </span>
-                    {/* Wraps instead of "মাদানি · ২০০ আ…" at 320 px and large text. */}
-                    <span className="rp-caption block text-rp-muted">
-                      {surah.revelationPlace === "Mecca" ? t("meccan") : t("medinan")} ·{" "}
-                      {formatLocalizedNumber(surah.totalAyah, locale)} {t("ayahs")}
-                    </span>
-                  </span>
-                  <span className="font-quran shrink-0 text-[20px] leading-[32px] text-rp-ink" dir="rtl" lang="ar">
-                    {surah.nameArabic}
-                  </span>
-                  <ChevronRightIcon size={20} aria-hidden="true" className="shrink-0 text-rp-muted" />
-                </Link>
-              </li>
-            ))}
+      {tab === "para" ? (
+        <Card className="gap-0 overflow-hidden py-0">
+          <ul className="divide-y divide-rp-rule" data-testid="juz-list">
+            {JUZ_STARTS.map((_, i) => {
+              const n = formatLocalizedNumber(i + 1, locale);
+              const at = juzStart(i + 1);
+              return (
+                <li key={n}>
+                  <PlaceRow at={at} surah={surahAt(at)} badge={n} title={t("juz", { n })} />
+                </li>
+              );
+            })}
           </ul>
-        )}
-      </Card>
+        </Card>
+      ) : tab === "bookmark" ? (
+        bookmarks.length === 0 ? (
+          <p className="py-8 text-center text-rp-muted">{t("noBookmarks")}</p>
+        ) : (
+          <Card className="gap-0 overflow-hidden py-0">
+            <ul className="divide-y divide-rp-rule" data-testid="bookmark-list">
+              {bookmarks.map((at) => (
+                <li key={lastReadHref(at)} className="flex items-center">
+                  <PlaceRow at={at} surah={surahAt(at)} badge={<Bookmark className="size-5" />} />
+                  <Button variant="ghost" size="icon" className="me-2 size-11 shrink-0" aria-label={t("removeBookmark")} onClick={() => toggleBookmark(at)}>
+                    <X className="size-5" aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )
+      ) : (
+        <>
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-rp-muted" />
+            <Input
+              type="search"
+              aria-label={t("searchPlaceholder")}
+              placeholder={t("searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-12 rounded-rp-full border-rp-input bg-rp-surface pl-11"
+            />
+          </div>
+          {searchQuery ? (
+            <p role="status" className="rp-small text-rp-muted">
+              {t("found", { count: formatLocalizedNumber(filteredSurahs.length, locale) })}
+            </p>
+          ) : null}
 
-      {filteredSurahs.length === 0 && !loading ? (
-        <p className="py-8 text-center text-rp-muted">{t("noResults")}</p>
-      ) : null}
+          <Card className="gap-0 overflow-hidden py-0">
+            {loading ? (
+              <div role="status" aria-label={t("loading")} className="divide-y divide-rp-rule">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="flex min-h-16 items-center gap-3 px-4">
+                    <Skeleton className="size-10 rounded-full" />
+                    <Skeleton className="h-5 w-40" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <ul className="divide-y divide-rp-rule" data-testid="surah-list">
+                {filteredSurahs.map((surah) => (
+                  <li key={surah.surahNo}>
+                    <Link
+                      href={`/quran/${surah.surahNo}`}
+                      className={ROW}
+                    >
+                      <span aria-hidden="true" className={NUMBER}>
+                        {formatLocalizedNumber(surah.surahNo, locale)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="rp-row block truncate text-rp-ink">
+                          <span className="sr-only">{formatLocalizedNumber(surah.surahNo, locale)}. </span>
+                          {surahName(surah, locale)}
+                        </span>
+                        {/* Wraps instead of "মাদানি · ২০০ আ…" at 320 px and large text. */}
+                        <span className="rp-caption block text-rp-muted">
+                          {surah.revelationPlace === "Mecca" ? t("meccan") : t("medinan")} ·{" "}
+                          {formatLocalizedNumber(surah.totalAyah, locale)} {t("ayahs")}
+                        </span>
+                      </span>
+                      <span className="font-quran shrink-0 text-[20px] leading-[32px] text-rp-ink" dir="rtl" lang="ar">
+                        {surah.nameArabic}
+                      </span>
+                      <ChevronRightIcon size={20} aria-hidden="true" className="shrink-0 text-rp-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {filteredSurahs.length === 0 && !loading ? (
+            <p className="py-8 text-center text-rp-muted">{t("noResults")}</p>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
