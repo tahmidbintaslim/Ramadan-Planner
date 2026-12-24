@@ -12,6 +12,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   Islamic Foundation Bangladesh timetable, with the calculation method and source shown.
 - The 30-day Ramadan timetable with the three ashras, printable.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
+- The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship
 - Daily amal planner, prayer and Quran tracking, khatam progress and a Ramadan journal.

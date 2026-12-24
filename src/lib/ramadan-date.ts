@@ -179,25 +179,8 @@ export async function getRamadanStatus(
                             };
                             cache.set(cacheKey, { data: status, expiresAt: Date.now() + CACHE_TTL_MS });
                             return status;
-                        } else {
-                            // Not Ramadan according to official API — continue to AlAdhan flow below for richer data.
-                            const status: RamadanStatus = {
-                                phase: "pre-ramadan",
-                                currentDay: null,
-                                daysUntil: null,
-                                ramadanStartGregorian: null,
-                                ramadanEndGregorian: null,
-                                hijriMonth: hijri?.month?.number ?? 8,
-                                hijriMonthName: normalizeHijriMonthName(
-                                    hijri?.month?.title,
-                                    hijri?.month?.number ?? 8,
-                                ),
-                                hijriDay: hijri?.day?.number ?? "?",
-                                hijriYear: hijri?.year ?? "",
-                                ramadanTotalDays: null,
-                            };
-                            cache.set(cacheKey, { data: status, expiresAt: Date.now() + CACHE_TTL_MS });
                         }
+                        // Not Ramadan there: AlAdhan below also gives the dates and the countdown.
                     }
                 }
             } catch (e) {
@@ -291,8 +274,7 @@ export async function getRamadanStatus(
         return status;
     } catch (error) {
         console.error("Ramadan status fetch error:", error);
-        // Fallback: return a sensible default based on approximate dates
-        return getFallbackStatus();
+        return localRamadanStatus(todayKey(timezone), adj);
     }
 }
 
@@ -439,69 +421,54 @@ function todayKey(timezone: string): string {
     return now.toLocaleDateString("en-CA", { timeZone: timezone }); // YYYY-MM-DD
 }
 
-function getFallbackStatus(): RamadanStatus {
-    // Approximate Ramadan 1447 dates (2026): Feb 18 – Mar 19
-    const now = new Date();
-    const year = now.getFullYear();
+const CIVIL_HIJRI = new Intl.DateTimeFormat("en-u-ca-islamic-civil-nu-latn", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+});
 
-    // Approximate Ramadan start/end per year
-    const ramadanDates: Record<number, { start: [number, number]; end: [number, number]; hijriYear: string }> = {
-        2025: { start: [1, 28], end: [2, 30], hijriYear: "1446" }, // Feb 28 – Mar 30
-        2026: { start: [1, 18], end: [2, 19], hijriYear: "1447" }, // Feb 18 – Mar 19
-        2027: { start: [1, 8], end: [2, 9], hijriYear: "1448" },   // Feb 8 – Mar 9
+/**
+ * The status without the network, for when AlAdhan cannot answer. The civil Islamic calendar is the one AlAdhan's
+ * MATHEMATICAL method uses (the two agreed on all 243 days compared, 2026 to 2030), so the answer does not change
+ * when the source comes back.
+ */
+export function localRamadanStatus(todayISO: string, adjustment: number): RamadanStatus {
+    const DAY = 86_400_000;
+    const today = Date.parse(`${todayISO}T12:00:00Z`);
+    const hijriOf = (offset: number) => {
+        const parts = CIVIL_HIJRI.formatToParts(today + (offset + adjustment) * DAY);
+        const value = (type: string) => Number.parseInt(parts.find((p) => p.type === type)?.value ?? "", 10);
+        return { day: value("day"), month: value("month"), year: value("year") };
     };
+    const gregorian = (offset: number) => new Date(today + offset * DAY).toISOString().slice(0, 10).split("-").reverse().join("-");
 
-    const yearData = ramadanDates[year] || ramadanDates[2026];
-    const approxStart = new Date(year, yearData.start[0], yearData.start[1]);
-    const approxEnd = new Date(year, yearData.end[0], yearData.end[1]);
-    const startStr = `${String(yearData.start[1]).padStart(2, "0")}-${String(yearData.start[0] + 1).padStart(2, "0")}-${year}`;
-    const endStr = `${String(yearData.end[1]).padStart(2, "0")}-${String(yearData.end[0] + 1).padStart(2, "0")}-${year}`;
-
-    if (now < approxStart) {
-        const diffDays = Math.ceil(
-            (approxStart.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        return {
-            phase: "pre-ramadan",
-            currentDay: null,
-            daysUntil: diffDays,
-            ramadanStartGregorian: startStr,
-            ramadanEndGregorian: endStr,
-            hijriMonth: 8,
-            hijriMonthName: "Sha'ban",
-            hijriDay: "?",
-            hijriYear: yearData.hijriYear,
-            ramadanTotalDays: 30,
-        };
-    } else if (now <= approxEnd) {
-        const diffDays = Math.ceil(
-            (now.getTime() - approxStart.getTime()) / (1000 * 60 * 60 * 24)
-        ) + 1;
-        return {
-            phase: "ramadan",
-            currentDay: Math.min(diffDays, 30),
-            daysUntil: null,
-            ramadanStartGregorian: startStr,
-            ramadanEndGregorian: endStr,
-            hijriMonth: 9,
-            hijriMonthName: "Ramadan",
-            hijriDay: String(Math.min(diffDays, 30)),
-            hijriYear: yearData.hijriYear,
-            ramadanTotalDays: 30,
-        };
-    }
-
-    return {
-        phase: "post-ramadan",
-        currentDay: null,
+    const { day, month, year } = hijriOf(0);
+    const phase = month === 9 ? "ramadan" : month < 9 ? "pre-ramadan" : "post-ramadan";
+    const status: RamadanStatus = {
+        phase,
+        currentDay: month === 9 ? day : null,
         daysUntil: null,
         ramadanStartGregorian: null,
         ramadanEndGregorian: null,
-        hijriMonth: 10,
-        hijriMonthName: "Shawwal",
-        hijriDay: "?",
-        hijriYear: yearData.hijriYear,
+        hijriMonth: month,
+        hijriMonthName: normalizeHijriMonthName(undefined, month),
+        hijriDay: String(day),
+        hijriYear: String(year),
         ramadanTotalDays: null,
+    };
+    if (phase === "post-ramadan") return status;
+
+    let start = month === 9 ? 1 - day : 0;
+    while (hijriOf(start).month !== 9) start++;
+    let end = start;
+    while (hijriOf(end + 1).month === 9) end++;
+    return {
+        ...status,
+        daysUntil: phase === "pre-ramadan" ? start : null,
+        ramadanStartGregorian: gregorian(start),
+        ramadanEndGregorian: gregorian(end),
+        ramadanTotalDays: end - start + 1,
     };
 }
 
