@@ -20,8 +20,8 @@ describe("i18n server helpers", () => {
     });
 
     it("renders a Bengali string with an ICU argument (digits are localized by the app, not the argument)", async () => {
-        const t = (await getTranslator("bn", "landing")) as (k: string, v?: object) => string;
-        expect(t("quranAyahs", { count: 286 })).toBe("286 আয়াত");
+        const t = (await getTranslator("bn", "quranReader")) as (k: string, v?: object) => string;
+        expect(t("lastReadAyah", { n: 286 })).toBe("আয়াত 286");
     });
 
     it("renders ICU plurals (no real plural key exists, so inline)", () => {
@@ -34,8 +34,8 @@ describe("i18n server helpers", () => {
     });
 
     it("falls back to bn for unknown locales", async () => {
-        const t = (await getTranslator("fr" as never, "landing")) as (k: string, v?: object) => string;
-        expect(t("quranAyahs", { count: 1 })).toBe("1 আয়াত");
+        const t = (await getTranslator("fr" as never, "quranReader")) as (k: string, v?: object) => string;
+        expect(t("lastReadAyah", { n: 1 })).toBe("আয়াত 1");
     });
 
     it("missing key returns the key path without throwing", async () => {
