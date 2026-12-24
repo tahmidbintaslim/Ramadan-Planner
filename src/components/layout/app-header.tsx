@@ -8,10 +8,9 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
-import { useRamadanDay } from "@/hooks/use-shell-day";
+import { useHijriLabel } from "@/hooks/use-shell-day";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { districtById, districtName } from "@/lib/districts";
-import { formatLocalizedNumber } from "@/lib/locale-number";
 import { cn } from "@/lib/utils";
 import { LUCIDE_STROKE, type NavLabelKey } from "./nav-items";
 import { RemindersButton, roundButtonClass } from "./shell-actions";
@@ -87,9 +86,8 @@ export function AppHeader() {
     select: (matches) => [...matches].reverse().find((m) => m.staticData?.shellTitle)?.staticData.shellTitle,
   });
   const caption = useTodayCaption(locale);
-  const ramadanDay = useRamadanDay();
-  const fastLabel = ramadanDay ? t("fastDay", { day: formatLocalizedNumber(ramadanDay, locale) }) : null;
-  const dateLine = caption ? (fastLabel ? `${caption} · ${fastLabel}` : caption) : null;
+  const hijri = useHijriLabel(locale);
+  const dateLine = caption && [caption, hijri].filter(Boolean).join(" · ");
   const district = useDistrictLabel();
   const [sheetOpen, setSheetOpen] = useState(false);
   const placeLabel = district ?? t("chooseLocation");
