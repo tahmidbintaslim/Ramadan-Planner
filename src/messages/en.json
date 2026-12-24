@@ -1333,6 +1333,21 @@
         "featPrivacy3": "Download or delete your data at any time from Settings",
         "featPrivacy4": "Free, with no ads"
     },
+    "cookies": {
+        "title": "May we use analytics cookies?",
+        "body": "With your permission, Microsoft Clarity records how our public pages are used, so we can improve them. Your planner is never recorded.",
+        "more": "Read more",
+        "accept": "Allow",
+        "decline": "Decline",
+        "turnOn": "Allow recordings",
+        "turnOff": "Turn off recordings",
+        "state": {
+            "granted": "Your choice: recordings are allowed.",
+            "denied": "Your choice: recordings are off.",
+            "unset": "You have not chosen yet, so recordings are off.",
+            "optedOut": "Your browser asks sites not to track you, so recordings are off."
+        }
+    },
     "privacy": {
         "title": "Privacy",
         "metaDescription": "What this Ramadan companion stores, where, and how to download or delete it.",
@@ -1351,8 +1366,13 @@
         "locationBody": "Your location is used only to work out prayer, sehri and iftar times. It is rounded to about 1 km before it is saved or sent anywhere.",
         "usageTitle": "Usage statistics",
         "usageBody": "We count a few anonymous events, such as a page opening or a sign-up, to see what helps people. They hold no IP address and no device details, use no cookies, and are not recorded at all if your browser sends Do Not Track or Global Privacy Control. We also use Vercel Web Analytics and Cloudflare Web Analytics, which are both cookieless.",
+        "recordingsTitle": "Session recordings (only if you allow them)",
+        "recordingsBody": "On our public pages (home, features, pricing, contact and this page) we use Microsoft Clarity to see where people get stuck. It records clicks, scrolling and the page as it was shown, along with browser and device details, and sets two cookies, _clck and _clsk. It starts only after you choose Allow, never runs on your planner, Quran, prayer or settings pages or in our mobile apps, and is not used for ads.",
+        "recordingsPolicy": "Microsoft Privacy Statement",
+        "errorsTitle": "Error reports",
+        "errorsBody": "When something breaks, Sentry sends us the error, the page it happened on and basic browser details so we can fix it, plus loading times for a small share of visits. We have turned off the collection of names, emails, cookies and what you type. It sets no cookies.",
         "processorsTitle": "Services we use",
-        "processorsBody": "Clerk (sign-in), Supabase (database), Vercel (hosting and analytics), Resend (reminder emails), Stripe (donations, on the website only), AlAdhan (prayer-time calculation, which receives your rounded location) and Google Calendar (only if you connect it).",
+        "processorsBody": "Clerk (sign-in), Supabase (database), Vercel (hosting and analytics), Cloudflare (analytics), Sentry (error reports), Microsoft Clarity (session recordings, only if you allow them), Resend (reminder emails), Stripe (donations, on the website only), AlAdhan (prayer-time calculation, which receives your rounded location) and Google Calendar (only if you connect it).",
         "rightsTitle": "Your data, your choice",
         "rightsBody": "Signed in, go to Settings to download everything we hold about you as a file, or to delete your account. Deleting removes your data and your account permanently.",
         "contactTitle": "Contact",

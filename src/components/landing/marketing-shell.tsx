@@ -12,6 +12,7 @@ import { usePathname } from "@/hooks/use-pathname";
 import { SUPPORT_CONFIG } from "@/config/support";
 import { needsOnboarding, subscribeStoredLocation } from "@/lib/user-location";
 import { cn } from "@/lib/utils";
+import { CookieBanner } from "./cookie-consent";
 
 /**
  * Where "Get started" leads: onboarding for a first-time guest, straight to Today otherwise. The server (and
@@ -200,6 +201,7 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
           </p>
         </div>
       </footer>
+      <CookieBanner />
     </div>
   );
 }

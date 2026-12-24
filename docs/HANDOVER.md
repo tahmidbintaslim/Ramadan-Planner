@@ -45,7 +45,7 @@ values (see `.github/workflows`). Never commit real keys.
 | Web 1.0.0 | Live on `main`. Privacy page, data export and account deletion in Settings. |
 | Prayer times | AlAdhan with the Islamic Foundation Bangladesh tune; local calculation when AlAdhan is down (labelled "Our calculation"). |
 | Clerk | Live: production instance on `ramadan.tahmid.space`, DNS, SSL and mail verified, live publishable key served. A real sign-up and account deletion have not been recorded as tested. Phone sign-in is off (free plan). Google, Apple and Facebook each need production credentials in Clerk. |
-| Monitoring | Browser Sentry and Microsoft Clarity (public pages only) are on in production. Server-side Sentry is off: its Vite plugin broke the database connection (#117). |
+| Monitoring | Browser Sentry is on in production; Microsoft Clarity is on for the public pages, only after the visitor allows it. Server-side Sentry is off: its Vite plugin broke the database connection (#117). |
 | Android | Upload key created; GitHub secrets set; `Android release` workflow builds the signed `.aab` (artifact `ramadan-planner-aab`). Not yet in Play Console. `/.well-known/assetlinks.json` is empty until `ANDROID_CERT_SHA256` is set. |
 | iOS | Builds in the simulator from a Mac. It opened on its offline page while the site used Clerk's development keys; not re-checked since the live keys went in. Not yet in App Store Connect. |
 | Donations | Off in production (no Stripe variables in Vercel); test mode only; never shown inside the store apps. |
@@ -53,10 +53,8 @@ values (see `.github/workflows`). Never commit real keys.
 
 ## Open items, in order
 
-1. **Privacy disclosure (before any store submission)**: `/privacy` and the Data safety and App Privacy answers in
-   `docs/store-listing.md` do not mention Sentry or Microsoft Clarity, which are live. Clarity records sessions on the
-   public pages, without a Do Not Track check. Either disclose both, or remove `VITE_CLARITY_PROJECT_ID` and
-   `VITE_SENTRY_DSN` from Vercel and redeploy.
+1. **Store privacy forms**: `/privacy` discloses Sentry and Microsoft Clarity, and Clarity waits for the cookie banner.
+   Enter the matching Data safety and App Privacy answers from `docs/store-listing.md`, including the Sentry lines.
 2. **Clerk**: test a real sign-up, sign-in and account deletion on the live site. `CLERK_SECRET_KEY` is one value shared
    by Production, Preview and Development, while the publishable key is split; give Preview and Development the
    development secret so previews work and never hold the live one.

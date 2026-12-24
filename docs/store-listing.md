@@ -1,7 +1,7 @@
 # Store listings: Google Play and App Store
 
 What to paste into Play Console and App Store Connect for version 1.0.0. The answers describe what the code does
-today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update both if that changes.
+today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/lib/monitoring.ts`); update both if that changes.
 
 ## Shared details
 
@@ -72,6 +72,8 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
   - Personal info → *Name*, *Email address*. Only with an account (sign-in).
   - App activity → *Other user-generated content* (planner, journal). Only with an account.
   - App activity → *App interactions* (anonymous usage counts; also *Analytics*). Skipped under Do Not Track.
+  - App info and performance → *Crash logs*, *Diagnostics* (Sentry error reports and page-load times; no name, email or
+    cookies). Microsoft Clarity never runs in the apps, so there is nothing to declare for it.
 - **Ads:** No. **Target audience:** 13 and over. **Content rating:** answer the questionnaire as a reference/lifestyle
   app with no violence, gambling, user-to-user chat or user-generated content shared with others.
 - **App access:** "All functionality is available without special access."
@@ -84,6 +86,7 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`); update
   - Location → Coarse Location.
   - User Content → Other User Content (planner, journal).
   - Usage Data → Product Interaction (also *Analytics*).
+- Data not linked to you, purpose *App Functionality*: Diagnostics → Crash Data, Performance Data (Sentry).
 - **Export compliance:** the app uses only standard HTTPS (`ITSAppUsesNonExemptEncryption` = NO in `Info.plist`).
 - **Age rating:** 4+.
 
