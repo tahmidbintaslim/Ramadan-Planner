@@ -613,6 +613,19 @@
         "description": "Create a free account to keep your prayers, Quran and amal in sync on all your devices.",
         "continueBrowsing": "Maybe later"
     },
+    "khatam": {
+        "title": "Khatam plan",
+        "count": "{done} of {total} juz",
+        "today": "Read {n} juz more today to finish by day 29 of Ramadan.",
+        "todayDone": "Today's share is done.",
+        "outside": "Tick each juz as you finish it. During Ramadan you will see how much to read each day.",
+        "complete": "Alhamdulillah, your khatam is complete.",
+        "mark": "Finished juz",
+        "juz": "Juz {n}",
+        "read": "Read juz {n}",
+        "restart": "Start a new khatam",
+        "note": "If you miss a day, the rest is spread over the days left. Saved on this device only."
+    },
     "quranReader": {
         "translationCredit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil.",
         "title": "Quran",

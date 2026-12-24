@@ -38,6 +38,7 @@ import {
 } from "./plan-logic";
 import { ProgressCard } from "./progress-card";
 import { SalahTracker } from "./trackers/salah-tracker";
+import { KhatamCard } from "@/components/quran/khatam-card";
 import { QuranTracker } from "./trackers/quran-tracker";
 import { JournalSection } from "./trackers/journal-section";
 import { useTodayPlan } from "./use-today-plan";
@@ -411,6 +412,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
               recorded twice. */}
           <SalahTracker day={ramadanDay ?? 1} />
           <QuranTracker day={ramadanDay ?? 1} />
+          <KhatamCard />
 
           {/* 4. আমার লক্ষ্য: the user's own goals with a target count (e.g. ১০০ বার যিকির). */}
           <section aria-labelledby="plan-goals" data-testid="plan-goals" className="flex flex-col gap-3">
