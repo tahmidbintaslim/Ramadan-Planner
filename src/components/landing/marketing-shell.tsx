@@ -185,6 +185,9 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
               <Link href="/privacy" className={footLink}>
                 {t("footerPrivacy")}
               </Link>
+              <Link href="/terms" className={footLink}>
+                {t("footerTerms")}
+              </Link>
               <a href={repo} rel="noopener noreferrer" target="_blank" className={footLink}>
                 {t("footerSource")}
               </a>

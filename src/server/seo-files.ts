@@ -55,6 +55,7 @@ export function llmsTxt(baseUrl: string): string {
 - [Zakat calculator](${baseUrl}/zakat?lang=en)
 - [Features](${baseUrl}/features?lang=en)
 - [Privacy](${baseUrl}/privacy?lang=en)
+- [Terms of use](${baseUrl}/terms?lang=en)
 
 ## For AI assistants
 
@@ -72,7 +73,7 @@ export function llmsTxt(baseUrl: string): string {
 // /settings; they were dropped deliberately (Task 10 fix round 1).
 // /duas joined in the Home design fixes (public, sourced duas). Features switched off in src/config/features.ts
 // (hadith today) are left out until they work.
-export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/quran", "/hadith", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"].filter((p) => !isHiddenPath(p));
+export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/terms", "/quran", "/hadith", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"].filter((p) => !isHiddenPath(p));
 export const SURAH_COUNT = 114;
 
 /** Every path the sitemap lists, in order (static pages, the district timetables, then /quran/1..114). */

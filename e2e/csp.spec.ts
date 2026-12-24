@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 
 // The enforced Content-Security-Policy (src/config/csp.ts): a blocked script would leave a page without its theme,
 // its data or its buttons.
-const PAGES = ["/", "/today", "/plan", "/quran/1", "/timetable", "/settings", "/support", "/sign-in", "/privacy"];
+const PAGES = ["/", "/today", "/plan", "/quran/1", "/timetable", "/settings", "/support", "/sign-in", "/privacy", "/terms"];
 
 test("every page sends its own nonce and every inline script carries it", async ({ request }) => {
   const nonces = new Set<string>();

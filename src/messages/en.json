@@ -557,6 +557,7 @@
         "footerTimesSource": "Ramadan 2027 sehri and iftar in Bangladesh: Islamic Foundation · other times: AlAdhan, Karachi method, Hanafi Asr",
         "footerPromise": "Free · Ad-free · Open source",
         "footerPrivacy": "Privacy",
+        "footerTerms": "Terms",
         "installOthers": "Android, iPhone and desktop apps are on the way."
     },
     "tasbih": {
@@ -1161,6 +1162,29 @@
             "unset": "You have not chosen yet, so recordings are off.",
             "optedOut": "Your browser asks sites not to track you, so recordings are off."
         }
+    },
+    "terms": {
+        "title": "Terms of use",
+        "metaDescription": "The terms for using this free Ramadan companion on the web and in the apps.",
+        "updated": "Last updated: {date}",
+        "intro": "Short and plain. By using the website or the apps, you agree to these terms.",
+        "timesTitle": "Prayer, sehri and iftar times",
+        "timesBody": "We show each time with its source, but times can differ by a few minutes between sources and places, and Ramadan dates depend on the moon sighting. If a time here differs from your local mosque or the Islamic Foundation's notice, follow them.",
+        "religiousTitle": "Religious content",
+        "religiousBody": "The Quran text, translations and duas are shown with their sources to help you read and learn. The app does not give religious rulings. For a ruling, ask a qualified scholar.",
+        "accountTitle": "Your account",
+        "accountBody": "You do not need an account. If you create one, keep your sign-in details safe and use an email address that is yours. You can delete the account from Settings at any time.",
+        "useTitle": "Fair use",
+        "useBody": "Do not try to break into the service, disrupt it, overload it with automated requests, or use it to harm others. We may limit or close access that does this.",
+        "contentTitle": "Code and content",
+        "contentBody": "The app's code is open source under the MIT License. Quran text, translations, recitations and prayer-time data belong to their own providers and keep their own terms. What you write in your plan and journal is yours.",
+        "donationsTitle": "Donations",
+        "donationsBody": "The app is free. When donations are open, they are voluntary, unlock nothing, and are not a purchase. If you donated by mistake, write to us.",
+        "liabilityTitle": "No guarantee",
+        "liabilityBody": "We work to keep the app correct and running, but it is provided as it is, without a guarantee that it will always be available or free of errors. Reminders can arrive late or not at all, so do not rely on them alone. Nothing here limits rights the law gives you.",
+        "changesTitle": "Changes",
+        "changesBody": "If these terms change, we will update this page and its date.",
+        "contactTitle": "Contact"
     },
     "privacy": {
         "title": "Privacy",
