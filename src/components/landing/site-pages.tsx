@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { BellIcon, CodeIcon, HeartIcon, TasbihIcon, AlertIcon, type IconProps } from "@/components/icons/islamic-icons";
 import { SUPPORT_CONFIG, mailtoHref } from "@/config/support";
 import { cn } from "@/lib/utils";
+import { CookieChoice } from "./cookie-consent";
 import { IconTile, Ticks } from "./landing-page";
 import { MarketingShell, marketingSection, useStartHref } from "./marketing-shell";
 
@@ -185,8 +186,8 @@ export function ContactPage({ serverYear }: { serverYear: number }) {
 }
 
 // The policy text is in messages (privacy.*). Change PRIVACY_UPDATED whenever it changes.
-const PRIVACY_UPDATED = "2026-12-08";
-const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "processors", "rights", "contact"] as const;
+const PRIVACY_UPDATED = "2026-12-24";
+const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "recordings", "errors", "processors", "rights", "contact"] as const;
 
 /** /privacy (#52): what is stored, where, and how to download or delete it. Linked from Settings and the footer. */
 export function PrivacyPage({ serverYear }: { serverYear: number }) {
@@ -220,7 +221,7 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
             )}
           </section>
           {PRIVACY_SECTIONS.map((key) => (
-            <div key={key} className="flex flex-col gap-2">
+            <div key={key} id={key} className="flex scroll-mt-24 flex-col gap-2">
               <h2 className="rp-headline text-rp-ink">{t(`${key}Title`)}</h2>
               <p className="rp-body text-rp-muted">
                 {key === "contact" ? (
@@ -234,6 +235,14 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
                   t(`${key}Body`)
                 )}
               </p>
+              {key === "recordings" && (
+                <>
+                  <a href="https://privacy.microsoft.com/privacystatement" {...external} className={textLink}>
+                    {t("recordingsPolicy")}
+                  </a>
+                  <CookieChoice />
+                </>
+              )}
             </div>
           ))}
           <p className="rp-small text-rp-muted">{t("updated", { date })}</p>

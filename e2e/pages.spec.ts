@@ -94,7 +94,7 @@ test("privacy is two taps from Settings: the row opens /privacy with its section
   await page.getByRole("link", { name: "গোপনীয়তা" }).first().click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("গোপনীয়তা");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
   await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
   // A guest has no account to export or delete.
   await page.goBack();
