@@ -185,6 +185,12 @@ export function ContactPage({ serverYear }: { serverYear: number }) {
   );
 }
 
+/** "24 December 2026" / "২৪ ডিসেম্বর, ২০২৬" for a YYYY-MM-DD date. */
+const longDate = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bn-BD", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+
 // The policy text is in messages (privacy.*). Change PRIVACY_UPDATED whenever it changes.
 const PRIVACY_UPDATED = "2026-12-24";
 const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "recordings", "errors", "assistants", "processors", "rights", "contact"] as const;
@@ -195,9 +201,6 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
   const locale = useLocale();
   const email = SUPPORT_CONFIG.contactEmail ?? "";
   const deletionMail = mailtoHref(email, t("accountDeletionSubject"));
-  const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bn-BD", { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(`${PRIVACY_UPDATED}T00:00:00Z`),
-  );
   return (
     <MarketingShell serverYear={serverYear}>
       <PageIntro title={t("title")} sub={t("intro")} />
@@ -245,7 +248,38 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
               )}
             </div>
           ))}
-          <p className="rp-small text-rp-muted">{t("updated", { date })}</p>
+          <p className="rp-small text-rp-muted">{t("updated", { date: longDate(PRIVACY_UPDATED, locale) })}</p>
+        </div>
+      </section>
+    </MarketingShell>
+  );
+}
+
+// The text is in messages (terms.*). Change TERMS_UPDATED whenever it changes.
+const TERMS_UPDATED = "2026-12-24";
+const TERMS_SECTIONS = ["times", "religious", "account", "use", "content", "donations", "liability", "changes"] as const;
+
+/** /terms: the rules for using the site and apps. Linked from the footer. */
+export function TermsPage({ serverYear }: { serverYear: number }) {
+  const t = useTranslations("terms");
+  const locale = useLocale();
+  const email = SUPPORT_CONFIG.contactEmail ?? "";
+  return (
+    <MarketingShell serverYear={serverYear}>
+      <PageIntro title={t("title")} sub={t("intro")} />
+      <section aria-label={t("title")} className={marketingSection}>
+        <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+          {TERMS_SECTIONS.map((key) => (
+            <div key={key} className="flex flex-col gap-2">
+              <h2 className="rp-headline text-rp-ink">{t(`${key}Title`)}</h2>
+              <p className="rp-body text-rp-muted">{t(`${key}Body`)}</p>
+            </div>
+          ))}
+          <div className="flex flex-col gap-2">
+            <h2 className="rp-headline text-rp-ink">{t("contactTitle")}</h2>
+            <a href={`mailto:${email}`} className={textLink}>{email}</a>
+          </div>
+          <p className="rp-small text-rp-muted">{t("updated", { date: longDate(TERMS_UPDATED, locale) })}</p>
         </div>
       </section>
     </MarketingShell>
