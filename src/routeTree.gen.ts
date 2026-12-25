@@ -31,6 +31,7 @@ import { Route as AppAskRouteImport } from './routes/_app.ask'
 import { Route as AppBooksRouteImport } from './routes/_app.books'
 import { Route as AppDuasRouteImport } from './routes/_app.duas'
 import { Route as AppPlanRouteImport } from './routes/_app.plan'
+import { Route as AppProgressRouteImport } from './routes/_app.progress'
 import { Route as AppQuizRouteImport } from './routes/_app.quiz'
 import { Route as AppRemindersRouteImport } from './routes/_app.reminders'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
@@ -177,6 +178,11 @@ const AppDuasRoute = AppDuasRouteImport.update({
 const AppPlanRoute = AppPlanRouteImport.update({
   id: '/plan',
   path: '/plan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgressRoute = AppProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
   getParentRoute: () => AppRoute,
 } as any)
 const AppQuizRoute = AppQuizRouteImport.update({
@@ -393,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/books': typeof AppBooksRoute
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
+  '/progress': typeof AppProgressRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
   '/settings': typeof AppSettingsRoute
@@ -453,6 +460,7 @@ export interface FileRoutesByTo {
   '/books': typeof AppBooksRoute
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
+  '/progress': typeof AppProgressRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
   '/settings': typeof AppSettingsRoute
@@ -516,6 +524,7 @@ export interface FileRoutesById {
   '/_app/books': typeof AppBooksRoute
   '/_app/duas': typeof AppDuasRoute
   '/_app/plan': typeof AppPlanRoute
+  '/_app/progress': typeof AppProgressRoute
   '/_app/quiz': typeof AppQuizRoute
   '/_app/reminders': typeof AppRemindersRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/books'
     | '/duas'
     | '/plan'
+    | '/progress'
     | '/quiz'
     | '/reminders'
     | '/settings'
@@ -638,6 +648,7 @@ export interface FileRouteTypes {
     | '/books'
     | '/duas'
     | '/plan'
+    | '/progress'
     | '/quiz'
     | '/reminders'
     | '/settings'
@@ -700,6 +711,7 @@ export interface FileRouteTypes {
     | '/_app/books'
     | '/_app/duas'
     | '/_app/plan'
+    | '/_app/progress'
     | '/_app/quiz'
     | '/_app/reminders'
     | '/_app/settings'
@@ -932,6 +944,13 @@ declare module '@tanstack/react-router' {
       path: '/plan'
       fullPath: '/plan'
       preLoaderRoute: typeof AppPlanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progress': {
+      id: '/_app/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AppProgressRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/quiz': {
@@ -1209,6 +1228,7 @@ interface AppRouteChildren {
   AppBooksRoute: typeof AppBooksRoute
   AppDuasRoute: typeof AppDuasRoute
   AppPlanRoute: typeof AppPlanRoute
+  AppProgressRoute: typeof AppProgressRoute
   AppQuizRoute: typeof AppQuizRoute
   AppRemindersRoute: typeof AppRemindersRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -1234,6 +1254,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBooksRoute: AppBooksRoute,
   AppDuasRoute: AppDuasRoute,
   AppPlanRoute: AppPlanRoute,
+  AppProgressRoute: AppProgressRoute,
   AppQuizRoute: AppQuizRoute,
   AppRemindersRoute: AppRemindersRoute,
   AppSettingsRoute: AppSettingsRoute,

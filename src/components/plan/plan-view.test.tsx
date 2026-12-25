@@ -12,6 +12,11 @@ import { NightHero, OddNightsCard, QADR_DUA_ARABIC, QadrDuaCard } from "./night-
 import { nightTimes, oddNightRows } from "./plan-logic";
 import { ProgressCard } from "./progress-card";
 
+// The real link needs the app's router.
+vi.mock("@/components/shared/link", () => ({
+  Link: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
+}));
+
 afterEach(cleanup);
 
 const TZ = "Asia/Dhaka";
@@ -38,6 +43,7 @@ describe("ProgressCard", () => {
     expect(screen.getByRole("img", { name: "৭টির মধ্যে ৩টি আমল হয়েছে" })).toHaveTextContent("৩/৭");
     expect(screen.getByTestId("plan-progress-copy")).toHaveTextContent("আলহামদুলিল্লাহ, ভালো চলছে");
     expect(screen.getByText("কুরআন ১২/৩০ পারা · টানা ১২ দিন")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "আমার রমজান দেখুন" })).toHaveAttribute("href", "/progress");
   });
 
   it("starts gently and celebrates the end; a neutral line without Quran data", () => {
