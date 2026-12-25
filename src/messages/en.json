@@ -1263,5 +1263,74 @@
         "moon": "The date depends on the moon sighting",
         "saved": "Image saved",
         "error": "Could not make the image"
+    },
+    "contentReview": {
+        "tabs": {
+            "label": "Admin",
+            "overview": "Overview",
+            "announcements": "Announcements",
+            "dailyContent": "Daily texts"
+        },
+        "title": "Daily texts review",
+        "intro": "The ayah, hadith and dua for the 30 days of Ramadan. Only approved days can appear in the app.",
+        "featureOff": "Daily texts are switched off in the app for now. Approving a day here shows it to nobody until they are switched on.",
+        "counts": "{approved} approved · {pending} to review · {retired} retired",
+        "loadError": "The daily texts could not be loaded.",
+        "day": "Day {day}",
+        "status": {
+            "pending": "To review",
+            "approved": "Approved",
+            "retired": "Retired"
+        },
+        "unsaved": "Not saved",
+        "noTexts": "No texts added yet",
+        "empty": "Not given",
+        "approvedBy": "Approved by {name}, {when}",
+        "retiredBy": "Retired by {name}, {when}",
+        "editWarning": "This day is approved. If you change it, it needs a new review and leaves the app until then.",
+        "group": {
+            "ayah": "Ayah",
+            "hadith": "Hadith",
+            "dua": "Dua",
+            "task": "Task for the day",
+            "source": "Source"
+        },
+        "field": {
+            "ayahAr": "Ayah (Arabic)",
+            "ayahBn": "Ayah translation (Bengali)",
+            "ayahEn": "Ayah translation (English)",
+            "ayahRef": "Ayah reference (surah:ayah)",
+            "hadithAr": "Hadith (Arabic, optional)",
+            "hadithBn": "Hadith (Bengali)",
+            "hadithEn": "Hadith (English)",
+            "hadithRef": "Hadith reference (collection and number)",
+            "duaAr": "Dua (Arabic)",
+            "duaBn": "Dua meaning (Bengali)",
+            "duaEn": "Dua meaning (English)",
+            "duaContext": "When to read it, and its reference",
+            "dayTaskBn": "Task (Bengali)",
+            "dayTaskEn": "Task (English)",
+            "sourceNote": "Book, edition or translation the texts come from"
+        },
+        "issuesTitle": "Fix before approving:",
+        "issue": {
+            "missing": "{field}: not given",
+            "templated": "{field}: this is template text, not a real translation",
+            "placeholder": "{field}: this looks like placeholder text",
+            "needsHadithNumber": "{field}: add the hadith number, not only the collection",
+            "needsAyahNumber": "{field}: give both the surah and the ayah number",
+            "bismillahLabel": "{field}: the text is the Bismillah, but the reference is for another ayah"
+        },
+        "scholarNote": "Approve only after a qualified scholar has checked the texts, translations and references. Who approved it and when is recorded.",
+        "approve": "Approve",
+        "retire": "Retire",
+        "save": "Save for review",
+        "reload": "Reload",
+        "approvedToast": "{day} approved",
+        "retiredToast": "{day} retired",
+        "savedToast": "{day} saved, to be reviewed",
+        "errorChanged": "Someone else changed this day in the meantime. Reload and compare.",
+        "errorNotReady": "This day could not be approved because something is still missing.",
+        "errorSave": "Could not save. Please try again."
     }
 }

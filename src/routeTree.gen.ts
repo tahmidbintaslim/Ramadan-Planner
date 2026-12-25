@@ -48,6 +48,7 @@ import { Route as ApiRamadanTimetableRouteImport } from './routes/api/ramadan-ti
 import { Route as ApiTimingsRouteImport } from './routes/api/timings'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppAdminAnnouncementsRouteImport } from './routes/_app.admin.announcements'
+import { Route as AppAdminDailyContentRouteImport } from './routes/_app.admin.daily-content'
 import { Route as AppHadithIndexRouteImport } from './routes/_app.hadith.index'
 import { Route as AppQuranIndexRouteImport } from './routes/_app.quran.index'
 import { Route as AppQuranSurahRouteImport } from './routes/_app.quran.$surah'
@@ -264,6 +265,11 @@ const AppAdminAnnouncementsRoute = AppAdminAnnouncementsRouteImport.update({
   path: '/admin/announcements',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminDailyContentRoute = AppAdminDailyContentRouteImport.update({
+  id: '/admin/daily-content',
+  path: '/admin/daily-content',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppHadithIndexRoute = AppHadithIndexRouteImport.update({
   id: '/hadith/',
   path: '/hadith/',
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/admin/daily-content': typeof AppAdminDailyContentRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
@@ -469,6 +476,7 @@ export interface FileRoutesByTo {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/admin/daily-content': typeof AppAdminDailyContentRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
@@ -532,6 +540,7 @@ export interface FileRoutesById {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/_app/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/_app/admin/daily-content': typeof AppAdminDailyContentRoute
   '/_app/quran/$surah': typeof AppQuranSurahRoute
   '/_app/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
@@ -594,6 +603,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/admin/announcements'
+    | '/admin/daily-content'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/sign-in/$'
@@ -654,6 +664,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/admin/announcements'
+    | '/admin/daily-content'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/sign-in/$'
@@ -716,6 +727,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/_app/admin/announcements'
+    | '/_app/admin/daily-content'
     | '/_app/quran/$surah'
     | '/_app/sehri-iftar/$district'
     | '/_auth/sign-in/$'
@@ -1053,6 +1065,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAnnouncementsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/daily-content': {
+      id: '/_app/admin/daily-content'
+      path: '/admin/daily-content'
+      fullPath: '/admin/daily-content'
+      preLoaderRoute: typeof AppAdminDailyContentRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/hadith/': {
       id: '/_app/hadith/'
       path: '/hadith'
@@ -1218,6 +1237,7 @@ interface AppRouteChildren {
   AppTodayRoute: typeof AppTodayRoute
   AppZakatRoute: typeof AppZakatRoute
   AppAdminAnnouncementsRoute: typeof AppAdminAnnouncementsRoute
+  AppAdminDailyContentRoute: typeof AppAdminDailyContentRoute
   AppQuranSurahRoute: typeof AppQuranSurahRoute
   AppSehriIftarDistrictRoute: typeof AppSehriIftarDistrictRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
@@ -1243,6 +1263,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTodayRoute: AppTodayRoute,
   AppZakatRoute: AppZakatRoute,
   AppAdminAnnouncementsRoute: AppAdminAnnouncementsRoute,
+  AppAdminDailyContentRoute: AppAdminDailyContentRoute,
   AppQuranSurahRoute: AppQuranSurahRoute,
   AppSehriIftarDistrictRoute: AppSehriIftarDistrictRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
