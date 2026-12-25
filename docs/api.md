@@ -19,7 +19,7 @@ Implemented endpoints:
 - `GET /api/quran`, `?surah=1..114`, `?reciters=true`: reads the database and falls back to quranapi.pages.dev when it is empty or unreachable; `503` only when both fail
 - `GET /api/daily-content?day=1..30`: `404 feature_disabled` with `Cache-Control: no-store` while the
   feature is off. When enabled it serves only rows a reviewer approved: `404` when the day has none, `503` when the
-  database is unreachable (or migration 013 is not applied yet). Home shows its own verified ayah in every such case
+  database is unreachable. Home shows its own verified ayah in every such case
 
 AI assistants (see [ai.md](ai.md)):
 
