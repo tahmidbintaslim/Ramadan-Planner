@@ -213,4 +213,6 @@ export interface TimingData {
     official?: boolean;
     /** The AlAdhan method id, Asr school (0 Standard, 1 Hanafi) and country the times were calculated for. */
     calc?: { method: number; school: number; country?: string };
+    /** The user's own minute corrections are in these times (src/lib/time-adjust.ts). Never sent by the server. */
+    adjusted?: boolean;
 }

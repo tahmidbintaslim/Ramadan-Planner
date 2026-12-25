@@ -12,6 +12,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   and source shown. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
 - A public timetable page for each of the 64 districts, and a sehri and iftar picture to share.
 - The 30-day Ramadan timetable with the three ashras, printable.
+- Fine-tune each prayer time by up to 30 minutes for your own mosque; the source line says when times are adjusted.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
@@ -21,6 +22,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
+- Qibla direction for your place, with a live compass on phones; worked out on the device.
 - Sourced duas, a tasbih counter and a zakat calculator.
 
 ### Reminders

@@ -27,7 +27,7 @@ import { deviceTimeZone, homeRequestUrls } from "@/components/today/use-home-tim
 export function shellUrls(): ReturnType<typeof homeRequestUrls> {
   const loc = readStoredLocation();
   const tz = loc?.tz ?? deviceTimeZone();
-  return homeRequestUrls(tz, todayISOInZone(new Date(), tz), loc ?? undefined, calcRequestParams(loc));
+  return homeRequestUrls(tz, todayISOInZone(new Date(), tz), loc ?? undefined, calcRequestParams(loc), loc?.adjust);
 }
 
 function readRaw(key: string): string | null {

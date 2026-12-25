@@ -6,7 +6,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { useTranslations } from "@/i18n/use-intl";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
-import { markOnboardingDone, writeStoredLocation, type StoredLocation } from "@/lib/user-location";
+import { markOnboardingDone, readStoredLocation, writeStoredLocation, type StoredLocation } from "@/lib/user-location";
 import { LocationPickerFields, useLocationPicker } from "./location-picker";
 
 /**
@@ -65,7 +65,9 @@ function LocationSheetBody({
   const t = useTranslations("onboarding");
   const tCommon = useTranslations("common");
   const save = (loc: StoredLocation) => {
-    writeStoredLocation(loc);
+    // Done on the same place keeps the user's minute corrections; another place starts from the published times.
+    const { lat, lng, adjust } = readStoredLocation() ?? {};
+    writeStoredLocation(adjust && lat === loc.lat && lng === loc.lng ? { ...loc, adjust } : loc);
     markOnboardingDone();
     onSaved?.(loc);
     onOpenChange(false);

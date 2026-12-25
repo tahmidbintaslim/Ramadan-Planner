@@ -67,7 +67,8 @@
         "zakatShort": "Zakat",
         "tasbihShort": "Tasbih",
         "ask": "Ask",
-        "announcements": "Announcements"
+        "announcements": "Announcements",
+        "qibla": "Qibla"
     },
     "auth": {
         "login": "Sign in",
@@ -1076,7 +1077,8 @@
             "m23": "Ministry of Awqaf, Jordan",
             "m0": "Shia Ithna-Ashari (Leva Institute, Qum)",
             "m7": "Institute of Geophysics, University of Tehran"
-        }
+        },
+        "adjusted": "adjusted by you"
     },
     "marketing": {
         "siteNav": "Site navigation",
@@ -1263,5 +1265,73 @@
         "moon": "The date depends on the moon sighting",
         "saved": "Image saved",
         "error": "Could not make the image"
+    },
+    "qibla": {
+        "title": "Qibla",
+        "subtitle": "The direction and distance of the Kaaba from your place",
+        "metaTitle": "Qibla direction and compass",
+        "metaDescription": "See the Qibla direction from your district or city, its angle from north and the distance to the Kaaba. Live compass on phones, with no account and no ads.",
+        "needPlace": "Choose your place first to see the Qibla direction.",
+        "choosePlace": "Choose a place",
+        "dialLabel": "The Qibla is {direction}, {degrees} clockwise from north",
+        "fromNorth": "{degrees} clockwise from north",
+        "facing": "You are facing the Qibla",
+        "turnRight": "Turn right {n}°",
+        "turnLeft": "Turn left {n}°",
+        "turnHint": "Bring the Kaaba under the arrow at the top",
+        "enable": "Turn on the compass",
+        "none": "No compass was found on this device, so the dial is fixed with north at the top. Face north, then turn to where the needle points.",
+        "denied": "The compass is not allowed, so the dial is fixed with north at the top. To allow it, close the browser fully and open this page again.",
+        "calibrate": "The compass is not ready yet. Move your phone through the air in a figure 8 a few times.",
+        "poor": "The compass is less accurate right now. Step away from metal and move your phone in a figure 8.",
+        "place": "Place",
+        "direction": "Qibla direction",
+        "angle": "Clockwise from north",
+        "distance": "Distance to the Kaaba",
+        "km": "{n} km",
+        "vibrate": "Vibrate when facing the Qibla",
+        "near": "You are very close to the Kaaba. The place saved in the app can be off by about 1 km, so follow the direction of the mosque here.",
+        "tipsTitle": "For an accurate direction",
+        "tipFlat": "Hold the phone flat in your palm, then turn slowly.",
+        "tipCalibrate": "If the direction jumps around, move the phone through the air in a figure 8 a few times.",
+        "tipMetal": "Iron, magnets, speakers, cars and magnetic phone cases can make the compass point the wrong way.",
+        "tipNorth": "A phone's compass points to magnetic north, while the Qibla angle is measured from true north. In Bangladesh they differ by less than 1 degree, but in some countries by 10 degrees or more, so compare with a mosque near you.",
+        "tipPrivate": "This is worked out on your device. Compass readings are not sent anywhere.",
+        "slightly": "{main}, slightly {toward}",
+        "points": {
+            "n": "North",
+            "ne": "Northeast",
+            "e": "East",
+            "se": "Southeast",
+            "s": "South",
+            "sw": "Southwest",
+            "w": "West",
+            "nw": "Northwest"
+        },
+        "toward": {
+            "n": "north",
+            "e": "east",
+            "s": "south",
+            "w": "west"
+        },
+        "letters": {
+            "n": "N",
+            "e": "E",
+            "s": "S",
+            "w": "W"
+        }
+    },
+    "fineTune": {
+        "title": "Fine-tune times",
+        "off": "Published times",
+        "changed": "{n} changed",
+        "reset": "Reset",
+        "intro": "Move each time by up to 30 minutes to match your mosque. The change stays on this device and only for your current place; choosing another place brings the published times back.",
+        "maghribIftar": "Maghrib and iftar",
+        "earlier": "{name} 1 minute earlier",
+        "later": "{name} 1 minute later",
+        "value": "{name}: {n} minutes",
+        "caution": "You have moved the end of sehri later or iftar earlier. This changes when the fast starts or ends, so check it against your local mosque's timetable.",
+        "limits": "Every screen, the countdown and reminders shown while the app is open follow these times. Push and email reminders for accounts, the calendar feed, Google Calendar and the separate district pages keep the published times."
     }
 }

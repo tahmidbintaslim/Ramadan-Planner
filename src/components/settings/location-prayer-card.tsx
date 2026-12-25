@@ -15,6 +15,7 @@ import { formatLocalizedNumber } from "@/lib/locale-number";
 import { readHijriAdjust, subscribeStoredLocation, writeHijriAdjust, writeStoredLocation } from "@/lib/user-location";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
+import { TimeAdjustment } from "./time-adjustment";
 
 export const ROW =
   "rp-row flex min-h-[52px] w-full items-center gap-4 px-4 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus";
@@ -154,6 +155,7 @@ export function LocationPrayerCard() {
         </div>
 
         </div>
+        <TimeAdjustment />
         <p className="rp-caption px-4 text-rp-muted">{t("footer")}</p>
       </div>
       <LocationSheet open={sheetOpen} onOpenChange={setSheetOpen} />

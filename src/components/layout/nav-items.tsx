@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { BookOpenText, CalendarClock, LayoutGrid, ListChecks, Megaphone, Search, Settings, ShieldCheck, SunMedium } from "lucide-react";
 import { isHiddenPath } from "@/config/features";
-import { BellIcon, DuaIcon, HadithIcon, HeartIcon, TasbihIcon, ZakatIcon } from "@/components/icons/islamic-icons";
+import { BellIcon, DuaIcon, HadithIcon, HeartIcon, KaabaIcon, TasbihIcon, ZakatIcon } from "@/components/icons/islamic-icons";
 
 // One list of app destinations for the tab bar, the "More" sheet and the sidebar. UI destinations use lucide
 // (stroke 1.75, as in Figma page 10); Islamic tools keep the founder's Hugeicons Islamic set.
@@ -23,6 +23,7 @@ export type NavLabelKey =
   | "tasbihShort"
   | "zakat"
   | "zakatShort"
+  | "qibla"
   | "hadith"
   | "ask"
   | "books"
@@ -69,6 +70,7 @@ export const MORE_ICON: NavIcon = LayoutGrid;
  * Settings sits at the sidebar's foot. Features switched off in src/config/features.ts are left out.
  */
 export const SECONDARY_NAV: NavItem[] = ([] as NavItem[]).concat([
+  { href: "/qibla", icon: KaabaIcon, labelKey: "qibla" },
   { href: "/duas", icon: DuaIcon, labelKey: "duas", shortKey: "duasShort" },
   { href: "/tasbih", icon: TasbihIcon, labelKey: "tasbih", shortKey: "tasbihShort" },
   { href: "/zakat", icon: ZakatIcon, labelKey: "zakat", shortKey: "zakatShort" },
