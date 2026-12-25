@@ -3,10 +3,10 @@
 import { localTodayISO, shiftISO } from "@/lib/local-day";
 
 /**
- * How long guest daily records are kept on the device: a full Ramadan (30 days) plus the days around it, so a
- * guest never loses earlier Ramadan progress mid-month.
+ * How long guest daily records are kept on the device: a full Ramadan and the three Hijri months after it, so the
+ * recap in "My Ramadan" stays complete while it is offered. The privacy page names this number.
  */
-export const GUEST_HISTORY_DAYS = 45;
+export const GUEST_HISTORY_DAYS = 120;
 
 const DATE_SUFFIX_RE = /_(\d{4}-\d{2}-\d{2})$/;
 
