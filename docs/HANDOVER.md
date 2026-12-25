@@ -87,8 +87,8 @@ left for after launch, because it needs sign-in tested by hand.
 - **Closed after checking:** #50, #51, #53, #57; and with the "faster and offline" release #30, #31, #48 and #49.
 - **Open:** #55 (page weight is down 13% and layout shift is under 0.1; slow-phone load of `/today` is not under 2.5 s yet).
 - **Founder to look:** #54 (tablet layout), #56 (Settings compared with Figma).
-- **Needs the founder or a scholar:** #33 (the review columns are live since 25 December 2026; `supabase/migrations/014_daily_content_access.sql`, which limits
-  direct Supabase reads to approved rows, still needs the founder's OK), #34 (review
+- **Needs the founder or a scholar:** #33 (migrations 013 and 014 are live since 25 December 2026: review columns, and only approved rows readable from
+  outside; the texts themselves need review), #34 (review
   of the daily texts at `/admin/daily-content`; then turn on `dailyContent` in `src/config/features.ts`).
 - **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. Quran text and the
   planner still need a connection to open.

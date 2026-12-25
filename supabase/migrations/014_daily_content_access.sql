@@ -1,7 +1,7 @@
 -- Ramadan Planner: only approved daily texts are readable through the Supabase Data API (#33). The app itself reads the
 -- table on the server (Prisma) and already serves approved rows only.
 --
--- NOT applied yet: it changes access rules, so it needs the founder's OK. After 013. Safe to run again.
+-- Applied to production on 25 December 2026 with the founder's OK. After 013. Safe to run again.
 
 begin;
 
