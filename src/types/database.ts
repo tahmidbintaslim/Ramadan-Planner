@@ -18,6 +18,10 @@ export interface DailyContent {
     day_task_bn: string | null;
     day_task_en: string | null;
     checklist_template: string[];
+    review_status: "pending" | "approved" | "retired";
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    source_note: string | null;
     created_at: string;
     updated_at: string;
 }

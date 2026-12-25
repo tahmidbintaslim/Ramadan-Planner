@@ -57,10 +57,12 @@ const implNames = {
   ],
   "@/server/announcements-impl": ["listActiveAnnouncements", "listAdminAnnouncements", "saveAnnouncement", "deleteAnnouncement"],
   "@/server/admin-users-impl": ["listAdminUsers", "addAdminUser", "removeAdminUser"],
+  "@/server/daily-content-admin-impl": ["listDailyContent", "saveDailyContent", "reviewDailyContent"],
 };
 vi.mock("@/server/integrations-impl", () => mockImpls(["getOrCreateIcsLink", "revokeIcsLink", "getPushStatus", "getGoogleCalendarStatus", "disconnectGoogleCalendar", "syncGoogleCalendar"]));
 vi.mock("@/server/announcements-impl", () => mockImpls(["listActiveAnnouncements", "listAdminAnnouncements", "saveAnnouncement", "deleteAnnouncement"]));
 vi.mock("@/server/admin-users-impl", () => mockImpls(["listAdminUsers", "addAdminUser", "removeAdminUser"]));
+vi.mock("@/server/daily-content-admin-impl", () => mockImpls(["listDailyContent", "saveDailyContent", "reviewDailyContent"]));
 function mockImpls(names: string[]) {
   return Object.fromEntries(
     names.map((n) => [`${n}Impl`, vi.fn(async (...args: unknown[]) => ({ ok: true, data: { impl: n, args } }))]),
@@ -70,15 +72,17 @@ function mockImpls(names: string[]) {
 import * as integrations from "./integrations";
 import * as announcements from "./announcements";
 import * as adminUsers from "./admin-users";
+import * as dailyContent from "./daily-content-admin";
 import * as integrationsImpl from "@/server/integrations-impl";
 import * as announcementsImpl from "@/server/announcements-impl";
 import * as adminUsersImpl from "@/server/admin-users-impl";
+import * as dailyContentImpl from "@/server/daily-content-admin-impl";
 
 const ID = "44444444-4444-4444-8444-444444444444";
 const ann = { titleBn: "a", titleEn: "", bodyBn: "b", bodyEn: "", startAt: "2026-02-01T00:00:00.000Z", endAt: null };
 
 type AnyFn = (...args: unknown[]) => Promise<unknown>;
-const mods = { integrations, announcements, adminUsers } as unknown as Record<string, Record<string, AnyFn>>;
+const mods = { integrations, announcements, adminUsers, dailyContent } as unknown as Record<string, Record<string, AnyFn>>;
 
 // [module, wrapper, args, impl, the args the Impl receives after the userId (none for the public read)]
 const authed = [
@@ -94,10 +98,13 @@ const authed = [
   ["adminUsers", "listAdminUsersAction", [], "listAdminUsersImpl", []],
   ["adminUsers", "addAdminUserAction", [ID], "addAdminUserImpl", [ID]],
   ["adminUsers", "removeAdminUserAction", [ID], "removeAdminUserImpl", [ID]],
+  ["dailyContent", "listDailyContentAction", [], "listDailyContentImpl", []],
+  ["dailyContent", "saveDailyContentAction", [{ day: 1 }], "saveDailyContentImpl", [{ day: 1 }]],
+  ["dailyContent", "reviewDailyContentAction", [{ day: 1 }], "reviewDailyContentImpl", [{ day: 1 }]],
 ] as const;
 const implOf = (name: string) => {
   const owner = Object.entries(implNames).find(([, names]) => names.some((n) => `${n}Impl` === name))![0];
-  const mod = { "@/server/integrations-impl": integrationsImpl, "@/server/announcements-impl": announcementsImpl, "@/server/admin-users-impl": adminUsersImpl }[owner] as unknown as Record<string, ReturnType<typeof vi.fn>>;
+  const mod = { "@/server/integrations-impl": integrationsImpl, "@/server/announcements-impl": announcementsImpl, "@/server/admin-users-impl": adminUsersImpl, "@/server/daily-content-admin-impl": dailyContentImpl }[owner] as unknown as Record<string, ReturnType<typeof vi.fn>>;
   return mod[name];
 };
 
@@ -108,9 +115,9 @@ beforeEach(() => {
 });
 
 describe("7b server function declarations", () => {
-  it("declares 13 POST server functions; only the public announcements read has no authMiddleware", () => {
-    expect(Object.values(implNames).flat()).toHaveLength(13);
-    expect(h.state.registered).toHaveLength(13);
+  it("declares 16 POST server functions; only the public announcements read has no authMiddleware", () => {
+    expect(Object.values(implNames).flat()).toHaveLength(16);
+    expect(h.state.registered).toHaveLength(16);
     const open = h.state.registered.filter((r) => r.middleware.length === 0);
     expect(open).toHaveLength(1);
     expect(open[0].validator).toBeUndefined();
@@ -128,7 +135,7 @@ describe("7b server function declarations", () => {
 
   it("admin validators only pass input through (validation and the admin check live in the Impl)", () => {
     const passthrough = h.state.registered.filter((r) => r.validator);
-    expect(passthrough.length).toBe(4); // save, delete, add, remove
+    expect(passthrough.length).toBe(6); // announcements save, delete; admins add, remove; daily content save, review
     for (const r of passthrough) {
       const bad = { not: "valid" };
       expect(r.validator!(bad)).toBe(bad);
