@@ -90,8 +90,31 @@ describe("Quran list", () => {
     expect(screen.getByRole("status")).toHaveTextContent("১টি পাওয়া গেছে");
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "৩" } });
     expect(within(screen.getByTestId("surah-list")).getAllByRole("link")[0]).toHaveAttribute("href", "/quran/3");
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzzz" } });
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "৯৯৯" } });
     expect(screen.getByText("কোনো সূরা পাওয়া যায়নি", { exact: false })).toBeInTheDocument();
+  });
+
+  it("a reference goes straight to that ayah", async () => {
+    await renderList();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "২:২৫৫" } });
+    const link = within(screen.getByTestId("reference-result")).getByRole("link");
+    expect(link).toHaveTextContent("আল-বাকারা");
+    expect(link).toHaveTextContent("আয়াত ২৫৫");
+    expect(link).toHaveAttribute("href", "/quran/2#ayah-255");
+  });
+
+  it("words are searched in the translations once the typing stops, marked, each with its reference", async () => {
+    const found = { total: 1, results: [{ surah: 2, ayah: 153, bengali: "নমুনা বাক্যে ধৈর্যের কথা", english: "" }] };
+    vi.mocked(fetch).mockImplementation(async (url) =>
+      String(url).includes("q=") ? Response.json(found) : Promise.reject(new Error("offline")),
+    );
+    await renderList();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "ধৈর্য" } });
+    const link = within(await screen.findByTestId("ayah-results")).getByRole("link");
+    expect(link).toHaveTextContent("আল-বাকারা ২:১৫৩");
+    expect(link).toHaveAttribute("href", "/quran/2#ayah-153");
+    expect(link.querySelector("mark")).toHaveTextContent("ধৈর্যের");
+    expect(vi.mocked(fetch).mock.calls.filter(([u]) => String(u).includes("q="))).toHaveLength(1);
   });
 
   it("renders in English", async () => {

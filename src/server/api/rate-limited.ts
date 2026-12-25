@@ -6,12 +6,14 @@ import "@tanstack/react-start/server-only";
 import { createRateLimiter, DEFAULT_LIMIT, withRateLimit } from "@/server/rate-limit";
 import { handleMcp } from "@/server/mcp";
 import { handlePushSubscribe } from "./push-subscribe";
+import { handleQuran } from "./quran";
 import { handleRamadan } from "./ramadan";
 import { handleRamadanTimetable } from "./ramadan-timetable";
 import { handleTimings } from "./timings";
 import { handleUsageEvent } from "./usage-events";
 
 const limiters = {
+  quranSearch: createRateLimiter(DEFAULT_LIMIT),
   timings: createRateLimiter(DEFAULT_LIMIT),
   ramadan: createRateLimiter(DEFAULT_LIMIT),
   ramadanTimetable: createRateLimiter(DEFAULT_LIMIT),
@@ -20,6 +22,12 @@ const limiters = {
   // Higher: hosted assistants send many people's calls from a few shared addresses.
   mcp: createRateLimiter({ limit: 600, windowMs: 60_000 }),
 };
+
+/** Only the search (?q=) is limited: it does work per request, while a whole-Quran download is 114 cached reads. */
+export const rateLimitedQuran = (request: Request) =>
+  new URL(request.url).searchParams.has("q")
+    ? withRateLimit(limiters.quranSearch, request, () => handleQuran(request))
+    : handleQuran(request);
 
 export const rateLimitedTimings = (request: Request) =>
   withRateLimit(limiters.timings, request, () => handleTimings(request));

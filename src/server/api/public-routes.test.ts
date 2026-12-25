@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({
   fetchSurahList: vi.fn(),
   fetchSurah: vi.fn(),
   fetchReciters: vi.fn(),
+  fetchSearchIndex: vi.fn(),
   findUnique: vi.fn(),
 }));
 vi.mock("@/lib/prayer-times", async (orig) => ({
@@ -28,10 +29,12 @@ vi.mock("@/lib/quran", () => ({
   fetchSurahList: m.fetchSurahList,
   fetchSurah: m.fetchSurah,
   fetchReciters: m.fetchReciters,
+  fetchSearchIndex: m.fetchSearchIndex,
   hasAllTranslations: ({ ayahs }: { ayahs: { textEnglish?: string }[] }) => ayahs.every((a) => a.textEnglish),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { dailyContent: { findUnique: m.findUnique } } }));
 
+import { indexAyahs } from "@/lib/quran-search";
 import { handleTimings } from "./timings";
 import { handleRamadan } from "./ramadan";
 import { handleRamadanTimetable } from "./ramadan-timetable";
@@ -198,6 +201,42 @@ describe("GET /api/quran", () => {
     const res = await handleQuran(req("/api/quran?surah=1&audioReciter=5"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ "1": e("b1"), "2": e("a2") });
+  });
+
+  it("text=1 leaves out the audio links and the unvowelled Arabic", async () => {
+    m.fetchSurah.mockResolvedValue({ surahNo: 1, audio: { "1": {} }, ayahs: [
+      { ayahNo: 1, textArabic: "x", textArabicClean: "y", textEnglish: "e", textBengali: "b", audio: { "1": {} } },
+    ] });
+    const res = await handleQuran(req("/api/quran?surah=1&text=1"));
+    expect(res.headers.get("Cache-Control")).toBe(NEXT_QURAN_CC);
+    expect(await res.json()).toEqual({ surahNo: 1, audio: {}, ayahs: [
+      { ayahNo: 1, textArabic: "x", textArabicClean: "", textEnglish: "e", textBengali: "b", audio: {} },
+    ] });
+  });
+
+  it("q searches the translations, a page at a time, and every result has its reference", async () => {
+    m.fetchSearchIndex.mockResolvedValue(
+      indexAyahs(Array.from({ length: 25 }, (_, i) => ({ surah: 2, ayah: i + 1, bengali: "", english: "a sample word" }))),
+    );
+    const res = await handleQuran(req("/api/quran?q=word"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe(NEXT_QURAN_CC);
+    const page = await res.json();
+    expect(page.total).toBe(25);
+    expect(page.results).toHaveLength(20);
+    expect(page.results[0]).toEqual({ surah: 2, ayah: 1, bengali: "", english: "a sample word" });
+    expect((await (await handleQuran(req("/api/quran?q=word&offset=20"))).json()).results).toHaveLength(5);
+  });
+
+  it("q: 400 for an empty or too long query or a bad offset, 503 while the text is unavailable", async () => {
+    for (const qs of ["q=", `q=${"a".repeat(101)}`, "q=word&offset=-1", "q=word&offset=x"]) {
+      expect((await handleQuran(req(`/api/quran?${qs}`))).status).toBe(400);
+    }
+    expect(m.fetchSearchIndex).not.toHaveBeenCalled();
+    m.fetchSearchIndex.mockResolvedValue(null);
+    const res = await handleQuran(req("/api/quran?q=word"));
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("400 for an out-of-range surah (no Cache-Control)", async () => {

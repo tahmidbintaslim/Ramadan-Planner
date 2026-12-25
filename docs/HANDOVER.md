@@ -88,8 +88,11 @@ left for after launch, because it needs sign-in tested by hand.
 - **Open:** #55 (page weight is down 13% and layout shift is under 0.1; slow-phone load of `/today` is not under 2.5 s yet).
 - **Founder to look:** #54 (tablet layout), #56 (Settings compared with Figma).
 - **Needs the founder or a scholar:** #33 (adds a column to the production database), #34 (review of the daily texts).
-- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. Quran text and the
-  planner still need a connection to open.
+- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. `/quran` and
+  `/quran/N` open `public/offline-quran.html`, which reads the surahs kept by `src/lib/quran-offline.ts` (Cache Storage
+  `rp-quran-v1`: every opened surah, or all 114 from the Quran page). Neither page holds anything about an account, and page
+  HTML is never cached. After correcting Quran text in the database, bump `QURAN_CACHE` there and in `offline-quran.html` and
+  delete the old cache in `sw.js`. The planner still needs a connection to open.
 
 ## Secrets and where they live (names only)
 

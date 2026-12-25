@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
 import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { writeLastRead } from "@/lib/quran-last-read";
+import { saveSurah } from "@/lib/quran-offline";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { Switch } from "@/components/ui/switch";
 
@@ -149,6 +150,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
         if (!res.ok) throw new Error("Failed to load surah");
         const data: SurahDetail = await res.json();
         setSurah(data);
+        void saveSurah(data);
       } catch {
         setError(t("loadError"));
       } finally {
@@ -185,6 +187,11 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       .catch(() => {});
     return () => controller.abort();
   }, [hasText, surahNumber, selectedReciter]);
+
+  // An opened surah stays readable without a connection.
+  useEffect(() => {
+    if (initialText) void saveSurah(initialText);
+  }, [initialText]);
 
   // Cleanup speech & audio on unmount
   useEffect(() => {

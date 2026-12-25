@@ -3,7 +3,11 @@
 // query fails (database paused, unreachable or misconfigured).
 
 import { prisma } from "@/lib/prisma";
-import { cachedFetch } from "@/lib/ttl-cache";
+import { cachedFetch, ttlCache } from "@/lib/ttl-cache";
+import { indexAyahs, type AyahIndex, type AyahText } from "@/lib/quran-search";
+import { hasAllTranslations } from "@/lib/quran-text";
+
+export { hasAllTranslations };
 
 // ── Public types ─────────────────────────────────────────
 
@@ -53,6 +57,7 @@ export const QURAN_API_BASE = "https://quranapi.pages.dev/api";
  * quranapi.pages.dev carries a different, copyrighted English translation.
  */
 export const TRANSLATIONS_API = "https://api.alquran.cloud/v1/surah";
+const WHOLE_QURAN_API = "https://api.alquran.cloud/v1/quran";
 export const TRANSLATION_EDITIONS = { english: "en.sahih", bengali: "bn.bengali" } as const;
 
 // ── In-memory cache (server-side, per-instance) ──────────
@@ -118,11 +123,6 @@ export async function fetchSurahList(): Promise<SurahInfo[]> {
     return rows;
 }
 
-/** False while a source is missing text: such a surah is shown but not cached, so the next request tries again. */
-export function hasAllTranslations({ ayahs, totalAyah }: SurahDetail): boolean {
-    return ayahs.length === totalAyah && ayahs.every((a) => a.textEnglish?.trim() && a.textBengali?.trim());
-}
-
 /**
  * Fetch a full surah with ayahs (Arabic + English + Bengali + audio).
  * Returns null only when both the DB and the external API fail.
@@ -176,6 +176,34 @@ function findSurahWithAyahs(surahNumber: number) {
             },
         },
     });
+}
+
+const TOTAL_AYAHS = 6236;
+
+/**
+ * Every ayah's two translations, indexed for search and kept in memory (about 10 MB) for a day. Null when neither
+ * the DB nor the external API has the complete text; that is not kept, so the next search tries again.
+ */
+export async function fetchSearchIndex(): Promise<AyahIndex | null> {
+    try {
+        return await ttlCache("quran-search-index", CACHE_TTL_MS, async () => {
+            let ayahs: AyahText[] = [];
+            try {
+                const rows = await prisma.quranAyah.findMany({
+                    orderBy: [{ surahNo: "asc" }, { ayahNo: "asc" }],
+                    select: { surahNo: true, ayahNo: true, textBengali: true, textEnglish: true },
+                });
+                ayahs = rows.map((r) => ({ surah: r.surahNo, ayah: r.ayahNo, bengali: r.textBengali, english: r.textEnglish }));
+            } catch (error) {
+                logDbFallback("search", error);
+            }
+            if (ayahs.length !== TOTAL_AYAHS) ayahs = await fetchTranslationsExternal();
+            if (ayahs.length !== TOTAL_AYAHS) throw new Error("incomplete Quran text");
+            return indexAyahs(ayahs);
+        });
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -371,6 +399,25 @@ async function fetchTranslations(surahNumber: number): Promise<NumberedTranslati
     } catch {
         return null;
     }
+}
+
+/** Both translations of the whole Quran, from the same two editions as fetchTranslations. */
+async function fetchTranslationsExternal(): Promise<AyahText[]> {
+    type Edition = { data?: { surahs?: { number: number; ayahs: { numberInSurah: number; text: string }[] }[] } };
+    const edition = async (id: string) => {
+        const res = await fetch(`${WHOLE_QURAN_API}/${id}`, { signal: AbortSignal.timeout(20_000) });
+        if (!res.ok) throw new Error(`${id}: ${res.status}`);
+        return ((await res.json()) as Edition).data?.surahs ?? [];
+    };
+    const [bn, en] = await Promise.all([edition(TRANSLATION_EDITIONS.bengali), edition(TRANSLATION_EDITIONS.english)]);
+    return bn.flatMap((surah, i) =>
+        surah.ayahs.map((a, j) => ({
+            surah: surah.number,
+            ayah: a.numberInSurah,
+            bengali: a.text,
+            english: en[i]?.ayahs[j]?.text ?? "",
+        })),
+    );
 }
 
 async function fetchRecitersExternal(): Promise<ReciterInfo[]> {
