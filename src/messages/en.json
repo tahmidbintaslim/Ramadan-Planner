@@ -572,7 +572,6 @@
   "tasbih": {
     "currentCount": "Count",
     "targetLabel": "Target: {target}",
-    "percentComplete": "{percent}% complete",
     "targetReached": "Target reached. Alhamdulillah.",
     "setCustomTarget": "Set your own target",
     "applyTarget": "Set target",
@@ -584,7 +583,14 @@
     "tapHint": "Tap anywhere on the card",
     "totalIncrements": "Counted today",
     "cyclesCompleted": "Rounds completed",
-    "targetTitle": "Target"
+    "targetTitle": "Target",
+    "round": "Round {n}",
+    "undo": "Undo one",
+    "undoReset": "Undo reset",
+    "vibrate": "Vibrate while counting",
+    "vibrateHint": "Lightly on each tap, longer when a round ends",
+    "lastWeek": "Counted in the 7 days before",
+    "totalNote": "Reset clears only the count above; the day's totals stay."
   },
   "zakat": {
     "metaTitle": "Zakat calculator: work out zakat from your assets and nisab",

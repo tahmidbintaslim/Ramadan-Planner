@@ -572,7 +572,6 @@
   "tasbih": {
     "currentCount": "গণনা",
     "targetLabel": "লক্ষ্য: {target}",
-    "percentComplete": "{percent}% সম্পন্ন",
     "targetReached": "লক্ষ্য পূরণ হয়েছে। আলহামদুলিল্লাহ।",
     "setCustomTarget": "নিজের লক্ষ্য দিন",
     "applyTarget": "লক্ষ্য ঠিক করুন",
@@ -584,7 +583,14 @@
     "tapHint": "কার্ডের যেকোনো জায়গায় চাপ দিন",
     "totalIncrements": "আজ মোট গুনেছেন",
     "cyclesCompleted": "কতবার লক্ষ্য পূর্ণ হলো",
-    "targetTitle": "লক্ষ্য"
+    "targetTitle": "লক্ষ্য",
+    "round": "{n} নম্বর বার",
+    "undo": "একটি কমান",
+    "undoReset": "রিসেট ফেরান",
+    "vibrate": "গোনার সময় কাঁপবে",
+    "vibrateHint": "প্রতি চাপে হালকা, লক্ষ্য পূর্ণ হলে লম্বা",
+    "lastWeek": "আগের ৭ দিনে গুনেছেন",
+    "totalNote": "রিসেট করলে শুধু ওপরের গণনা শূন্য হয়, দিনের হিসাব থেকে যায়।"
   },
   "zakat": {
     "metaTitle": "যাকাত হিসাব: সম্পদ ও নিসাব দিয়ে যাকাত নির্ণয়",
