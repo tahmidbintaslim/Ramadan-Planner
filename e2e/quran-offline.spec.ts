@@ -154,7 +154,7 @@ test("the whole Quran downloads, stops on a failure, continues where it stopped,
   const card = page.getByTestId("quran-download");
   await expect(card).toContainText("about 5 MB of space and 1.3 MB of data");
   await card.getByRole("button", { name: "Download" }).click();
-  await expect(card.getByRole("status")).toContainText("The download stopped");
+  await expect(card.getByRole("status")).toContainText("The download stopped", { timeout: 15_000 }); // after the retries
   const saved = await savedCount(page);
   expect(saved).toBeGreaterThan(50);
   expect(saved).toBeLessThan(114);

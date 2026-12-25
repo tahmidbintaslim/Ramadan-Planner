@@ -682,7 +682,14 @@
     "surahFallback": "Surah {n}",
     "ayahOf": "Ayah {n} / {total}",
     "previousAyah": "Previous ayah",
-    "nextAyah": "Next ayah"
+    "nextAyah": "Next ayah",
+    "settings": "Text size and listening settings",
+    "audioSettings": "Listening settings",
+    "ayahActions": "Ayah {n}: copy or share",
+    "copyAyah": "Copy",
+    "shareAyah": "Share",
+    "reference": "Quran, {surah} {n}:{ayah}",
+    "audioError": "The recitation could not play. It needs a connection; check yours and try again."
   },
   "hadith": {
     "title": "Hadith",
@@ -1287,5 +1294,29 @@
     "more": "Show more",
     "byMeaning": "Search by meaning",
     "credit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil."
+  },
+  "quranSettings": {
+    "title": "Reading and listening",
+    "description": "Arabic text size, recitation speed, repeat and sleep timer",
+    "arabicSize": "Arabic text size",
+    "size": {
+      "24": "Small",
+      "28": "Medium",
+      "34": "Large",
+      "42": "Very large"
+    },
+    "speed": "Recitation speed",
+    "repeat": "Repeat each ayah",
+    "repeatHint": "For memorising: each ayah plays this many times before the next.",
+    "repeatOn": "Keep repeating",
+    "times": "{n} times",
+    "sleep": "Sleep timer",
+    "sleepHint": "The recitation pauses after this time.",
+    "minutes": "{n} min",
+    "off": "Off"
+  },
+  "shareText": {
+    "copied": "Copied",
+    "failed": "That did not work. Please try again."
   }
 }
