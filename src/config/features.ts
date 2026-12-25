@@ -15,6 +15,11 @@ export const FEATURES = {
    */
   dailyContent: false,
   duas: true,
+  /**
+   * The "duas from the Quran" group on /duas. Built and off: the ayahs are the app's own Quran text, but choosing them as
+   * duas needs a scholar's approval first (docs/quran-duas.md).
+   */
+  quranDuas: false,
   tasbih: true,
   zakat: true,
   reminders: true,

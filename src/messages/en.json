@@ -852,7 +852,8 @@
     "cat": {
       "sehri": "Sehri & intention",
       "iftar": "Iftar",
-      "lastTen": "Last ten nights"
+      "lastTen": "Last ten nights",
+      "quran": "From the Quran"
     },
     "items": {
       "niyyah": {
@@ -876,6 +877,26 @@
         "reference": "Source: Tirmidhi 3513",
         "when": "In the last ten nights"
       }
+    },
+    "search": "Search duas",
+    "favourites": "Favourites",
+    "favourite": "{title}: add to favourites",
+    "copy": "{title}: copy",
+    "share": "{title}: share",
+    "noFavourites": "No favourites yet. Tap the star under a dua.",
+    "noResults": "No dua found. Try another word.",
+    "fromQuran": "Quran, {title}",
+    "readInQuran": "Read in the Quran",
+    "quranNote": "Each dua is from the Quran, with its surah and ayah number. The ayahs are shown whole, never shortened.",
+    "topics": "Topic",
+    "allTopics": "All",
+    "topic": {
+      "guidance": "Guidance and faith",
+      "forgiveness": "Forgiveness and mercy",
+      "goodness": "This life and the next",
+      "family": "Family and children",
+      "patience": "Patience and refuge",
+      "work": "Work and knowledge"
     }
   },
   "supportPage": {

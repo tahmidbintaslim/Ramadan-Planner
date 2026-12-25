@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import type { ComponentProps } from "react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { WithIntl } from "@/components/prayer/test-utils";
 import { DUAS } from "@/lib/duas";
+import { FEATURES } from "@/config/features";
+import { QURAN_DUAS, QURAN_DUA_REFS } from "@/lib/quran-duas";
 import { DuasPage } from "./duas-page";
 
-afterEach(cleanup);
+// The Quran cards link to the reader; these tests need no router.
+vi.mock("@/components/shared/link", () => ({ Link: (props: ComponentProps<"a">) => <a {...props} /> }));
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("DuasPage", () => {
   it("lists the three categories in order, each linking to its section, with counts", () => {
@@ -55,5 +64,74 @@ describe("DuasPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Duas & Adhkar" })).toBeInTheDocument();
     expect(screen.getAllByText("1 dua")).toHaveLength(3);
     expect(screen.getByText("Source: Tirmidhi 3513")).toBeInTheDocument();
+  });
+
+  it("searches every line of a dua, in either digit set", () => {
+    render(<WithIntl><DuasPage /></WithIntl>);
+    const search = (value: string) => fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+    search("পিপাসা");
+    expect(screen.getByRole("status")).toHaveTextContent("১টি দোয়া");
+    expect(screen.getByTestId("dua-iftar")).toBeInTheDocument();
+    search("3513");
+    expect(screen.getByTestId("dua-qadr")).toBeInTheDocument();
+    expect(screen.queryByTestId("dua-iftar")).toBeNull();
+    search("zzzz");
+    expect(screen.getByRole("status")).toHaveTextContent("কোনো দোয়া পাওয়া যায়নি");
+  });
+
+  it("stars a dua on this device and lists the starred ones", () => {
+    render(<WithIntl locale="en"><DuasPage quranDuas={QURAN_DUAS} /></WithIntl>);
+    fireEvent.click(screen.getByRole("button", { name: "Favourites" }));
+    expect(screen.getByRole("status")).toHaveTextContent("No favourites yet");
+    fireEvent.click(screen.getByRole("button", { name: "Favourites" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dua for iftar: add to favourites" }));
+    fireEvent.click(within(screen.getByTestId("quran-dua-2:201")).getByRole("button", { name: /add to favourites/ }));
+    expect(localStorage.getItem("rp_dua_favourites")).toBe('["2:201","iftar"]');
+    fireEvent.click(screen.getByRole("button", { name: "Favourites" }));
+    expect(screen.getByRole("status")).toHaveTextContent("2 duas");
+    fireEvent.click(screen.getByRole("button", { name: "Dua for iftar: add to favourites" }));
+    expect(screen.queryByTestId("dua-iftar")).toBeNull();
+  });
+
+  it("copies the whole dua with its source", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render(<WithIntl locale="en"><DuasPage quranDuas={QURAN_DUAS} /></WithIntl>);
+    fireEvent.click(screen.getByRole("button", { name: "Laylatul Qadr dua: copy" }));
+    expect(writeText.mock.calls[0][0]).toContain(DUAS[2].arabic);
+    expect(writeText.mock.calls[0][0]).toContain("Source: Tirmidhi 3513");
+    fireEvent.click(within(screen.getByTestId("quran-dua-2:201")).getByRole("button", { name: /copy/ }));
+    const dua = QURAN_DUAS.find((d) => d.ref === "2:201")!;
+    expect(writeText.mock.calls[1][0]).toContain(dua.ayahs[0].arabic);
+    expect(writeText.mock.calls[1][0]).toContain(dua.ayahs[0].english);
+    expect(writeText.mock.calls[1][0]).toContain("Quran, Al-Baqara 2:201");
+    expect(writeText.mock.calls[1][0]).toContain("Saheeh International");
+    expect(writeText.mock.calls[1][0]).toContain("/quran/2#ayah-201");
+  });
+});
+
+describe("duas from the Quran", () => {
+  it("stay hidden until a scholar has approved the selection", () => {
+    expect(FEATURES.quranDuas).toBe(false);
+    render(<WithIntl><DuasPage /></WithIntl>);
+    expect(screen.queryByText("কুরআনের দোয়া")).toBeNull();
+  });
+
+  it("have the text of every listed reference, once", () => {
+    const refs = Object.values(QURAN_DUA_REFS).flat();
+    expect(new Set(refs).size).toBe(refs.length);
+    expect(QURAN_DUAS.map((d) => d.ref)).toEqual(refs);
+    for (const d of QURAN_DUAS) for (const a of d.ayahs) expect(a.arabic && a.bengali && a.english).toBeTruthy();
+  });
+
+  it("show whole ayahs under their reference, by topic", () => {
+    render(<WithIntl><DuasPage quranDuas={QURAN_DUAS} /></WithIntl>);
+    const card = screen.getByTestId("quran-dua-20:25-28");
+    expect(within(card).getByRole("heading", { name: "ত্বা-হা ২০:২৫-২৮" })).toBeInTheDocument();
+    expect(card.querySelectorAll("p[lang=ar]")).toHaveLength(4);
+    expect(within(card).getByRole("link")).toHaveAttribute("href", "/quran/20#ayah-25");
+    fireEvent.click(screen.getByRole("button", { name: "পরিবার ও সন্তান" }));
+    expect(screen.queryByTestId("quran-dua-20:25-28")).toBeNull();
+    expect(screen.getByTestId("quran-dua-25:74")).toBeInTheDocument();
   });
 });
