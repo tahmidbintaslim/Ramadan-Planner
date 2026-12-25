@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { DesktopSidebar, SIDEBAR_WIDTH_CLASS } from "@/components/layout/desktop-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
+import { OfflineSnapshot } from "@/components/layout/offline-snapshot";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { useTranslations } from "@/i18n/use-intl";
 import { prefetchAppData } from "@/lib/prefetch-app-data";
@@ -66,6 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <MobileNav />
       <GuestLocalReminders />
       <PageViews />
+      <OfflineSnapshot />
     </div>
   );
 }

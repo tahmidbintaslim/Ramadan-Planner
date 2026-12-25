@@ -53,6 +53,8 @@ export type {
 } from "./planner-schemas";
 
 
+type SchemaName = Extract<keyof typeof import("./planner-schemas"), `${string}Schema`>;
+
 // Server functions. The validator is the same schema the old action used; it runs on the server after
 // authMiddleware. The wrappers below check the same schema first, so invalid input still returns the old
 // error string (before auth, as before) instead of a thrown validation error.
@@ -133,6 +135,18 @@ const updateUserProfileFn = createServerFn({ method: "POST" })
   .validator(updateProfileSchema)
   .handler(({ data, context }) => updateUserProfileImpl(context.userId, data));
 
+/**
+ * The schemas load on the first save, not with the page: zod is 86 KB no guest needs. If they cannot load (offline),
+ * the call goes on, fails like any request, and the server validates whatever does reach it.
+ */
+async function invalid(name: SchemaName, data: unknown): Promise<boolean> {
+  try {
+    return !(await import("./planner-schemas"))[name].safeParse(data).success;
+  } catch {
+    return false;
+  }
+}
+
 // Exported wrappers: unchanged names, arguments and return types.
 
 /** `todayISO` is the user's local date (YYYY-MM-DD); it picks the Ramadan year the day belongs to. */
@@ -141,7 +155,7 @@ export async function getDailyLogAction(
   todayISO?: string,
 ): Promise<ActionResult<DailyLogDTO | null>> {
   const data = todayISO === undefined ? { day } : { day, date: todayISO };
-  if (!daySchema.safeParse(data).success) {
+  if (await invalid("daySchema", data)) {
     return { ok: false, error: "invalid_day" };
   }
   return callAuthed(() => getDailyLogFn({ data }));
@@ -150,7 +164,7 @@ export async function getDailyLogAction(
 export async function saveDailyLogAction(
   input: z.infer<typeof saveDailyLogSchema>,
 ): Promise<ActionResult<DailyLogDTO>> {
-  if (!saveDailyLogSchema.safeParse(input).success) {
+  if (await invalid("saveDailyLogSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => saveDailyLogFn({ data: input }));
@@ -163,7 +177,7 @@ export async function listPrayerGoalsAction(): Promise<ActionResult<PrayerGoalDT
 export async function createPrayerGoalAction(
   input: z.infer<typeof createGoalSchema>,
 ): Promise<ActionResult<PrayerGoalDTO>> {
-  if (!createGoalSchema.safeParse(input).success) {
+  if (await invalid("createGoalSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => createPrayerGoalFn({ data: input }));
@@ -172,7 +186,7 @@ export async function createPrayerGoalAction(
 export async function updatePrayerGoalAction(
   input: z.infer<typeof updateGoalSchema>,
 ): Promise<ActionResult<PrayerGoalDTO>> {
-  if (!updateGoalSchema.safeParse(input).success) {
+  if (await invalid("updateGoalSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => updatePrayerGoalFn({ data: input }));
@@ -181,7 +195,7 @@ export async function updatePrayerGoalAction(
 export async function deletePrayerGoalAction(
   id: string,
 ): Promise<ActionResult<null>> {
-  if (!deleteSchema.safeParse({ id }).success) {
+  if (await invalid("deleteSchema", { id })) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => deletePrayerGoalFn({ data: { id } }));
@@ -194,7 +208,7 @@ export async function listPlanTasksAction(): Promise<ActionResult<PlanTaskDTO[]>
 export async function createPlanTaskAction(
   input: z.infer<typeof createTaskSchema>,
 ): Promise<ActionResult<PlanTaskDTO>> {
-  if (!createTaskSchema.safeParse(input).success) {
+  if (await invalid("createTaskSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => createPlanTaskFn({ data: input }));
@@ -203,7 +217,7 @@ export async function createPlanTaskAction(
 export async function updatePlanTaskAction(
   input: z.infer<typeof updateTaskSchema>,
 ): Promise<ActionResult<PlanTaskDTO>> {
-  if (!updateTaskSchema.safeParse(input).success) {
+  if (await invalid("updateTaskSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => updatePlanTaskFn({ data: input }));
@@ -212,7 +226,7 @@ export async function updatePlanTaskAction(
 export async function deletePlanTaskAction(
   id: string,
 ): Promise<ActionResult<null>> {
-  if (!deleteSchema.safeParse({ id }).success) {
+  if (await invalid("deleteSchema", { id })) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => deletePlanTaskFn({ data: { id } }));
@@ -227,7 +241,7 @@ export async function listReminderRulesAction(): Promise<
 export async function createReminderRuleAction(
   input: z.infer<typeof createReminderSchema>,
 ): Promise<ActionResult<ReminderRuleDTO>> {
-  if (!createReminderSchema.safeParse(input).success) {
+  if (await invalid("createReminderSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => createReminderRuleFn({ data: input }));
@@ -236,7 +250,7 @@ export async function createReminderRuleAction(
 export async function updateReminderRuleAction(
   input: z.infer<typeof updateReminderSchema>,
 ): Promise<ActionResult<ReminderRuleDTO>> {
-  if (!updateReminderSchema.safeParse(input).success) {
+  if (await invalid("updateReminderSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => updateReminderRuleFn({ data: input }));
@@ -245,7 +259,7 @@ export async function updateReminderRuleAction(
 export async function deleteReminderRuleAction(
   id: string,
 ): Promise<ActionResult<null>> {
-  if (!deleteSchema.safeParse({ id }).success) {
+  if (await invalid("deleteSchema", { id })) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => deleteReminderRuleFn({ data: { id } }));
@@ -258,7 +272,7 @@ export async function getUserProfileAction(): Promise<ActionResult<UserProfileDT
 export async function updateUserProfileAction(
   input: z.infer<typeof updateProfileSchema>,
 ): Promise<ActionResult<UserProfileDTO>> {
-  if (!updateProfileSchema.safeParse(input).success) {
+  if (await invalid("updateProfileSchema", input)) {
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => updateUserProfileFn({ data: input }));

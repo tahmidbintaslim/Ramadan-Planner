@@ -10,7 +10,7 @@ import { useLocalDayKey, useLocalTodayISO } from "@/hooks/use-local-day";
 import { SignupPrompt } from "@/components/shared/signup-prompt";
 import { useAuth } from "@/components/providers/auth-provider";
 import { saveDailyLogAction } from "@/actions/planner";
-import { JOURNAL_MAX } from "@/actions/planner-schemas";
+import { JOURNAL_MAX } from "@/lib/planner-limits";
 import { useServerDailyLogField } from "./use-server-daily-log";
 import { TrackerError } from "./tracker-error";
 

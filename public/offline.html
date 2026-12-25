@@ -1,24 +1,83 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E7C6B">
 <title>Offline - Ramadan Planner</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F7F6;color:#10302B;font-family:system-ui,sans-serif;text-align:center;padding:24px}
-  h1{color:#0E7C6B;font-size:1.5rem;margin:0 0 8px} p{margin:4px 0;color:#5B716D}
-  button{margin-top:16px;padding:10px 20px;border:0;border-radius:8px;background:#0E7C6B;color:#fff;font-size:1rem}
+  :root{--page:#F4F7F6;--card:#fff;--ink:#10302B;--muted:#4F6662;--accent:#0E7C6B;--on:#fff;--rule:#DCE6E3;--tint:#E1F0EC}
+  :root.dark{--page:#0B1A17;--card:#12261F;--ink:#E8F1EE;--muted:#A5BAB4;--accent:#5CC9B0;--on:#0B1A17;--rule:#24403A;--tint:#17342D}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--page);color:var(--ink);font-family:"Noto Sans Bengali",system-ui,sans-serif;text-align:center;padding:24px 16px;line-height:1.5}
+  main{width:100%;max-width:480px}
+  h1{color:var(--accent);font-size:1.5rem;margin:0 0 8px} h2{font-size:1.0625rem;margin:0} p{margin:4px 0;color:var(--muted)}
+  section{margin-top:20px;padding:16px;border-radius:16px;background:var(--card);text-align:start}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 4px;border-top:1px solid var(--rule);text-align:start;font-weight:400} th{color:var(--muted);font-size:.8125rem}
+  th:last-child,td:last-child{text-align:end} #timetable :is(th,td):nth-child(3){text-align:end}
+  #today td:last-child,tr[aria-current] td{font-weight:600} tr[aria-current]{background:var(--tint)}
+  small{display:block;margin-top:8px;color:var(--muted);font-size:.8125rem}
+  button{margin-top:16px;min-height:44px;padding:10px 20px;border:0;border-radius:12px;background:var(--accent);color:var(--on);font:600 1rem system-ui,sans-serif}
 </style>
 </head>
 <body>
 <main>
   <!-- Lantern mark (Figma brand file, node 44:359), same geometry as scripts/brand -->
   <svg width="64" height="64" viewBox="8 4.25 80 80" fill="none" aria-hidden="true"><circle cx="48" cy="15" r="4" stroke="#E9C46A" stroke-width="3"/><path d="M36 30L48 20L60 30H36Z" fill="#E9C46A"/><path d="M36 32H60L65 50L60 70H36L31 50L36 32Z" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="48" cy="52" rx="5.5" ry="9" fill="#E9C46A"/><rect x="37" y="73" width="22" height="6" rx="3" fill="#E9C46A"/></svg>
-  <h1 data-offline>Ramadan Planner</h1>
-  <p>You are offline. Please reconnect to continue.</p>
-  <p>আপনি অফলাইনে আছেন। চালিয়ে যেতে ইন্টারনেটে সংযুক্ত হোন।</p>
-  <button onclick="location.reload()">Retry</button>
+  <h1 data-offline id="title">রমজান প্ল্যানার</h1>
+  <p id="message">আপনি অফলাইনে আছেন। চালিয়ে যেতে ইন্টারনেটে সংযুক্ত হোন।<br><span lang="en">You are offline. Please reconnect to continue.</span></p>
+  <section id="today" hidden><h2></h2><p></p><table><tbody></tbody></table><small></small></section>
+  <section id="timetable" hidden><h2></h2><p></p><table><thead><tr></tr></thead><tbody></tbody></table><small></small></section>
+  <button id="retry" onclick="location.reload()">আবার চেষ্টা করুন · Retry</button>
 </main>
+<script>
+// The times saved on this device by src/components/layout/offline-snapshot.tsx, already worded for the visitor's
+// language and clock. Only today's entry and a timetable that has not ended are shown: old times are never "today".
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  try {
+    var theme = localStorage.getItem("theme");
+    if (theme === "dark" || ((!theme || theme === "system") && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+    var s = JSON.parse(localStorage.getItem("rp_offline"));
+    if (!s) return;
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: s.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    var row = function (parent, tag, cells) {
+      var tr = parent.tagName === "TR" ? parent : parent.appendChild(document.createElement("tr"));
+      cells.forEach(function (c) { tr.appendChild(document.createElement(tag)).textContent = c; });
+      return tr;
+    };
+    var fill = function (id, title, note, source) {
+      var el = $(id);
+      el.querySelector("h2").textContent = title;
+      el.querySelector("p").textContent = note;
+      el.querySelector("small").textContent = source;
+      el.hidden = false;
+      return el;
+    };
+    var day = s.days.filter(function (d) { return d.date === today; })[0];
+    var table = s.table && s.table.rows.length && s.table.rows[s.table.rows.length - 1].date >= today ? s.table : null;
+    if (day) {
+      var a = fill("#today", s.place, day.title, day.source);
+      day.rows.forEach(function (r) { row(a.querySelector("tbody"), "td", r); });
+    }
+    if (table) {
+      var b = fill("#timetable", table.title, s.place, table.source);
+      row(b.querySelector("thead tr"), "th", table.head);
+      table.rows.forEach(function (r) {
+        var tr = row(b.querySelector("tbody"), "td", r.cells);
+        if (r.date === today) tr.setAttribute("aria-current", "date");
+      });
+    }
+    var en = s.lang === "en";
+    document.documentElement.lang = s.lang;
+    $("#title").textContent = en ? "Ramadan Planner" : "রমজান প্ল্যানার";
+    $("#retry").textContent = en ? "Try again" : "আবার চেষ্টা করুন";
+    $("#message").textContent = day || table
+      ? (en ? "You are offline. These are the times saved on this device." : "আপনি অফলাইনে আছেন। এই ডিভাইসে রাখা সময়গুলো দেখানো হচ্ছে।")
+      : (en ? "You are offline. Please reconnect to continue." : "আপনি অফলাইনে আছেন। চালিয়ে যেতে ইন্টারনেটে সংযুক্ত হোন।");
+  } catch (e) { /* storage blocked or an old entry: the message above stays */ }
+})();
+</script>
 </body>
 </html>

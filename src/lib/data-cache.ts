@@ -146,7 +146,8 @@ export function prefetch(key: string, fetcher?: () => Promise<unknown>): void {
   fetchCached(key, fetcher).catch(() => {});
 }
 
-function subscribe(onChange: () => void): () => void {
+/** Called after every stored answer. */
+export function subscribeDataCache(onChange: () => void): () => void {
   listeners.add(onChange);
   return () => listeners.delete(onChange);
 }
@@ -160,7 +161,7 @@ export function useCached<T>(
   key: string | null,
   fetcher?: () => Promise<unknown>,
 ): { data: T | undefined; error: boolean; retry: () => void } {
-  const data = useSyncExternalStore(subscribe, () => (key ? peekCached<T>(key) : undefined), () => undefined);
+  const data = useSyncExternalStore(subscribeDataCache, () => (key ? peekCached<T>(key) : undefined), () => undefined);
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
