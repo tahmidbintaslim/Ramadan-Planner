@@ -153,4 +153,5 @@ test("fits 320 px, also with 150% text", async ({ page }) => {
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   await page.evaluate(() => (document.documentElement.style.fontSize = "150%"));
   await noOverflow(page);
+  expect((await cell(page, 1).boundingBox())!.width).toBeGreaterThanOrEqual(44);
 });

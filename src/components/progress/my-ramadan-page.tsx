@@ -63,7 +63,7 @@ export function MyRamadanPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4" data-phase={season?.phase}>
       <div className="space-y-1">
         <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
-        <p className="rp-small min-h-[22px] text-rp-muted" data-testid="progress-caption">
+        <p className={cn("rp-small text-rp-muted", season?.phase !== "before" && "min-h-[22px]")} data-testid="progress-caption">
           {season?.phase === "during" && season.day !== null
             ? t("caption", { day: digits(season.day, locale), date: formatDayMonth(todayISO, locale) })
             : season?.phase === "after"
@@ -262,7 +262,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
             <h2 className="rp-h2 text-rp-ink">{t("nightsTitle")}</h2>
           </CardHeader>
           <CardContent className="space-y-4">
-            <ul data-testid="odd-nights" className="-mx-2">
+            <ul data-testid="odd-nights" className="-mx-2 -mt-3">
               {oddNights(month, todayISO).map((o) => {
                 const done = o.begun ? amalTitles(o.eveningDay).filter(isNightAmal) : [];
                 return (
@@ -297,7 +297,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
               })}
             </ul>
             {during ? (
-              <Button asChild variant="soft">
+              <Button asChild variant="soft" className="h-auto min-h-11 max-w-full py-2 whitespace-normal">
                 <Link href="/plan">{t("openNights")}</Link>
               </Button>
             ) : null}

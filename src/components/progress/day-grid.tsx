@@ -37,7 +37,10 @@ export function DayGrid({ days, onOpen }: { days: readonly DaySummary[]; onOpen:
 
   return (
     <div className="space-y-3">
-      <ol className="grid grid-cols-5 gap-1.5 regular:grid-cols-10" data-testid="day-grid">
+      {/* Five (wide screens: ten) to a row, fewer when large text leaves less than 44 px for each. */}
+      <ol
+        className="grid grid-cols-[repeat(auto-fill,minmax(max(44px,calc((100%-25px)/5)),1fr))] gap-1.5 regular:grid-cols-[repeat(auto-fill,minmax(max(44px,calc((100%-55px)/10)),1fr))]"
+        data-testid="day-grid">
         {days.map((d) => {
           const today = d.state === "today";
           const upcoming = d.state === "upcoming";

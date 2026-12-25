@@ -84,7 +84,7 @@ function DayBody({ day, record, amal, readOnly, planFailed, onClose, onAmal, onS
         </Button>
       </div>
       <SheetDescription className="rp-small -mt-4 text-rp-muted">
-        {readOnly ? t("dayReadOnly") : today ? t("dayToday") : t("dayPast")}
+        {day.paused ? t("restDayBody") : readOnly ? t("dayReadOnly") : today ? t("dayToday") : t("dayPast")}
       </SheetDescription>
       {saveFailed || planFailed ? (
         <p role="alert" className="rp-small rounded-rp-md bg-destructive/10 px-3 py-2 text-destructive">
@@ -100,9 +100,7 @@ function DayBody({ day, record, amal, readOnly, planFailed, onClose, onAmal, onS
         />
       ) : null}
 
-      {day.paused ? (
-        <p className="rp-small rounded-rp-md bg-rp-surface p-4 text-rp-ink">{t("restDayBody")}</p>
-      ) : (
+      {day.paused ? null : (
         <section aria-labelledby="day-prayers" className="flex flex-col gap-2">
           <ChecklistOverline id="day-prayers" as="h3">
             {t("kinds.prayers")}

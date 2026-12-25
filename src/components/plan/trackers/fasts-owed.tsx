@@ -14,7 +14,7 @@ export function FastsOwed() {
   const pause = parsePause(useStoredRaw(PAUSE_KEY, PAUSE_EVENT));
   return (
     <div className="space-y-1">
-      <div role="group" aria-labelledby={id} className="flex items-center justify-between gap-2">
+      <div role="group" aria-labelledby={id} className="flex flex-wrap items-center justify-between gap-2">
         <span id={id} className="rp-row text-rp-ink">{t("fasts")}</span>
         <span className="flex items-center gap-2">
           <Button

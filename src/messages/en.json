@@ -1267,7 +1267,7 @@
     },
     "progress": {
         "title": "My Ramadan",
-        "private": "Just for you. It is never shared, or compared with anyone.",
+        "private": "Just for you. Nothing here is compared with anyone.",
         "caption": "Fast {day} · {date}",
         "captionAfter": "Ramadan {year}",
         "loading": "Loading your Ramadan",

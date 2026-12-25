@@ -6,7 +6,6 @@ import { GirihPattern } from "@/components/design/girih-pattern";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { Label } from "@/components/ui/label";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { JOURNAL_MAX } from "@/lib/planner-limits";
 import { recapCardFile, shareFile } from "@/lib/share-card";
@@ -107,9 +106,7 @@ export function Reflection({
     <Card>
       <CardHeader>
         <h2 className="rp-h2 text-rp-ink">
-          <Label htmlFor={id} className="rp-h2">
-            {t("reflectionTitle")}
-          </Label>
+          <label htmlFor={id}>{t("reflectionTitle")}</label>
         </h2>
         <p className="rp-small text-rp-muted">{t("reflectionHint")}</p>
       </CardHeader>
