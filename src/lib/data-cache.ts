@@ -4,6 +4,7 @@
 // survive navigations (module memory) and reloads (localStorage, versioned and size-capped), so a cold or offline
 // start shows the last answer at once and then revalidates. Never put personal data here.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePlaceSeed } from "@/lib/place-seed";
 import { BD_TIME_ZONE, calcRequestParams, readStoredLocation, type StoredLocation } from "@/lib/user-location";
 
 export const DATA_CACHE_KEY = "rp_data_cache_v2";
@@ -116,6 +117,21 @@ export function setCached(key: string, data: unknown, now = Date.now()): void {
   emit();
 }
 
+/**
+ * Answers that came with the server render, so the browser does not request them again. Called while rendering, before
+ * any effect: subscribers and storage hear about it a moment later.
+ */
+export function seedCache(answers: Record<string, unknown> | undefined, now = Date.now()): void {
+  if (!answers || typeof window === "undefined") return;
+  const added = Object.entries(answers).filter(([key, data]) => usable(key, data) && !isFresh(key, now));
+  if (added.length === 0) return;
+  for (const [key, data] of added) mem.set(key, { data, staleAt: staleAtFor(key, data, now), at: now });
+  setTimeout(() => {
+    persist();
+    emit();
+  });
+}
+
 async function fetchJSON(url: string): Promise<unknown> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url} ${res.status}`);
@@ -155,13 +171,18 @@ export function subscribeDataCache(onChange: () => void): () => void {
 /**
  * React view of one key: the cached data at once (also on a client navigation's first render), revalidated when
  * stale. `key` null holds the request (e.g. on the server, before the place is known). Server and hydrating renders
- * see `undefined`, so they agree.
+ * see only what the server fetched (the place seed), so they agree.
  */
 export function useCached<T>(
   key: string | null,
   fetcher?: () => Promise<unknown>,
 ): { data: T | undefined; error: boolean; retry: () => void } {
-  const data = useSyncExternalStore(subscribeDataCache, () => (key ? peekCached<T>(key) : undefined), () => undefined);
+  const seed = usePlaceSeed();
+  const data = useSyncExternalStore(
+    subscribeDataCache,
+    () => (key ? peekCached<T>(key) : undefined),
+    () => (key ? (seed?.answers[key] as T | undefined) : undefined),
+  );
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -189,13 +210,13 @@ export function useCached<T>(
 }
 
 /** /api/ramadan-timetable for a place (coarse coordinates) and calculation; the one spelling, so callers share it. */
-export function timetableUrl(tz: string, loc: StoredLocation | null): string {
+export function timetableUrl(tz: string, loc: StoredLocation | null, hijriAdjust?: number): string {
   const p = new URLSearchParams({ tz });
   if (loc) {
     p.set("lat", loc.lat.toFixed(2));
     p.set("lng", loc.lng.toFixed(2));
   }
-  for (const [k, v] of Object.entries(calcRequestParams(loc))) p.set(k, v);
+  for (const [k, v] of Object.entries(calcRequestParams(loc, hijriAdjust))) p.set(k, v);
   return `/api/ramadan-timetable?${p}`;
 }
 

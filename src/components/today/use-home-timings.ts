@@ -3,6 +3,7 @@ import type { TimingData } from "@/types/database";
 import type { RamadanStatus } from "@/lib/ramadan-date";
 import { readKnownTimings, rememberTimings } from "@/lib/auto-night";
 import { fetchCached, peekCached } from "@/lib/data-cache";
+import { usePlaceSeed, type PlaceSeed } from "@/lib/place-seed";
 import { calcRequestParams, readStoredLocation, subscribeStoredLocation, type StoredLocation } from "@/lib/user-location";
 
 export type HomeTimingsStatus = "loading" | "ready" | "error";
@@ -113,18 +114,28 @@ function homeRequest(todayISO: string, fallback: StoredLocation | undefined, coo
   return { own, stored, tz, urls: homeRequestUrls(tz, todayISO, at, calcRequestParams(stored)) };
 }
 
+type Peek = <T>(url: string) => T | undefined;
+
 /** The Home's data straight from the shared cache (a revisit or a reload), or null when today's times are not there. */
-function homeFromCache({ stored, urls }: ReturnType<typeof homeRequest>): HomeTimings | null {
-  const timings = validTimings(peekCached<TimingData>(urls.today));
+function homeFromCache({ stored, urls }: Pick<ReturnType<typeof homeRequest>, "stored" | "urls">, peek: Peek = peekCached): HomeTimings | null {
+  const timings = validTimings(peek<TimingData>(urls.today));
   if (!timings) return null;
   return {
     status: "ready",
     timings,
-    tomorrow: validTimings(peekCached<TimingData>(urls.tomorrow)),
+    tomorrow: validTimings(peek<TimingData>(urls.tomorrow)),
     cached: false,
-    ramadan: peekCached<RamadanStatus>(urls.ramadan) ?? null,
+    ramadan: peek<RamadanStatus>(urls.ramadan) ?? null,
     location: stored,
   };
+}
+
+/** The same from the server's answers for the cookie's place (else `fallback`): the server and hydrating renders. */
+function homeFromSeed(seed: PlaceSeed | null, todayISO: string, fallback: StoredLocation | undefined): HomeTimings | null {
+  const stored = seed?.settings?.place ?? fallback;
+  if (!seed || !stored) return null;
+  const urls = homeRequestUrls(stored.tz, todayISO, stored, calcRequestParams(stored, seed.settings?.hijriAdjust ?? 0));
+  return homeFromCache({ stored, urls }, <T,>(url: string) => seed.answers[url] as T | undefined);
 }
 
 /**
@@ -147,6 +158,7 @@ export function useHomeTimings(
     return JSON.stringify([urls.today, stored?.kind, stored?.districtId]);
   };
   const key = useSyncExternalStore(subscribeStoredLocation, presentKey, () => null);
+  const seed = usePlaceSeed();
   const [state, setState] = useState<(HomeTimings & { key: string }) | null>(null);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => {
@@ -232,5 +244,7 @@ export function useHomeTimings(
 
   const current = key !== null && state?.key === key ? state : null;
   const cached = key !== null && current === null ? homeFromCache(homeRequest(todayISO, fallback)) : null;
-  return { ...(current ?? cached ?? LOADING), retry };
+  // No key yet (server, hydration, or the gate still deciding): what the server rendered stays on screen.
+  const seeded = key === null ? homeFromSeed(seed, todayISO, fallback) : null;
+  return { ...(current ?? cached ?? seeded ?? LOADING), retry };
 }

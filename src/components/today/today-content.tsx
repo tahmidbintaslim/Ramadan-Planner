@@ -5,6 +5,7 @@ import { useLocale } from "@/i18n/use-intl";
 import { useOnboardingGate } from "@/components/onboarding/use-onboarding-gate";
 import { districtById, districtName } from "@/lib/districts";
 import { readStoredLocation } from "@/lib/user-location";
+import { usePlaceSeed } from "@/lib/place-seed";
 import { usePrayerPhase } from "@/components/prayer/use-prayer-phase";
 import { timingsFromPrayerTimes, todayISOInZone } from "@/lib/prayer-phase";
 import { HomeOverview, ramadanDayOf } from "./home-overview";
@@ -37,11 +38,12 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
   const locale = useLocale();
 
   // First-run gate (resolved after hydration, so the server and client renders agree): a guest without a chosen
-  // location goes to onboarding; signed-in users never do. Until it clears, the Home shows its skeleton and
-  // fetches nothing. Client navigations are gated earlier, in the route's beforeLoad.
+  // location goes to onboarding; signed-in users never do. Until it clears, the Home shows the
+  // server's times for the place cookie, else its skeleton, and fetches nothing. Client navigations are gated earlier, in the route's beforeLoad.
   const gate = useOnboardingGate();
-  // The zone of the location chosen at onboarding names "today" (read after mount; null on the server).
-  const storedTz = useSyncExternalStore(subscribeNoop, () => readStoredLocation()?.tz ?? null, () => null);
+  // The zone of the location chosen at onboarding names "today" (before mount: the place cookie's).
+  const seededTz = usePlaceSeed()?.settings?.place.tz ?? null;
+  const storedTz = useSyncExternalStore(subscribeNoop, () => readStoredLocation()?.tz ?? null, () => seededTz);
 
   // Live clock (30 s). Its date in the zone the timings are requested for (the stored location's, else the
   // device's) drives the midnight refetch.

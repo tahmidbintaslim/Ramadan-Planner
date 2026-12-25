@@ -7,6 +7,10 @@ export const cspMiddleware = createMiddleware().server(async ({ next }) => {
   const nonce = btoa(crypto.randomUUID());
   const result = await next({ context: { cspNonce: nonce } });
   const { headers } = result.response;
-  if (headers.get("content-type")?.startsWith("text/html")) headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
+  if (headers.get("content-type")?.startsWith("text/html")) {
+    headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
+    // Every page depends on the visitor's cookies (language, session, place): no shared cache may keep it.
+    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "private, max-age=0, must-revalidate");
+  }
   return result;
 });

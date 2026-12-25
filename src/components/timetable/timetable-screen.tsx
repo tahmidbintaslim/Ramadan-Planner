@@ -20,6 +20,8 @@ import { screenTimetableUrl, timetableUrl, useCached } from "@/lib/data-cache";
 import { districtById, districtName, type District } from "@/lib/districts";
 import { Link } from "@/components/shared/link";
 import { ShareCardButton } from "@/components/prayer/share-card-button";
+import { usePlaceSeed } from "@/lib/place-seed";
+import { useStoredLocation } from "@/hooks/use-stored-location";
 import { useClockFormat } from "@/hooks/use-clock-format";
 import { longDateOf } from "@/components/today/home-overview";
 import type { RamadanTimetable, TimetableDay } from "@/lib/ramadan-timetable";
@@ -43,8 +45,8 @@ const linkClass = "rp-callout inline-flex min-h-11 items-center text-rp-accent u
 type WeekdayKey = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 
 /**
- * `initial`: the Dhaka timetable from the server render (null on client navigation or when the source failed).
- * `district`: a district's own public page; it shows `initial` for that district whatever place the visitor stored.
+ * The visitor's place's timetable, else Dhaka's. `district`: a district's own public page; it shows `initial` (from its
+ * loader, null when the source failed) for that district whatever place the visitor stored.
  */
 export function TimetableScreen({ initial = null, district }: { initial?: RamadanTimetable | null; district?: District }) {
   const t = useTranslations("timetablePage");
@@ -53,13 +55,16 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   const calcSource = useCalcSource();
   const [clockFormat] = useClockFormat();
 
+  const stored = useStoredLocation();
   const [decade, setDecade] = useState<number | null>(null);
   // Shared data cache: a revisit (or a hover-preloaded visit) renders the table at once.
-  const url = useSyncExternalStore(subscribeStoredLocation, () => (district ? null : screenTimetableUrl()), () => null);
+  const seed = usePlaceSeed();
+  const seededPlace = seed?.settings?.place ?? null;
+  const seededUrl = seed && !district ? timetableUrl(seededPlace?.tz ?? BD_TIME_ZONE, seededPlace, seed.settings?.hijriAdjust ?? 0) : null;
+  const url = useSyncExternalStore(subscribeStoredLocation, () => (district ? null : screenTimetableUrl()), () => seededUrl);
+  // The server's rows (place seed) show while hydrating, then stay from the same cache entry.
   const { data, error, retry } = useCached<RamadanTimetable>(url);
-  // The server's Dhaka rows stand in while hydrating and while a visitor with no stored place (the same request)
-  // loads; anyone with their own place sees the loading state, never Dhaka's times as theirs.
-  const timetable = data ?? (initial && (url === null || url === timetableUrl(BD_TIME_ZONE, null)) ? initial : null);
+  const timetable = data ?? (district ? initial : null);
   const status: "loading" | "ready" | "error" = timetable ? "ready" : error ? "error" : "loading";
 
   // The caption names the stored district, else Dhaka (the default), in the UI language; a GPS-only location keeps
@@ -67,10 +72,9 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   const placeLabel = useMemo(() => {
     if (district) return districtName(district, locale);
     if (!timetable) return null;
-    const stored = readStoredLocation();
     const d = districtById(stored?.districtId ?? (stored ? undefined : "dhaka"));
     return d ? districtName(d, locale) : (stored?.label ?? null);
-  }, [timetable, locale, district]);
+  }, [timetable, locale, district, stored]);
   const days = timetable?.days ?? [];
   const todayISO = useMemo(
     () => (timetable ? todayISOInZone(new Date(), timetable.timezone) : ""),

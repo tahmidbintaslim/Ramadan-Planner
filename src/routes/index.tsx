@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "@/components/landing/landing-page";
-import { getDhakaDay } from "@/actions/timetable";
+import { PlaceSeedProvider } from "@/components/providers/place-seed-provider";
+import { loadPlaceSeed } from "@/lib/load-place-seed";
 import { msg, pageHead, rootData, safeJsonLd, webApplicationJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   // The server's year for the footer, so the hydrating render matches the server HTML (see useFooterYear).
   // The render time too, so the server and hydrating renders share one clock (see useNowTick).
-  // Server render only: Dhaka's times today, so the first paint has real times (client navigation uses the data cache).
+  // Server render only: the visitor's place's times today, else Dhaka's, so the first paint has real times.
   loader: async () => ({
     serverYear: new Date().getFullYear(),
     now: Date.now(),
-    dhaka: typeof window === "undefined" ? await getDhakaDay() : null,
+    seed: await loadPlaceSeed("/"),
   }),
   head: ({ matches }) => {
     const root = rootData(matches);
@@ -26,6 +27,10 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingRoute() {
-  const { serverYear, now, dhaka } = Route.useLoaderData();
-  return <LandingPage serverYear={serverYear} initialNow={new Date(now)} initialDhaka={dhaka} />;
+  const { serverYear, now, seed } = Route.useLoaderData();
+  return (
+    <PlaceSeedProvider seed={seed}>
+      <LandingPage serverYear={serverYear} initialNow={new Date(now)} />
+    </PlaceSeedProvider>
+  );
 }
