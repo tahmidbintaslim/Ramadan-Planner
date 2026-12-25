@@ -43,7 +43,7 @@ export function KhatamCard() {
         <p role="status" className="rp-small text-rp-ink">{line}</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div role="group" aria-label={t("mark")} className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+        <div role="group" aria-label={t("mark")} className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2">
           {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => {
             const done = Boolean(khatam[juz]);
             return (
@@ -54,7 +54,7 @@ export function KhatamCard() {
                 aria-label={t("juz", { n: n(juz) })}
                 onClick={() => toggleJuz(juz, todayISO)}
                 className={cn(
-                  "min-h-11 rounded-rp-md text-[15px] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
+                  "min-h-11 rounded-rp-md text-[0.9375rem] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
                   done ? "bg-rp-primary text-rp-on-primary" : "bg-rp-accent-tint text-rp-accent",
                   juz === plan.next && "ring-2 ring-inset ring-rp-accent",
                 )}

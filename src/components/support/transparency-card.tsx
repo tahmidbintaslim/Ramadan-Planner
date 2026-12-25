@@ -93,7 +93,9 @@ export function TransparencyCard() {
           ))}
         </ul>
       )}
-      <p className="rp-caption border-t border-rp-rule px-4 py-3 text-rp-muted">{t("note")}</p>
+      <div className="border-t border-rp-rule px-4 py-3">
+        <p className="rp-caption rp-measure text-rp-muted">{t("note")}</p>
+      </div>
     </Card>
   );
 }

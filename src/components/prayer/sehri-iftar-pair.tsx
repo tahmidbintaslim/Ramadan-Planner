@@ -17,7 +17,7 @@ export interface SehriIftarPairProps {
 
 function TimeCard({ Icon, label, time, testId }: { Icon: ComponentType<IconProps>; label: string; time: string; testId: string }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 rounded-rp-md bg-rp-surface p-4">
+    <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-3 rounded-rp-md bg-rp-surface p-4">
       <Icon size={24} className="shrink-0 text-rp-icon max-[359px]:hidden" />
       <div className="min-w-0">
         <p className="rp-caption whitespace-nowrap text-rp-muted">{label}</p>
@@ -51,7 +51,7 @@ export function SehriIftarPair({ timings, timeZone, dayLabel, className }: Sehri
           {dayLabel}
         </p>
       ) : null}
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         <TimeCard Icon={CrescentIcon} label={t("sehriEnds")} time={sehri} testId="pair-sehri" />
         <TimeCard Icon={DatesIcon} label={t("iftar")} time={iftar} testId="pair-iftar" />
       </div>

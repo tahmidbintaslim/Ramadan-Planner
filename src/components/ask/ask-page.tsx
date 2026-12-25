@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { Input } from "@/components/ui/input";
+import { Input, fieldClass } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -79,12 +79,12 @@ export function AskPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="space-y-1">
         <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
-        <p className="rp-small text-rp-muted">{t("intro")}</p>
+        <p className="rp-small rp-measure text-rp-muted">{t("intro")}</p>
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <Label htmlFor="ask-query">{t("label")}</Label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2 [&>input]:flex-[1_1_10rem]">
           <Input
             id="ask-query"
             type="search"
@@ -92,6 +92,7 @@ export function AskPage() {
             maxLength={500}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("placeholder")}
+            className={fieldClass}
           />
           <Button type="submit" disabled={!query.trim() || state.status === "loading"}>
             {t("submit")}

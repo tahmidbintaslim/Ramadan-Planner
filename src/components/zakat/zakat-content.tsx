@@ -109,8 +109,8 @@ export function ZakatContent() {
               </h2>
               <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
                 {group.fields.map((field) => (
-                  <li key={field.id} className={cn(DIVIDER, "flex min-h-[52px] items-center gap-3 px-4")}>
-                    <label htmlFor={field.id} className="rp-row shrink-0 text-rp-ink">
+                  <li key={field.id} className={cn(DIVIDER, "flex min-h-[52px] flex-wrap items-center gap-x-3 px-4 py-1")}>
+                    <label htmlFor={field.id} className="rp-row text-rp-ink">
                       {field.label}
                     </label>
                     <Input
@@ -121,7 +121,7 @@ export function ZakatContent() {
                       value={field.value}
                       onChange={(e) => field.set(e.target.value)}
                       aria-describedby={field.id === "nisab" ? "nisab-hint" : undefined}
-                      className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 text-end dark:bg-transparent tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+                      className="h-11 min-w-0 flex-[1_1_9rem] border-0 bg-transparent px-0 text-end dark:bg-transparent tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-rp-focus"
                     />
                   </li>
                 ))}

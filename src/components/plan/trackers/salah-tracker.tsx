@@ -97,7 +97,7 @@ export function SalahTracker({ day }: { day: number }) {
           {pause.paused ? (
             <p role="status" className="rp-small rounded-rp-md bg-rp-page p-4 text-rp-ink">{tPause("body")}</p>
           ) : (
-            <div role="group" aria-labelledby="plan-salah" className="grid grid-cols-5 gap-2">
+            <div role="group" aria-labelledby="plan-salah" className="grid grid-cols-5 gap-1 min-[360px]:gap-2">
               {PRAYERS.map((prayer) => {
                 const isDone = completed[prayer];
                 return (
@@ -138,7 +138,7 @@ export function SalahTracker({ day }: { day: number }) {
                         </svg>
                       )}
                     </div>
-                    <span className="text-[13px] leading-[18px] font-medium">{t(prayer)}</span>
+                    <span className="text-[min(0.8125rem,4.1vw)] leading-[1.4] font-medium">{t(prayer)}</span>
                   </button>
                 );
               })}

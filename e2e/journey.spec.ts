@@ -33,7 +33,7 @@ test("tab nav, back, forward and reload keep each page whole, with no errors", a
 
 test("a language switch holds across navigation, back and reload", async ({ page, appErrors }) => {
   await visit(page, "/timetable");
-  await visit(page, "/settings");
+  await visit(page, "/settings/language");
   await page.getByRole("radio", { name: "English" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.goBack();

@@ -256,13 +256,13 @@ export function RemindersContent() {
       {/* Guests: browser notifications while the app is open (after permission); an account adds server push. */}
       {!loading && isGuest ? (
         <div className="space-y-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-guest-note">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {permission === "granted" ? (
               <Bell size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-accent" />
             ) : (
               <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
             )}
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_9rem]">
               <p className="rp-row text-rp-ink">{permission === "granted" ? t("guestNotifyOn") : t("pushOffTitle")}</p>
               <p className="rp-small text-rp-muted">
                 {permission === "denied" ? t("pushOffDenied") : t("guestNotifyBody")}
@@ -276,7 +276,7 @@ export function RemindersContent() {
           </div>
           <p className="rp-small border-t border-rp-rule pt-3 text-rp-ink">
             {t("guestSignUpPitch")}{" "}
-            <Link href="/sign-up" onClick={() => track("signup_cta", "/reminders")} className="inline-flex min-h-11 items-center font-semibold text-rp-accent underline-offset-4 hover:underline">
+            <Link href="/sign-up" onClick={() => track("signup_cta", "/reminders")} className="py-3 font-semibold text-rp-accent underline-offset-4 hover:underline">
               {tAuth("signup")}
             </Link>
           </p>
@@ -285,9 +285,9 @@ export function RemindersContent() {
 
       {/* Figma D7: signed in but this browser is not subscribed, so nothing would arrive. */}
       {!loading && !isGuest && pushState !== "on" && pushState !== "unknown" ? (
-        <div className="flex items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-push-banner">
+        <div className="flex flex-wrap items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-push-banner">
           <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_9rem]">
             <p className="rp-row text-rp-ink">{t("pushOffTitle")}</p>
             <p className="rp-small text-rp-muted">{pushState === "denied" ? t("pushOffDenied") : t("pushOffBody")}</p>
           </div>

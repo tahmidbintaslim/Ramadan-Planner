@@ -181,7 +181,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
                   onClick={() => setDecade(i)}
                   data-decade={d.id}
                   className={cn(
-                    "rp-small min-w-0 truncate rounded-[7px] px-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
+                    "rp-small min-w-0 truncate rounded-[7px] px-1 text-[min(0.9375rem,4.6vw)]! font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
                     activeDecade === i ? "bg-rp-surface text-rp-ink shadow-sm" : "text-rp-muted hover:text-rp-ink",
                   )}
                 >
@@ -193,7 +193,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
             <Card className="gap-0 overflow-hidden rounded-rp-lg py-0 print:rounded-none print:shadow-none">
               <div
                 aria-hidden="true"
-                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-3 border-b border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
+                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
               >
                 <span>{t("rozaShort")}</span>
                 <span>{t("date")}</span>
@@ -233,7 +233,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
                   <h2 className="rp-h2 text-rp-ink">{card.title}</h2>
                   <p className="rp-small text-rp-muted">{card.date}</p>
                 </div>
-                <dl className="grid grid-cols-2 gap-3">
+                <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
                   {[card.sehri, card.iftar].map((time) => (
                     <div key={time.label} className="rounded-rp-md bg-rp-accent-tint px-4 py-3">
                       <dt className="rp-caption text-rp-muted">{time.label}</dt>

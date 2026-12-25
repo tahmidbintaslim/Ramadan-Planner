@@ -167,9 +167,9 @@ export function ConnectionsScreen() {
         status={status ?? (googleParam === "connected" ? t("googleConnected") : null)}
       />
       {showSignInNote ? (
-        <p id={reason} className="rp-small rounded-rp-md bg-rp-accent-tint px-4 py-2 text-rp-ink">
+        <p id={reason} className="rp-small rounded-rp-md bg-rp-accent-tint px-4 py-3 text-rp-ink">
           {t("signInRequired")}{" "}
-          <Link href="/sign-in" className="inline-flex min-h-11 items-center font-semibold text-rp-accent underline-offset-4 hover:underline">
+          <Link href="/sign-in" className="py-3 font-semibold text-rp-accent underline-offset-4 hover:underline">
             {tAuth("login")}
           </Link>
         </p>

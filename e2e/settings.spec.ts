@@ -1,20 +1,70 @@
 import { test, expect, visit } from "./fixtures";
 
-// Settings is a grouped list (Figma page 12, D2): language, text & theme, location & prayer times, time format,
-// reminders. (The account group waits for Clerk, which never loads with the CI placeholder key.)
+// Settings is a list of rows with their current value (Figma page 12, D2); each opens its own screen. (The CI
+// placeholder key never loads Clerk, so signed-in rows are not covered here.)
 
 test.use({ viewport: { width: 390, height: 844 }, appLocale: "en" });
 
-test("grouped list: text & theme opens its dialog; reminders and support are rows", async ({ page }) => {
+test("each row shows its value and opens its screen; back returns to the list without piling up history", async ({ page, appErrors }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await visit(page, "/today");
   await visit(page, "/settings");
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
-  await page.getByTestId("settings-text-theme").click();
-  await expect(page.getByRole("dialog", { name: "Text & Theme" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "Reminders", exact: true })).toHaveAttribute("href", "/reminders");
-  await expect(page.getByRole("main").getByRole("link", { name: "Support & Contribute" })).toHaveAttribute("href", "/support");
-  // Profile fields are for signed-in users only.
-  await expect(page.getByLabel("Latitude")).toHaveCount(0);
+  // No inline controls on the list itself.
+  await expect(page.getByRole("main").getByRole("radio")).toHaveCount(0);
+  const rows = {
+    "Language English": ["/settings/language", "Language"],
+    "Text & Theme Dark": ["/settings/appearance", "Text & Theme"],
+    "Location & prayer times Dhaka": ["/settings/prayer-times", "Location & prayer times"],
+    "Time format 12-hour": ["/settings/time-format", "Time format"],
+    "Calendar and notifications": ["/settings/connections", "Calendar and notifications"],
+    "About the app": ["/settings/about", "About the app"],
+  };
+  for (const [name, [path, title]] of Object.entries(rows)) {
+    const row = page.getByRole("main").getByRole("link", { name, exact: true });
+    expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.getByRole("link", { name: "Back to Settings" }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+  }
+  await expect(page.getByRole("link", { name: "Reminders Off", exact: true })).toHaveAttribute("href", "/reminders");
+  for (const [name, href] of [["Privacy", "/privacy"], ["Terms of use", "/terms"], ["Support & Contribute", "/support"]]) {
+    await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
+  await expect(page.getByTestId("app-version")).toHaveText(/Ramadan Planner · Version \d+\.\d+\.\d+/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/today$/);
+  expect(appErrors()).toEqual([]);
+});
+
+test("a deep link opens a screen directly and its back link goes to the list; an unknown one is a 404", async ({ page }) => {
+  await visit(page, "/settings/appearance");
+  await page.getByRole("button", { name: "Light" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+  await page.getByRole("link", { name: "Back to Settings" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  expect((await page.goto("/settings/nope"))?.status()).toBe(404);
+});
+
+test("Google's sign-in result lands on the calendar screen; a guest sees why its controls are off", async ({ page }) => {
+  await visit(page, "/settings?google=error");
+  await expect(page).toHaveURL(/\/settings\/connections\?google=error$/);
+  await expect(page.getByRole("alert").filter({ hasText: "Google Calendar connection failed" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Turn on push notifications" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Generate an ICS link" })).toBeVisible();
+});
+
+test("the reminders row counts the ones switched on", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "rp_reminder_rules",
+      JSON.stringify([true, true, false].map((enabled, i) => ({ id: `r${i}`, type: "iftar", label: "", offsetMinutes: -10, channels: ["push"], enabled }))),
+    ),
+  );
+  await visit(page, "/settings");
+  await expect(page.getByRole("link", { name: "Reminders 2 on", exact: true })).toBeVisible();
 });
 
 test("reminders: add from the sheet, the row shows when and how, the switch turns it off, delete from the sheet", async ({ page }) => {

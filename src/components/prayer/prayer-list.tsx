@@ -102,7 +102,7 @@ export function PrayerList({
               data-state={state}
               aria-current={state === "next" ? "time" : undefined}
               className={cn(
-                "relative flex h-12 items-center gap-3 px-4 text-rp-ink min-[380px]:gap-4 medium:h-14",
+                "relative flex min-h-12 items-center gap-3 px-4 py-0.5 text-rp-ink min-[380px]:gap-4 medium:min-h-14",
                 "after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden",
                 state === "next" && "bg-rp-accent-tint",
               )}
@@ -113,19 +113,18 @@ export function PrayerList({
                 aria-hidden
                 className={cn("shrink-0", state === "next" ? "text-rp-icon" : "text-rp-muted")}
               />
-              <span
-                className={cn(
-                  "rp-row min-w-0 flex-1 truncate",
-                  state === "next" && "font-semibold",
-                  state === "past" && "text-rp-muted",
-                )}
-              >
-                {name}
+              {/* The badge drops under the name when a large text size leaves no room beside it. */}
+              <span className="flex min-w-min flex-1 flex-wrap items-center justify-between gap-x-4">
+                <span
+                  className={cn("rp-row", state === "next" && "font-semibold", state === "past" && "text-rp-muted")}
+                >
+                  {name}
+                </span>
+                {/* Below 380 px the tinted, bold row (and aria-current) mark it without the badge. */}
+                {state === "next" ? <Badge className="hidden min-[380px]:inline-flex">{t("next")}</Badge> : null}
               </span>
-              {/* Below 380 px the badge cut the name to "আ…"; the tinted, bold row (and aria-current) still mark it. */}
-              {state === "next" ? <Badge className="hidden min-[380px]:inline-flex">{t("next")}</Badge> : null}
               <span
-                className={cn("rp-headline whitespace-nowrap text-right tabular-nums", state === "past" && "text-rp-muted")}
+                className={cn("rp-headline text-right tabular-nums", state === "past" && "text-rp-muted")}
                 suppressHydrationWarning
               >
                 {formatPrayerClock(timings[key], timeZone, locale, clockFormat)}

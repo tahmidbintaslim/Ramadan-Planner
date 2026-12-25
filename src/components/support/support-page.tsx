@@ -287,7 +287,7 @@ export function SupportPage({
             )}
           </div>
 
-          <p className="rp-caption text-rp-muted" data-testid="support-note">
+          <p className="rp-caption rp-measure text-rp-muted" data-testid="support-note">
             {t("voluntaryNote")} {config.taxDeductible ? t("taxYes") : t("taxNo")}
           </p>
         </Card>

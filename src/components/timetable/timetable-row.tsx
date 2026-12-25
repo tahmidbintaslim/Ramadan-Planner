@@ -16,7 +16,7 @@ export interface TimetableRowLabels {
 }
 
 /** Shared by the rows and the column header. */
-export const TIMETABLE_GRID = "grid-cols-[36px_minmax(0,1fr)_3.25rem_3.25rem]";
+export const TIMETABLE_GRID = "grid-cols-[max(36px,min(2.25rem,15vw))_minmax(0,1fr)_min(3.5rem,17vw)_min(3.5rem,17vw)]";
 
 /** One roza: round number badge, date and weekday, then the sehri and iftar times. */
 export function TimetableRow({
@@ -47,7 +47,7 @@ export function TimetableRow({
       aria-current={isToday ? "date" : undefined}
       className={cn(
         TIMETABLE_GRID,
-        "grid items-center gap-x-3 px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
+        "grid items-center gap-x-2 min-[360px]:gap-x-3 px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
         isToday && "bg-rp-accent-tint text-rp-ink",
         !isToday && odd && "bg-rp-gold-tint",
         past && !odd && "text-rp-muted",

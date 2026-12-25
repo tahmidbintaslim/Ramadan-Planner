@@ -153,7 +153,7 @@ export function PrayerHero({ timings, timeZone, ramadan = false, now: nowOverrid
       data-phase={r.phase}
       className={cn("flex flex-col gap-2 rounded-rp-lg bg-rp-live p-6 text-rp-on-live", className)}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="rp-caption">{eyebrow}</span>
         <span className="rp-caption shrink-0 rounded-[14px] bg-rp-live-pill px-3 py-1 tabular-nums" suppressHydrationWarning>
           {remaining}
