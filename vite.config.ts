@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
               // are merged into one vendor and one app chunk; route-only code stays in its route's chunk.
               codeSplitting: {
                 groups: [
+                  // Only the support form and signed-in saves use zod; in "vendor" every page would download it.
+                  { name: "zod", test: /node_modules[\\/]zod[\\/]/, priority: 3 },
                   { name: "vendor", test: /node_modules[\\/]/, minShareCount: 2, priority: 2 },
                   { name: "app", test: /[\\/]src[\\/]/, minShareCount: 2, priority: 1 },
                 ],

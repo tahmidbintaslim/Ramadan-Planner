@@ -707,3 +707,10 @@ html[data-app] :is(a[href="/support"], a[href^="/support?"], a[href="/pricing"])
 html[data-app] li:has(> :is(a[href="/support"], a[href="/pricing"])) {
   display: none !important;
 }
+
+/* Below 835px the tab bar (56px + rule) is docked over the page, and in the Quran reader the player on top of it:
+   anything scrolled into view (keyboard focus, #ayah-N, find in page) stops above them (#30). */
+@media (width < 835px) {
+  html { scroll-padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom)); }
+  html:has([data-quran-audio-bar]) { scroll-padding-bottom: calc(8.5rem + 1px + env(safe-area-inset-bottom)); }
+}

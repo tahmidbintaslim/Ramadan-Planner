@@ -873,10 +873,10 @@
     },
     "supportPage": {
         "metaTitle": "Support & Contribute",
-        "metaDescription": "{appName} is free for everyone, every feature. Servers, notifications and translation are paid for by voluntary gifts; you can also give your time.",
+        "metaDescription": "{appName} is free for everyone, every feature. You can help with translation, code or your mosque's timetable.",
         "title": "Support & Contribute",
         "introTitle": "Keep it free for everyone",
-        "introText": "Every feature is free for everyone. Servers, notifications and translation are paid for by voluntary gifts from people like you.",
+        "introText": "Every feature is free for everyone. You can help keep it that way.",
         "ledgerTitle": "Ramadan 2027 costs",
         "cost": {
             "server": "Server & database",
@@ -1122,7 +1122,7 @@
         "faq2Q": "What if I don't create an account?",
         "faq2A": "You can use everything; your records stay on this device. With an account you get them on your other devices too.",
         "faq3Q": "So how are the costs covered?",
-        "faq3A": "By voluntary donations and help. It's an open-source project; all the code is on GitHub.",
+        "faq3A": "Donations, once open, are voluntary, and no feature depends on them. It's an open-source project; all the code is on GitHub.",
         "contactMetaTitle": "Contact",
         "contactMetaDescription": "Report a problem, a suggestion or a wrong prayer time in the app.",
         "contactTitle": "Contact",

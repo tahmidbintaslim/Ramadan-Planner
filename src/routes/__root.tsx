@@ -1,7 +1,6 @@
-import { useEffect, type ReactNode } from "react";
-import { HeadContent, Scripts, createRootRoute, useRouter } from "@tanstack/react-router";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { HeadContent, Scripts, createRootRoute, useRouter, useRouterState } from "@tanstack/react-router";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
-import { bnIN } from "@clerk/localizations";
 import { Analytics } from "@vercel/analytics/react";
 import appCss from "@/styles/globals.css?url";
 // The one font worth preloading per locale: the display/UI face every screen paints first (titles, rows, times).
@@ -11,6 +10,7 @@ import uiFontBn from "@fontsource-variable/anek-bangla/files/anek-bangla-bengali
 // English pages: Figtree variable, latin subset.
 import uiFontLatin from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { getLocaleAndMessages } from "@/i18n/load";
+import { signedInFromCookie } from "@/lib/user-location";
 import { AppIntlProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -24,8 +24,20 @@ import { Toaster } from "@/components/ui/sonner";
 // the iOS shell adds "RamadanPlannerApp/ios" to its user agent.
 const THEME_COLOR_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1A17":"#F4F7F6")}catch(e){}try{var q=new URLSearchParams(location.search).get("app");var a=q==="android"||q==="ios"?q:sessionStorage.getItem("rp_app")||((/RamadanPlannerApp.(ios|android)/.exec(navigator.userAgent)||[])[1])||(document.referrer.indexOf("android-app://")===0?"android":"");if(a){sessionStorage.setItem("rp_app",a);document.documentElement.setAttribute("data-app",a)}}catch(e){}`;
 
-// Clerk's Bengali strings, with the app's Bengali name: the Clerk application name is English ("Ramadan Planner").
-const CLERK_BN = { ...bnIN, signIn: { ...bnIN.signIn, start: { ...bnIN.signIn?.start, title: "রমজান প্ল্যানারে সাইন ইন করুন" } } };
+/**
+ * Clerk's Bengali strings (73 KB), loaded only where Clerk shows its own text: the sign-in and sign-up pages, and the
+ * account menu of someone signed in. Clerk takes them after it has started.
+ */
+function useClerkBengali(locale: string): ComponentProps<typeof ClerkProvider>["localization"] {
+  const onAuthPage = useRouterState({ select: (s) => /^\/sign-(in|up)/.test(s.location.pathname) });
+  const [strings, setStrings] = useState<ComponentProps<typeof ClerkProvider>["localization"]>();
+  useEffect(() => {
+    if (locale !== "bn" || strings || !(onAuthPage || signedInFromCookie(document.cookie))) return;
+    // Not loaded (offline): Clerk cannot load either, or keeps its English text.
+    import("@/lib/clerk-bn").then((m) => setStrings(m.CLERK_BN)).catch(() => {});
+  }, [locale, strings, onAuthPage]);
+  return locale === "bn" ? strings : undefined;
+}
 
 export const Route = createRootRoute({
   // ?lang=en (or bn) picks the language for this URL: each language has its own indexable address (hreflang).
@@ -121,6 +133,7 @@ function PageCacheRefresh() {
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale, messages } = Route.useLoaderData();
   const nonce = useRouter().options.ssr?.nonce;
+  const localization = useClerkBengali(locale);
   return (
     // suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
     <html lang={locale} suppressHydrationWarning>
@@ -132,7 +145,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body className="antialiased bg-background text-foreground">
         {/* Bengali sign-in and sign-up in the Bengali UI (#48; Clerk's Bengali strings), in the app's teal and type. */}
         <ClerkProvider
-          localization={locale === "bn" ? CLERK_BN : undefined}
+          localization={localization}
           appearance={{ variables: { colorPrimary: "#00846c", fontFamily: "inherit", borderRadius: "0.75rem" } }}
         >
           <AppIntlProvider locale={locale} messages={messages}>

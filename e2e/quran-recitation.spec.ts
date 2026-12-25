@@ -42,6 +42,10 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await translations.last().evaluate((element) => element.scrollIntoView({ block: "center" }));
   const [translationBox, barBox] = await Promise.all([translations.last().boundingBox(), bar.boundingBox()]);
   expect(translationBox!.y + translationBox!.height).toBeLessThanOrEqual(barBox!.y);
+  // Scrolled to the bottom edge (keyboard focus, "#ayah-N", find in page), an ayah stops above the docked bar (#30).
+  await firstAyah.evaluate((element) => element.scrollIntoView({ block: "end", behavior: "instant" }));
+  const [ayahBox, dockBox] = await Promise.all([firstAyah.boundingBox(), bar.boundingBox()]);
+  expect(ayahBox!.y + ayahBox!.height).toBeLessThanOrEqual(dockBox!.y);
   const lastTranslation = page.locator("[id^='ayah-'] p[lang='bn']").last();
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await expect.poll(async () => {

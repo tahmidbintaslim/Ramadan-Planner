@@ -82,13 +82,14 @@ One release pull request at a time. The useful parts of #95, #104, #116, #118 an
 #75, #76, #97, #119, #120 and #123 were closed. #119 (20 npm updates, with minor versions of TanStack Start and Clerk) is
 left for after launch, because it needs sign-in tested by hand.
 
-## Open issues, checked against `main` on 24 December 2026
+## Open issues, checked on 25 December 2026
 
-- **Look fixed, can be closed after a glance:** #30, #31 (Quran reader), #48 (Bengali sign-in text), #49 (settings label), #50
-  (offline claim), #51 (donation form gone in production), #53 (`/announcements`).
-- **Partly checked:** #54 (tablet: `/plan` looks right, `/today` not checked), #55 (layout shift now under 0.01 locally; load
-  time and page weight not re-measured), #57 (404 title and headings fixed; unused text keys not checked).
-- **Still open:** #33, #34 (scholar), #56 (screens compared with Figma, not re-checked).
+- **Closed after checking:** #50, #51, #53, #57; and with the "faster and offline" release #30, #31, #48 and #49.
+- **Open:** #55 (page weight is down 13% and layout shift is under 0.1; slow-phone load of `/today` is not under 2.5 s yet).
+- **Founder to look:** #54 (tablet layout), #56 (Settings compared with Figma).
+- **Needs the founder or a scholar:** #33 (adds a column to the production database), #34 (review of the daily texts).
+- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. Quran text and the
+  planner still need a connection to open.
 
 ## Secrets and where they live (names only)
 

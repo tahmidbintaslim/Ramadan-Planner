@@ -4,6 +4,7 @@ import { KNOWN_TIMINGS_KEY } from "@/lib/auto-night";
 import { LOCAL_DAY_MIGRATION_KEY } from "@/lib/local-day";
 import { LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { DATA_CACHE_KEY } from "@/lib/data-cache";
+import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 
 /**
  * Device settings that stay (place, clock, cached public data); every other rp_* key is personal
@@ -15,6 +16,7 @@ const KEEP = new Set([
   KNOWN_TIMINGS_KEY,
   LOCAL_DAY_MIGRATION_KEY,
   DATA_CACHE_KEY,
+  OFFLINE_SNAPSHOT_KEY,
 ]);
 
 export function personalStorageKeys(keys: string[]): string[] {
