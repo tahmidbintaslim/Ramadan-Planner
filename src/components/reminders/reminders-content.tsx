@@ -311,7 +311,9 @@ export function RemindersContent() {
           {t("rules")}
         </h2>
         {rules.length === 0 ? (
-          <p className="rp-small rounded-rp-md bg-rp-surface px-4 py-3 text-rp-muted">{t("noRules")}</p>
+          <div className="rounded-rp-md bg-rp-surface px-4 py-3">
+            <p className="rp-small rp-measure text-rp-muted">{t("noRules")}</p>
+          </div>
         ) : (
           <>
             <ul className="overflow-hidden rounded-rp-md bg-rp-surface" data-testid="reminder-rules">

@@ -150,7 +150,7 @@ export function PrayerList({
         })}
       </ul>
       {source ? (
-        <p data-testid="hero-source" className="rp-caption text-rp-muted">
+        <p data-testid="hero-source" className="rp-caption rp-measure text-rp-muted">
           {source} · <ReportTimeLink source={source} />
         </p>
       ) : null}

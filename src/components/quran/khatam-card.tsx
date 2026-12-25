@@ -73,7 +73,7 @@ export function KhatamCard() {
             {t("restart")}
           </Button>
         )}
-        <p className="rp-caption text-rp-muted">{t("note")}</p>
+        <p className="rp-caption rp-measure text-rp-muted">{t("note")}</p>
       </CardContent>
     </Card>
   );

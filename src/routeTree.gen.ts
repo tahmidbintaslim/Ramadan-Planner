@@ -33,7 +33,6 @@ import { Route as AppDuasRouteImport } from './routes/_app.duas'
 import { Route as AppPlanRouteImport } from './routes/_app.plan'
 import { Route as AppQuizRouteImport } from './routes/_app.quiz'
 import { Route as AppRemindersRouteImport } from './routes/_app.reminders'
-import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSupportRouteImport } from './routes/_app.support'
 import { Route as AppTasbihRouteImport } from './routes/_app.tasbih'
 import { Route as AppTimetableRouteImport } from './routes/_app.timetable'
@@ -53,6 +52,8 @@ import { Route as AppQuranIndexRouteImport } from './routes/_app.quran.index'
 import { Route as AppQuranSurahRouteImport } from './routes/_app.quran.$surah'
 import { Route as AppSehriIftarIndexRouteImport } from './routes/_app.sehri-iftar.index'
 import { Route as AppSehriIftarDistrictRouteImport } from './routes/_app.sehri-iftar.$district'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app.settings.index'
+import { Route as AppSettingsSectionRouteImport } from './routes/_app.settings.$section'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth.sign-in.$'
 import { Route as AuthSignUpSplatRouteImport } from './routes/_auth.sign-up.$'
 import { Route as ApiAnnouncementsIndexRouteImport } from './routes/api/announcements.index'
@@ -189,11 +190,6 @@ const AppRemindersRoute = AppRemindersRouteImport.update({
   path: '/reminders',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSupportRoute = AppSupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -287,6 +283,16 @@ const AppSehriIftarIndexRoute = AppSehriIftarIndexRouteImport.update({
 const AppSehriIftarDistrictRoute = AppSehriIftarDistrictRouteImport.update({
   id: '/sehri-iftar/$district',
   path: '/sehri-iftar/$district',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsSectionRoute = AppSettingsSectionRouteImport.update({
+  id: '/settings/$section',
+  path: '/settings/$section',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
@@ -395,7 +401,6 @@ export interface FileRoutesByFullPath {
   '/plan': typeof AppPlanRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
-  '/settings': typeof AppSettingsRoute
   '/support': typeof AppSupportRoute
   '/tasbih': typeof AppTasbihRoute
   '/timetable': typeof AppTimetableRoute
@@ -411,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
+  '/settings/$section': typeof AppSettingsSectionRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -425,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/hadith/': typeof AppHadithIndexRoute
   '/quran/': typeof AppQuranIndexRoute
   '/sehri-iftar/': typeof AppSehriIftarIndexRoute
+  '/settings/': typeof AppSettingsIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
   '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -455,7 +462,6 @@ export interface FileRoutesByTo {
   '/plan': typeof AppPlanRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
-  '/settings': typeof AppSettingsRoute
   '/support': typeof AppSupportRoute
   '/tasbih': typeof AppTasbihRoute
   '/timetable': typeof AppTimetableRoute
@@ -471,6 +477,7 @@ export interface FileRoutesByTo {
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
+  '/settings/$section': typeof AppSettingsSectionRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -485,6 +492,7 @@ export interface FileRoutesByTo {
   '/hadith': typeof AppHadithIndexRoute
   '/quran': typeof AppQuranIndexRoute
   '/sehri-iftar': typeof AppSehriIftarIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
   '/api/announcements': typeof ApiAnnouncementsIndexRoute
   '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -518,7 +526,6 @@ export interface FileRoutesById {
   '/_app/plan': typeof AppPlanRoute
   '/_app/quiz': typeof AppQuizRoute
   '/_app/reminders': typeof AppRemindersRoute
-  '/_app/settings': typeof AppSettingsRoute
   '/_app/support': typeof AppSupportRoute
   '/_app/tasbih': typeof AppTasbihRoute
   '/_app/timetable': typeof AppTimetableRoute
@@ -534,6 +541,7 @@ export interface FileRoutesById {
   '/_app/admin/announcements': typeof AppAdminAnnouncementsRoute
   '/_app/quran/$surah': typeof AppQuranSurahRoute
   '/_app/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
+  '/_app/settings/$section': typeof AppSettingsSectionRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
   '/_auth/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -548,6 +556,7 @@ export interface FileRoutesById {
   '/_app/hadith/': typeof AppHadithIndexRoute
   '/_app/quran/': typeof AppQuranIndexRoute
   '/_app/sehri-iftar/': typeof AppSehriIftarIndexRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
   '/_app/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
@@ -580,7 +589,6 @@ export interface FileRouteTypes {
     | '/plan'
     | '/quiz'
     | '/reminders'
-    | '/settings'
     | '/support'
     | '/tasbih'
     | '/timetable'
@@ -596,6 +604,7 @@ export interface FileRouteTypes {
     | '/admin/announcements'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
+    | '/settings/$section'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -610,6 +619,7 @@ export interface FileRouteTypes {
     | '/hadith/'
     | '/quran/'
     | '/sehri-iftar/'
+    | '/settings/'
     | '/api/announcements/'
     | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -640,7 +650,6 @@ export interface FileRouteTypes {
     | '/plan'
     | '/quiz'
     | '/reminders'
-    | '/settings'
     | '/support'
     | '/tasbih'
     | '/timetable'
@@ -656,6 +665,7 @@ export interface FileRouteTypes {
     | '/admin/announcements'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
+    | '/settings/$section'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -670,6 +680,7 @@ export interface FileRouteTypes {
     | '/hadith'
     | '/quran'
     | '/sehri-iftar'
+    | '/settings'
     | '/api/announcements'
     | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -702,7 +713,6 @@ export interface FileRouteTypes {
     | '/_app/plan'
     | '/_app/quiz'
     | '/_app/reminders'
-    | '/_app/settings'
     | '/_app/support'
     | '/_app/tasbih'
     | '/_app/timetable'
@@ -718,6 +728,7 @@ export interface FileRouteTypes {
     | '/_app/admin/announcements'
     | '/_app/quran/$surah'
     | '/_app/sehri-iftar/$district'
+    | '/_app/settings/$section'
     | '/_auth/sign-in/$'
     | '/_auth/sign-up/$'
     | '/api/announcements/$id'
@@ -732,6 +743,7 @@ export interface FileRouteTypes {
     | '/_app/hadith/'
     | '/_app/quran/'
     | '/_app/sehri-iftar/'
+    | '/_app/settings/'
     | '/api/announcements/'
     | '/_app/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
@@ -948,13 +960,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRemindersRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/support': {
       id: '/_app/support'
       path: '/support'
@@ -1088,6 +1093,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSehriIftarDistrictRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/$section': {
+      id: '/_app/settings/$section'
+      path: '/settings/$section'
+      fullPath: '/settings/$section'
+      preLoaderRoute: typeof AppSettingsSectionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_auth/sign-in/$': {
       id: '/_auth/sign-in/$'
       path: '/sign-in/$'
@@ -1211,7 +1230,6 @@ interface AppRouteChildren {
   AppPlanRoute: typeof AppPlanRoute
   AppQuizRoute: typeof AppQuizRoute
   AppRemindersRoute: typeof AppRemindersRoute
-  AppSettingsRoute: typeof AppSettingsRoute
   AppSupportRoute: typeof AppSupportRoute
   AppTasbihRoute: typeof AppTasbihRoute
   AppTimetableRoute: typeof AppTimetableRoute
@@ -1220,10 +1238,12 @@ interface AppRouteChildren {
   AppAdminAnnouncementsRoute: typeof AppAdminAnnouncementsRoute
   AppQuranSurahRoute: typeof AppQuranSurahRoute
   AppSehriIftarDistrictRoute: typeof AppSehriIftarDistrictRoute
+  AppSettingsSectionRoute: typeof AppSettingsSectionRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppHadithIndexRoute: typeof AppHadithIndexRoute
   AppQuranIndexRoute: typeof AppQuranIndexRoute
   AppSehriIftarIndexRoute: typeof AppSehriIftarIndexRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppHadithEditionChapterRoute: typeof AppHadithEditionChapterRoute
   AppHadithEditionIndexRoute: typeof AppHadithEditionIndexRoute
 }
@@ -1236,7 +1256,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlanRoute: AppPlanRoute,
   AppQuizRoute: AppQuizRoute,
   AppRemindersRoute: AppRemindersRoute,
-  AppSettingsRoute: AppSettingsRoute,
   AppSupportRoute: AppSupportRoute,
   AppTasbihRoute: AppTasbihRoute,
   AppTimetableRoute: AppTimetableRoute,
@@ -1245,10 +1264,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminAnnouncementsRoute: AppAdminAnnouncementsRoute,
   AppQuranSurahRoute: AppQuranSurahRoute,
   AppSehriIftarDistrictRoute: AppSehriIftarDistrictRoute,
+  AppSettingsSectionRoute: AppSettingsSectionRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppHadithIndexRoute: AppHadithIndexRoute,
   AppQuranIndexRoute: AppQuranIndexRoute,
   AppSehriIftarIndexRoute: AppSehriIftarIndexRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppHadithEditionChapterRoute: AppHadithEditionChapterRoute,
   AppHadithEditionIndexRoute: AppHadithEditionIndexRoute,
 }
