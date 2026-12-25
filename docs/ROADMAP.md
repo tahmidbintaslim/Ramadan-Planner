@@ -1,28 +1,107 @@
-# Roadmap
+# Plan: Ramadan 1448
 
-## Phase 0 — Planning & Foundations
+The one plan for the whole project, written 25 December 2026. It replaces the old phase list. Day-to-day state is in
+[HANDOVER.md](HANDOVER.md); research is in [research/](research/2026-11-03-competitor-analysis.md).
 
-- Repo agent pack (AGENTS.md + .claude skills + docs)
-- Supabase project setup + RLS strategy
-- i18n scaffolding (BN default, EN)
+**Goal:** the Bengali Ramadan planner people trust and open every day. A planner, not a library: competitors already do
+content; few help someone get through the month. Free core, no ads, no login wall.
 
-## Phase 1 — MVP
+**Dates that do not move** (moon dates are estimates)
 
-- Auth (email + Google OAuth)
-- Dashboard + Daily Planner (trackers + journal)
-- Dynamic timing service (prayer/sehri/iftar) with caching
-- Pre-Ramadan checklist + Sleep Dhikr
-- Basic reminders (in-app) + ICS export
+| Date | What |
+| --- | --- |
+| 23-24 Jan 2027 | Shab-e-Barat: when people start preparing. **Public launch on 23 January** |
+| 8 Feb | Moon sighting evening; most installs come from now to day 5 |
+| 9 Feb | 1 Ramadan in Bangladesh (most likely) |
+| 28 Feb to 8 Mar | Odd nights of the last ten |
+| 10-11 Mar | Eid al-Fitr |
 
-## Phase 2 — V1
+## Where we stand, checked 25 December
 
-- Web push notifications (opt-in)
-- Google Calendar sync
-- Announcements system
-- Admin content seeding/editing flow
+- Web 1.0 is live. 2 accounts, 0 saved daily logs, 1 push subscriber: this is before launch, so there is no usage to learn from yet.
+- **Sign-in is broken in production.** The saved `CLERK_SECRET_KEY` contains a "…" character, so the shortened key shown on
+  screen was probably copied instead of the full one. Errors were still logged on 24 December.
+- **The database was unreachable from the site from 18 to 21 December** (713 failed reminder runs) and no alert reached anyone.
+  Fixed since, but the same failure in Ramadan would silently stop reminders.
+- Google, Facebook and Apple sign-in have no production credentials.
+- 30 daily texts are waiting for a scholar; the app shows a verified ayah instead.
 
-## Phase 3 — V1.5+
+## Releases (one pull request each)
 
-- Family mode
-- Offline-friendly PWA improvements
-- Advanced analytics and personalization
+### 1. Complete planner: 28 December
+
+Built in parallel by separate agents, then combined.
+
+| Work | Issue | Status |
+| --- | --- | --- |
+| Today and Timetable open with the times already there (under 2.5 s on a slow phone) | #55 | Being finished |
+| My Ramadan: 30-day progress, last ten nights, end-of-month recap | | Being finished |
+| Qibla compass; ±minute adjustment per prayer | | Being finished |
+| Quran offline, search, copy and share, repeat; dua search and favourites; tasbih ring | #56 | Being finished |
+| Settings as designed; tablet and desktop layouts | #54, #56 | Being finished |
+| Daily text review screen for admins | #33 | Ready |
+
+Done when: full test run green; reviewed by separate agents for security, accessibility and bugs; screenshots checked on
+phone, tablet and desktop, light and dark, bn and en; live site checked.
+
+### 2. Trust: 4 January
+
+- Sign-up, sign-in, sync and account deletion tested on the live site (needs the Clerk key).
+- Alerts when the site, the database or the reminder job fails; server error tracking that does not break the database.
+- Reminder job moved to the new address; every reminder type tested on a real phone.
+- Sehri and iftar compared with the Islamic Foundation table for all 64 districts.
+- Backup restore tested; security review; load test for the 8-13 February rush.
+
+### 3. Ramadan-ready: 17 January
+
+- "Waiting for the moon" state for 7-8 February, and a start date we can change without a new release.
+- Eid preparation and fitra (only with the official published rate).
+- Scholar-approved daily texts switched on.
+- Lighter Bengali font, sign-in code loaded only when needed, stricter script policy (per-request nonce).
+- Consistent icon set; search and share pages for "sehri iftar time" by district.
+
+### Beta 18-22 January, public launch 23 January
+
+20 to 30 real people use it for five days; fix what they hit. From 1 February only fixes ship.
+
+### During and after Ramadan
+
+Daily check of errors and reminders. Recap at Eid. Then watch, TV and Vision apps, decided on real usage.
+
+## Apps
+
+| Platform | Plan | Needs |
+| --- | --- | --- |
+| Install from the browser (all devices) | Works now; polish in release 1 | |
+| Android | Closed test starts by **5 January**: 14 days with 12 testers, then Google's review | Play Console, 12 testers |
+| iPhone, iPad | TestFlight by 10 January, submit by 17 January | Apple Developer account, the Mac |
+| Mac, Windows | Installers by 17 January | The Mac; signing certificates |
+| Claude, ChatGPT | `/mcp` server is live; submit to the directories after release 2 | Founder's accounts |
+
+## Only the founder can do these
+
+| By | What | Without it |
+| --- | --- | --- |
+| 27 Dec | Copy the full `sk_live` key from Clerk into Vercel (Production) | Nobody can sign in |
+| 30 Dec | Find a scholar for 30 texts, three duas and the Quran dua selection (#33, #34) | Daily texts stay hidden |
+| 2 Jan | Google sign-in credentials (Facebook and Apple can follow) | Email sign-in only |
+| 5 Jan | Play Console and 12 testers | Android misses Ramadan |
+| 8 Jan | Apple Developer account | iPhone app misses Ramadan |
+| 10 Jan | Stripe live, or launch without donations | Donations stay off |
+
+## Biggest risks
+
+1. **The scholar review is late.** Fallback: launch with the verified ayah only.
+2. **Store reviews run late.** Fallback: the installable web app is the launch product; the stores are extra.
+3. **Reminders fail quietly.** Release 2 exists for this; calendar export is the backup.
+4. **Too many features.** After release 3 nothing new is added before Eid.
+
+## Not now
+
+Paid tier, bKash and SSLCommerz, SMS alerts, family groups, AI chatbot, hadith library, quiz, books. Never: ads, selling data.
+
+## How we work
+
+Agents build separate parts at the same time, each in its own copy; one release pull request combines them; different agents
+review; then merge and check the live site. Connected tools: Supabase (data), Vercel (hosting, errors), Clerk (sign-in),
+Sentry (crashes), Figma (approved designs), GitHub (issues, checks).
