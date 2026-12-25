@@ -66,11 +66,12 @@ values (see `.github/workflows`). Never commit real keys.
 4. **App Store**: Apple Developer team, App Store Connect app, re-check the app in the simulator, signed build from a
    Mac, TestFlight (`docs/apps.md`).
 5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
+   Also `docs/quran-duas.md`: 51 duas chosen by ayah reference, hidden until approved (`quranDuas` in `src/config/features.ts`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
 7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
    migration, before the old host is ever removed.
 8. Engineering follow-ups: per-user ±minute adjustment of prayer times (needs reminders and ICS changed too),
-   loading Clerk only when needed, a lighter Bengali font, the tasbih bead ring, a
+   loading Clerk only when needed, a lighter Bengali font, a
    two-column desktop timetable, server-side Sentry.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.

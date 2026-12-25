@@ -584,7 +584,7 @@
     "totalIncrements": "আজ মোট গুনেছেন",
     "cyclesCompleted": "কতবার লক্ষ্য পূর্ণ হলো",
     "targetTitle": "লক্ষ্য",
-    "round": "{n} নম্বর বার",
+    "round": "দফা {n}",
     "undo": "একটি কমান",
     "undoReset": "রিসেট ফেরান",
     "vibrate": "গোনার সময় কাঁপবে",
@@ -885,7 +885,7 @@
       }
     },
     "search": "দোয়া খুঁজুন",
-    "favourites": "পছন্দের দোয়া",
+    "favourites": "পছন্দের",
     "favourite": "{title}: পছন্দের তালিকায় রাখুন",
     "copy": "{title}: কপি করুন",
     "share": "{title}: শেয়ার করুন",
