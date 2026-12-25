@@ -5,6 +5,8 @@ description: Add Google Calendar OAuth sync and ICS feed/export for Apple and ot
 
 # Skill Instructions
 
+Both syncs exist: extend `src/server/api/google-calendar.ts`, `src/server/api/ics.ts` and `src/server/integrations-impl.ts`.
+
 1. Google:
    - OAuth connect flow
    - Create calendar events + reminders
