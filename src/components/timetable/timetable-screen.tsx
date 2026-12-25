@@ -3,6 +3,7 @@
 import { ReportTimeLink } from "@/components/prayer/report-time-link";
 import { track } from "@/lib/track";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useClockWhen } from "@/components/prayer/use-prayer-phase";
 import { useCalcSource } from "@/components/prayer/use-calc-source";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
@@ -76,10 +77,10 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
     return d ? districtName(d, locale) : (stored?.label ?? null);
   }, [timetable, locale, district, stored]);
   const days = timetable?.days ?? [];
-  const todayISO = useMemo(
-    () => (timetable ? todayISOInZone(new Date(), timetable.timezone) : ""),
-    [timetable],
-  );
+  // Live, so the marked row moves at the place's midnight.
+  const zone = timetable?.timezone ?? BD_TIME_ZONE;
+  const now = useClockWhen((d) => todayISOInZone(d, zone), seed ? new Date(seed.now) : undefined);
+  const todayISO = timetable ? todayISOInZone(now, zone) : "";
   const activeDecade = decade ?? (timetable ? defaultDecade(days, todayISO) : 0);
   const range = dateRange(days);
   const duringRamadan = timetable ? isRamadanNow(days, todayISO) : false;

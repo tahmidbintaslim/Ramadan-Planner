@@ -8,6 +8,8 @@ import type { RamadanTimetable } from "@/lib/ramadan-timetable";
 import type { TimingData } from "@/types/database";
 
 export interface PlaceSeed {
+  /** The server's render time (ms), so date-dependent markup hydrates as it was sent. */
+  now: number;
   settings: PlaceSettings | null;
   answers: Record<string, TimingData | RamadanStatus | RamadanTimetable>;
 }

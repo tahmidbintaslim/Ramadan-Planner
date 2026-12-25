@@ -55,5 +55,5 @@ export async function placeSeed(request: Request, pathname: string, now = new Da
     clearTimeout(timer);
   }
   // A copy: an answer that arrives later must not change what this render saw.
-  return { settings, answers: { ...answers } };
+  return { now: now.getTime(), settings, answers: { ...answers } };
 }

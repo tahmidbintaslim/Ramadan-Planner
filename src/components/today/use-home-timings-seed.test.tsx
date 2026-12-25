@@ -14,6 +14,7 @@ const sylhet = locationFromDistrict(districtById("sylhet")!);
 const urls = homeRequestUrls(sylhet.tz, DAY, sylhet, calcRequestParams(sylhet));
 const times = (fajr: string) => ({ prayerTimes: { fajr }, timezone: "Asia/Dhaka", location: "x" });
 const seed = {
+  now: 0,
   settings: { place: sylhet, hijriAdjust: 0, clock: "12h" },
   answers: { [urls.today]: times("05:01"), [urls.tomorrow]: times("05:00"), [urls.ramadan]: { phase: "ramadan", currentDay: 12 } },
 } as unknown as PlaceSeed;

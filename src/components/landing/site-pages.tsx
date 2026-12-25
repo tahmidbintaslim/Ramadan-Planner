@@ -192,7 +192,7 @@ const longDate = (iso: string, locale: string) =>
   );
 
 // The policy text is in messages (privacy.*). Change PRIVACY_UPDATED whenever it changes.
-const PRIVACY_UPDATED = "2026-12-24";
+const PRIVACY_UPDATED = "2026-12-25";
 const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "recordings", "errors", "assistants", "processors", "rights", "contact"] as const;
 
 /** /privacy (#52): what is stored, where, and how to download or delete it. Linked from Settings and the footer. */

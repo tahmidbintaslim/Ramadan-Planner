@@ -37,7 +37,7 @@ describe("placeSeed", () => {
   });
 
   it("has nothing for /today without a cookie, and Dhaka for the homepage and the timetable", async () => {
-    expect(await placeSeed(request(null), "/today")).toEqual({ settings: null, answers: {} });
+    expect(await placeSeed(request(null), "/today")).toMatchObject({ settings: null, answers: {} });
     expect(Object.keys((await placeSeed(request(null), "/")).answers)).toHaveLength(3);
     expect(Object.keys((await placeSeed(request(null), "/timetable")).answers)).toEqual([timetableUrl("Asia/Dhaka", null, 0)]);
   });
