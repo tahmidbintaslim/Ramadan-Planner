@@ -74,7 +74,7 @@ export function DayGrid({ days, onOpen }: { days: readonly DaySummary[]; onOpen:
         })}
       </ol>
       <div className="rp-caption space-y-1 text-rp-muted">
-        <p>{t("legendOrder")}</p>
+        <p className="rp-measure">{t("legendOrder")}</p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="flex items-center gap-1.5">
             <Mark on /> {t("legendOn")}

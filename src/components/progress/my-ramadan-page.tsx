@@ -195,7 +195,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
     <Card>
       <CardHeader>
         <h2 className="rp-h2 text-rp-ink">{t("daysTitle")}</h2>
-        {readOnly ? null : <p className="rp-small text-rp-muted">{t("daysHint")}</p>}
+        {readOnly ? null : <p className="rp-small rp-measure text-rp-muted">{t("daysHint")}</p>}
       </CardHeader>
       <CardContent>
         <DayGrid days={days} onOpen={setOpenDay} />
