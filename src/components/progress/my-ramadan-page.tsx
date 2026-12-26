@@ -23,7 +23,8 @@ import { juzStart } from "@/lib/juz";
 import { KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam } from "@/lib/khatam";
 import { PAUSE_EVENT, PAUSE_KEY, parsePause, pausedDates, setPausedDate, writePause } from "@/lib/pause";
 import { lastReadHref } from "@/lib/quran-last-read";
-import { dateOfRoza, previousRamadan, recapOpen, type RamadanMonth, type RamadanSeason } from "@/lib/ramadan-month";
+import { GUEST_HISTORY_DAYS } from "@/lib/local-history";
+import { dateOfRoza, daysBetween, previousRamadan, recapOpen, type RamadanMonth, type RamadanSeason } from "@/lib/ramadan-month";
 import { cn } from "@/lib/utils";
 import { DayGrid } from "./day-grid";
 import { DaySheet, type AmalGroup } from "./day-sheet";
@@ -131,7 +132,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
 
   // ── Totals ──
   const lastISO = dateOfRoza(month, month.days);
-  const juz = Object.values(marks.khatam).filter((date) => date <= lastISO).length;
+  const juz = Object.values(marks.khatam).filter((date) => date >= month.startISO && date <= lastISO).length;
   const totals = totalsOf(days);
   const stats: Stat[] = [
     { key: "fasts", value: totals.fasts },
@@ -394,8 +395,10 @@ function LastRamadan({ month }: { month: RamadanMonth }) {
   const locale = useLocale() as Locale;
   const todayISO = useLocalTodayISO();
   const marks = useDeviceMarks(todayISO);
-  const { records } = useMonthRecords(month);
+  const { records, isGuest } = useMonthRecords(month);
   const season = useMemo<RamadanSeason>(() => ({ phase: "after", month, day: null, daysLeft: null }), [month]);
+  // A device drops old days, so a guest's totals would be too low once the first ones are gone.
+  if (isGuest && daysBetween(month.startISO, todayISO) >= GUEST_HISTORY_DAYS) return null;
   if (!records || !hasAnything(summarize(month, records, marks, todayISO))) return null;
   return (
     <details className="group" data-testid="last-ramadan">

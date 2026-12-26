@@ -27,6 +27,7 @@ import {
   listPrayerGoalsImpl,
   listRamadanLogsImpl,
   listReminderRulesImpl,
+  noteAmalImpl,
   saveDailyLogImpl,
   updatePlanTaskImpl,
   updatePrayerGoalImpl,
@@ -149,6 +150,42 @@ describe("daily logs", () => {
     await saveDailyLogImpl(USER, { day: 1, logDate: "2027-02-09", prayers: { fajr: true } });
     await saveDailyLogImpl(USER, { day: 30, logDate: "2027-03-12", prayers: { fajr: true } });
     expect([yearOf(1), yearOf(2), yearOf(3)]).toEqual([1448, 1448, 1448]);
+  });
+
+  it("the first days after Ramadan never touch roza 1, and do not show as the next one's", async () => {
+    m.prisma.dailyLog.findUnique.mockResolvedValue(null);
+    m.prisma.dailyLog.upsert.mockResolvedValue(row);
+    // 1 Shawwal 1448 on the Umm al-Qura calendar, and the day before it (the month can end a day early locally).
+    for (const logDate of ["2027-03-09", "2027-03-08"]) {
+      m.prisma.dailyLog.upsert.mockClear();
+      await saveDailyLogImpl(USER, { day: 1, logDate, prayers: { fajr: true } });
+      expect(m.prisma.dailyLog.upsert.mock.calls[0][0].where.userId_ramadanYear_day.ramadanYear, logDate).toBe(1449);
+    }
+    // That row is not roza 1 of the next Ramadan, nor of the list.
+    const shawwal = { ...row, day: 1, logDate: new Date("2027-03-09T00:00:00Z") };
+    m.prisma.dailyLog.findUnique.mockResolvedValue(shawwal);
+    await expect(getDailyLogImpl(USER, 1, "2028-01-28")).resolves.toEqual({ ok: true, data: null });
+    m.prisma.dailyLog.findMany.mockResolvedValue([shawwal]);
+    await expect(listRamadanLogsImpl(USER, "2028-02-10")).resolves.toEqual({ ok: true, data: [] });
+  });
+
+  it("noteAmal: adds or removes one title of the day's checklist", async () => {
+    m.prisma.dailyLog.findUnique.mockResolvedValue({ ...row, logDate: new Date("2027-02-11T00:00:00Z") });
+    m.prisma.dailyLog.upsert.mockResolvedValue(row);
+    const tick = { day: 3, logDate: "2027-02-11", clerkId: "user_alice" };
+    await noteAmalImpl(USER, { ...tick, title: "b", done: true });
+    await noteAmalImpl(USER, { ...tick, title: "a", done: false });
+    expect(m.prisma.dailyLog.upsert.mock.calls.map((c) => c[0].update.checklist)).toEqual([["a", "b"], []]);
+  });
+
+  it("noteAmal: a tick made in another account's session is refused before any query; a failed read never saves", async () => {
+    const tick = { day: 3, logDate: "2027-02-11", title: "b", done: true };
+    await expect(noteAmalImpl(USER, { ...tick, clerkId: "user_bob" })).resolves.toEqual({ ok: false, error: "unauthorized" });
+    await expect(noteAmalImpl(USER, { ...tick, day: 31, clerkId: "user_alice" })).resolves.toEqual({ ok: false, error: "invalid_input" });
+    expect(allCalls()).toHaveLength(0);
+    m.prisma.dailyLog.findUnique.mockRejectedValue(DB_ERROR);
+    await expect(noteAmalImpl(USER, { ...tick, clerkId: "user_alice" })).resolves.toEqual({ ok: false, error: "load_failed" });
+    expect(m.prisma.dailyLog.upsert).not.toHaveBeenCalled();
   });
 
   it("getDailyLog: without a date, uses today in the profile's time zone", async () => {

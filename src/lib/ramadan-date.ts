@@ -479,12 +479,17 @@ export function localRamadanStatus(todayISO: string, adjustment: number): Ramada
 /** Used when the Umm al-Qura calendar is unavailable in this runtime. */
 export const FALLBACK_RAMADAN_YEAR = 1448;
 
-const UMALQURA_MONTH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric" });
-const umalquraMonth = (at: Date) => Number(UMALQURA_MONTH.formatToParts(at).find((p) => p.type === "month")?.value);
+const UMALQURA = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric", day: "numeric" });
+const umalqura = (at: Date, type: "month" | "day") => Number(UMALQURA.formatToParts(at).find((p) => p.type === type)?.value);
 
-/** Whether a YYYY-MM-DD date is after this Hijri year's Ramadan (Shawwal to Dhul Hijjah). */
-export function afterRamadan(dateISO: string): boolean {
-    return !inRamadanWindow(dateISO) && umalquraMonth(new Date(`${dateISO}T12:00:00Z`)) > 9;
+/**
+ * Whether a "day 1" record of this date cannot be roza 1 of its Hijri year, because that is over: from mid-Ramadan to
+ * Dhul Hijjah. Mid-month, so that no moon-sighting offset at either end of Ramadan matters.
+ */
+export function pastRozaOne(dateISO: string): boolean {
+    const at = new Date(`${dateISO}T12:00:00Z`);
+    const month = umalqura(at, "month");
+    return month > 9 || (month === 9 && umalqura(at, "day") > 15);
 }
 
 /**
@@ -496,7 +501,7 @@ export function inRamadanWindow(dateISO: string): boolean {
     if (!m) return false;
     return [-1, 0, 1].some((shift) => {
         const at = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + shift, 12));
-        return umalquraMonth(at) === 9;
+        return umalqura(at, "month") === 9;
     });
 }
 

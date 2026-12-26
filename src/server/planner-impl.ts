@@ -5,11 +5,15 @@
 import "@tanstack/react-start/server-only";
 import type { z } from "zod";
 import { Prisma } from "@prisma/client";
+import { clerkIdToUuid } from "@/lib/auth/uuid";
+import { withAmal } from "@/lib/day-records";
+import { CHECKLIST_MAX_ITEMS } from "@/lib/planner-limits";
 import { prisma } from "@/lib/prisma";
 import { todayISOInZone } from "@/lib/prayer-phase";
-import { afterRamadan, hijriYearForDate, inRamadanWindow } from "@/lib/ramadan-date";
+import { hijriYearForDate, inRamadanWindow, pastRozaOne } from "@/lib/ramadan-date";
 import {
   daySchema,
+  noteAmalSchema,
   ramadanLogsSchema,
   saveDailyLogSchema,
   createGoalSchema,
@@ -115,8 +119,11 @@ async function resolveLogDate(userId: string, day: number, todayISO: string | un
       logDate = todayISOInZone(new Date(), DEFAULT_TIMEZONE);
     }
   }
-  return { logDate, ramadanYear: hijriYearForDate(logDate) + (day === 1 && afterRamadan(logDate) ? 1 : 0) };
+  return { logDate, ramadanYear: hijriYearForDate(logDate) + (day === 1 && pastRozaOne(logDate) ? 1 : 0) };
 }
+
+/** Whether a record of this day and date is of a Ramadan day: outside Ramadan the trackers use day 1 too. */
+const isRozaDate = (day: number, dateISO: string) => inRamadanWindow(dateISO) && !(day === 1 && pastRozaOne(dateISO));
 
 const parseCount = (s: string) => Math.max(0, Number.parseInt(s || "0", 10) || 0);
 
@@ -138,10 +145,10 @@ const EMPTY_LOG_FIELDS = {
  * as today's or carry into Ramadan. Inside Ramadan a day row is kept even if the date drifts (a cached day number
  * just after midnight), so nothing is wiped there.
  */
-export function isStaleLog(stored: Date | null | undefined, dateISO: string): boolean {
+export function isStaleLog(day: number, stored: Date | null | undefined, dateISO: string): boolean {
   if (!stored) return false;
   const storedISO = stored.toISOString().slice(0, 10);
-  return storedISO !== dateISO && !(inRamadanWindow(storedISO) && inRamadanWindow(dateISO));
+  return storedISO !== dateISO && !(isRozaDate(day, storedISO) && isRozaDate(day, dateISO));
 }
 
 async function upsertDailyLog(
@@ -175,7 +182,7 @@ async function upsertDailyLog(
       where,
       create: { userId, ramadanYear, day: payload.day, ...fresh },
       // A row left from another day (outside Ramadan every day maps to day 1) starts empty, not with old ticks.
-      update: existing && isStaleLog(existing.logDate, logDate) ? fresh : { ...sent, logDate: dateColumn(logDate) },
+      update: existing && isStaleLog(payload.day, existing.logDate, logDate) ? fresh : { ...sent, logDate: dateColumn(logDate) },
       select: dailyLogSelect,
     });
     return { ok: true, data: normalizeDailyLog(row) };
@@ -201,7 +208,7 @@ export async function getDailyLogImpl(
       where: { userId_ramadanYear_day: { userId, ramadanYear, day: parsed.data.day } },
       select: { ...dailyLogSelect, logDate: true },
     });
-    return { ok: true, data: row && !isStaleLog(row.logDate, logDate) ? normalizeDailyLog(row) : null };
+    return { ok: true, data: row && !isStaleLog(parsed.data.day, row.logDate, logDate) ? normalizeDailyLog(row) : null };
   } catch (error) {
     return fail("getDailyLog", error, "load_failed");
   }
@@ -223,10 +230,29 @@ export async function listRamadanLogsImpl(userId: string, date: string): Promise
       orderBy: { day: "asc" },
       select: { ...dailyLogSelect, logDate: true },
     });
-    return { ok: true, data: rows.filter((row) => row.day !== 1 || inRamadanWindow(isoDay(row.logDate) ?? "")).map(normalizeDailyLog) };
+    return { ok: true, data: rows.filter((row) => row.day !== 1 || isRozaDate(1, isoDay(row.logDate) ?? "")).map(normalizeDailyLog) };
   } catch (error) {
     return fail("listRamadanLogs", error, "load_failed");
   }
+}
+
+/**
+ * Adds a title to a day's checklist, or takes it out. The tick is sent from a queue, so the browser may have changed
+ * accounts since: `clerkId` is the account it was made in, and any other session is refused.
+ */
+export async function noteAmalImpl(userId: string, input: z.infer<typeof noteAmalSchema>): Promise<ActionResult<DailyLogDTO>> {
+  const parsed = noteAmalSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid_input" };
+  }
+  const { clerkId, day, logDate, title, done } = parsed.data;
+  if (clerkIdToUuid(clerkId) !== userId) return { ok: false, error: "unauthorized" };
+
+  // shortcut: two devices ticking in the same second can lose one entry, append in SQL if it matters.
+  const log = await getDailyLogImpl(userId, day, logDate);
+  if (!log.ok) return log;
+  const checklist = withAmal(log.data?.checklist ?? [], title, done).slice(-CHECKLIST_MAX_ITEMS);
+  return saveDailyLogImpl(userId, { day, logDate, checklist });
 }
 
 export async function saveDailyLogImpl(

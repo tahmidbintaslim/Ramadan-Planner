@@ -7,6 +7,7 @@ import type { RamadanSeason } from "@/lib/ramadan-month";
 import { writeGuestDay, readGuestDay, EMPTY_DAY } from "@/lib/day-records";
 import { setFast, parseFasts, FASTS_KEY } from "@/lib/fasts";
 import { PAUSE_KEY, parsePause } from "@/lib/pause";
+import { KHATAM_KEY } from "@/lib/khatam";
 
 const MONTH = { year: 1448, startISO: "2027-02-09", days: 30 };
 const state = vi.hoisted(() => ({
@@ -77,6 +78,12 @@ describe("MyRamadanPage during Ramadan", () => {
     expect(stat("amal")).toBe("1");
     expect(stat("journalDays")).toBeUndefined();
     expect(screen.queryByTestId("recap")).toBeNull();
+  });
+
+  it("counts only the juz finished in this Ramadan", () => {
+    localStorage.setItem(KHATAM_KEY, JSON.stringify({ 1: "2026-03-01", 2: "2027-02-10", 3: "2027-02-20" }));
+    show();
+    expect(stat("juz")).toBe("2");
   });
 
   it("fills in a missed prayer and fast of a past day", async () => {
@@ -160,6 +167,18 @@ describe("MyRamadanPage before Ramadan", () => {
     expect(screen.getByTestId("days-left")).toHaveTextContent("20 days until Ramadan");
     expect(screen.getByRole("link", { name: /Your amal list/ })).toHaveAttribute("href", "/plan");
     expect(screen.queryByTestId("day-grid")).toBeNull();
+    expect(screen.queryByTestId("last-ramadan")).toBeNull();
+  });
+
+  it("shows a guest last Ramadan only while the device still has all of it", () => {
+    state.season = { phase: "before", month: MONTH, day: null, daysLeft: 20 };
+    localStorage.setItem("rp_salah_2026-03-15", JSON.stringify({ fajr: true }));
+    state.today = "2026-06-10"; // within 120 days of roza 1
+    show();
+    expect(screen.getByTestId("last-ramadan")).toBeInTheDocument();
+    cleanup();
+    state.today = "2026-07-05"; // its first days are no longer kept: the totals would be too low
+    show();
     expect(screen.queryByTestId("last-ramadan")).toBeNull();
   });
 });
