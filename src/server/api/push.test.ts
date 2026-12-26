@@ -136,6 +136,29 @@ describe("POST /api/push/dispatch (manual / external)", () => {
 describe("dispatch outcomes", () => {
   const auth = { Authorization: `Bearer ${CRON}` };
 
+  it("in production each run reports to the Sentry cron monitor: ok, or error when the database fails", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response());
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("SENTRY_DSN", "https://pubkey@o1.ingest.us.sentry.io/42");
+    await handlePushDispatchGet(get(auth));
+    expect(fetchMock).not.toHaveBeenCalled(); // previews and local runs stay silent
+    vi.stubEnv("VERCEL_ENV", "production");
+    await handlePushDispatchGet(get());
+    expect(fetchMock).not.toHaveBeenCalled(); // so does an unauthorised call
+    await handlePushDispatchGet(get(auth));
+    m.prisma.userProfile.findMany.mockRejectedValue(new Error("Can't reach database server"));
+    await handlePushDispatchGet(get(auth));
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(
+      Array(2).fill("https://o1.ingest.us.sentry.io/api/42/cron/reminders/pubkey/"),
+    );
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).status)).toEqual(["ok", "error"]);
+    // Sentry being down never costs a reminder.
+    fetchMock.mockRejectedValue(new Error("down"));
+    m.prisma.userProfile.findMany.mockResolvedValue([]);
+    expect((await handlePushDispatchGet(get(auth))).status).toBe(200);
+    vi.unstubAllGlobals();
+  });
+
   it("500 'Push config missing' without VAPID config (after auth)", async () => {
     vi.stubEnv("VITE_VAPID_PUBLIC_KEY", "");
     const res = await handlePushDispatchGet(get(auth));

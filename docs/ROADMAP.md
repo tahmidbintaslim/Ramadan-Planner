@@ -34,12 +34,12 @@ Built in parallel by separate agents, then combined.
 
 | Work | Issue | Status |
 | --- | --- | --- |
-| Today and Timetable open with the times already there (under 2.5 s on a slow phone) | #55 | Done, in review |
-| My Ramadan: 30-day progress, last ten nights, end-of-month recap | | Done, in review |
-| Qibla compass; ±minute adjustment per prayer | | Done, in review |
-| Quran offline, search, copy and share, repeat; dua search and favourites; tasbih ring | #56 | Done, in review |
-| Settings as designed; tablet and desktop layouts | #54, #56 | Done, in review |
-| Daily text review screen for admins | #33 | Done, in review |
+| Today and Timetable open with the times already there (under 2.5 s on a slow phone) | #55 | Live 26 December |
+| My Ramadan: 30-day progress, last ten nights, end-of-month recap | | Live 26 December |
+| Qibla compass; ±minute adjustment per prayer | | Live 26 December |
+| Quran offline, search, copy and share, repeat; dua search and favourites; tasbih ring | #56 | Live 26 December |
+| Settings as designed; tablet and desktop layouts | #54, #56 | Live 26 December |
+| Daily text review screen for admins | #33 | Live 26 December |
 
 Done when: full test run green; reviewed by separate agents for security, accessibility and bugs; screenshots checked on
 phone, tablet and desktop, light and dark, bn and en; live site checked.
@@ -47,11 +47,13 @@ phone, tablet and desktop, light and dark, bn and en; live site checked.
 ### 2. Trust: 4 January
 
 - Sign-up, sign-in, sync and account deletion tested on the live site (needs the Clerk key).
-- Move a guest's earlier records into the account at first sign-in (today they stay on the device and sign-out removes them).
-- Alerts when the site, the database or the reminder job fails; server error tracking that does not break the database.
-- Reminder job moved to the new address; every reminder type tested on a real phone.
-- Sehri and iftar compared with the Islamic Foundation table for all 64 districts.
-- Backup restore tested; security review; load test for the 8-13 February rush.
+- Move a guest's earlier records into the account at first sign-in. **Done, in review.** To check with a real account.
+- Alerts when the site, the database or the reminder job fails; server error tracking that does not break the database. **Done, in review.**
+- Reminder job moved to the new address: migration 015 is written and **waits for the founder's OK**. Every reminder type tested on a
+  real phone (needs the Clerk key).
+- Sehri and iftar compared with the Islamic Foundation table for all 64 districts. **Done 26 December:** all 1,920 days match on the live site.
+- Backups: the database is on Supabase's free plan. **Founder decision** before real users arrive.
+- Load test. **Done 26 December** on one local server: 145 requests a second, none failed, memory steady.
 
 ### 3. Ramadan-ready: 17 January
 

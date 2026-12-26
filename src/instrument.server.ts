@@ -1,28 +1,36 @@
-// Sentry on the server. Not loaded for now: the sentryTanstackStart Vite plugin that bundled this file into the
-// Nitro build also made pg ignore DATABASE_URL and connect to 127.0.0.1:5432, so every database call failed in
-// production from Dec 18, 2026. Re-add the plugin only with a build check that the server reaches DATABASE_URL's
-// host. Off unless SENTRY_DSN is set.
-import * as Sentry from "@sentry/tanstackstart-react";
+// Server errors to Sentry, started from src/server/nitro-plugin.ts. Errors only, no automatic instrumentation: the
+// sentryTanstackStart Vite plugin made pg ignore DATABASE_URL, so every database call failed in production from
+// 18 to 21 December 2026. Do not add it, or Sentry's default integrations, back.
+import { captureConsoleIntegration, init, type ErrorEvent } from "@sentry/tanstackstart-react";
 
-const dsn = process.env.SENTRY_DSN;
-if (dsn) {
-  Sentry.init({
-    dsn,
-    environment: process.env.VERCEL_ENV || process.env.NODE_ENV,
-    tracesSampleRate: 0.1,
-    // SDK v11 collects bodies, headers, cookies, user info and query data by default. Planner data (journal,
-    // duas, prayer logs) is personal and religious, so keep events to the error, its stack and the route.
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: false,
-      httpBodies: [],
-      urlQueryParams: false,
-      databaseQueryData: false,
-      stackFrameVariables: false,
-      genAI: { inputs: false, outputs: false },
+/** Prisma prints the query, with what the person wrote in it, above its last line: only that line leaves. */
+const lastLine = (text: string) => text.trim().split("\n").at(-1)!.trim();
+
+/** Planner data (journal, duas, prayers) is personal: an event keeps the error's last line, its stack and the release. */
+export function scrubEvent(event: ErrorEvent): ErrorEvent {
+  return {
+    ...event,
+    ...(event.message ? { message: lastLine(event.message) } : {}),
+    exception: event.exception && {
+      values: event.exception.values?.map((x) => ({ ...x, ...(x.value ? { value: lastLine(x.value) } : {}) })),
     },
-    // console.warn/error (e.g. the error-mask middleware's log) as Sentry Logs.
-    integrations: [Sentry.consoleLoggingIntegration({ levels: ["warn", "error"] })],
+    logentry: undefined,
+    extra: undefined,
+    request: undefined,
+    user: undefined,
+    breadcrumbs: undefined,
+  };
+}
+
+export function startServerMonitoring(): void {
+  const dsn = process.env.SENTRY_DSN || process.env.VITE_SENTRY_DSN;
+  if (!dsn || process.env.VERCEL_ENV !== "production") return;
+  init({
+    dsn,
+    environment: "production",
+    defaultIntegrations: false,
+    // Handlers catch their errors and log them with console.error: each becomes an event.
+    integrations: [captureConsoleIntegration({ levels: ["error"] })],
+    beforeSend: scrubEvent,
   });
 }
