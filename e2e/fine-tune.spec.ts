@@ -28,7 +28,7 @@ test("an adjustment shows on Today, the timetable, the offline page and Auto Nig
   await context.route(/\/api\/ramadan\?/, answer({ phase: "ramadan", currentDay: 12 }));
   await page.clock.setFixedTime(new Date("2027-02-20T12:00:00+06:00"));
 
-  await visit(page, "/settings");
+  await visit(page, "/settings/prayer-times");
   const row = page.getByTestId("fine-tune-row");
   await expect(row).toContainText("Published times");
   await row.click();
@@ -70,7 +70,7 @@ test("an adjustment shows on Today, the timetable, the offline page and Auto Nig
   expect(urls.filter((u) => /maghrib|adjust/.test(u))).toEqual([]);
 
   // Offline too: the published times are saved, so another step needs no request.
-  await visit(page, "/settings");
+  await visit(page, "/settings/prayer-times");
   await row.click();
   await sheet.getByRole("button", { name: "Reset" }).click();
   await expect(maghrib).toContainText("5:58 PM");
@@ -85,7 +85,7 @@ test("an adjustment shows on Today, the timetable, the offline page and Auto Nig
 test("nothing overflows in the sheet at 320 px and 150% text", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("ramadan-planner-font-size", "150"));
   await page.setViewportSize({ width: 320, height: 700 });
-  await visit(page, "/settings");
+  await visit(page, "/settings/prayer-times");
   await page.getByTestId("fine-tune-row").click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
