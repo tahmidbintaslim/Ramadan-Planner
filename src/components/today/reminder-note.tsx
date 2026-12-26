@@ -12,7 +12,7 @@ export function ReminderNote() {
   if (allowed && !isGuest) return null;
   return (
     <Link href={REMINDERS_HREF} data-testid="reminder-note" className="rp-caption rp-measure flex min-h-11 items-center text-rp-accent">
-      {allowed ? t("guestNotifyBody") : `${t("pushOffTitle")}. ${t("pushOffBody")}`}
+      {allowed ? t("guestNotifyBody") : `${t("pushOffTitle")} · ${t("pushOffBody")}`}
     </Link>
   );
 }

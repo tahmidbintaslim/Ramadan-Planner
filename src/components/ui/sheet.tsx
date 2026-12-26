@@ -47,22 +47,12 @@ function SheetOverlay({
   )
 }
 
-function SheetContent({
-  className,
-  children,
-  side = "right",
-  showCloseButton = true,
-  animateExit = true,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "top" | "right" | "bottom" | "left"
-  showCloseButton?: boolean
-  animateExit?: boolean
-}) {
-  const tCommon = useTranslations("common")
-  const backClose = React.useRef<HTMLButtonElement>(null)
-  // Android's back button or gesture closes the open sheet instead of leaving the page (CloseWatcher: Chrome
-  // and Android WebView; elsewhere back navigates as before). This component is mounted only while open.
+/**
+ * Android's back button or gesture closes the open sheet instead of leaving the page (CloseWatcher: Chrome and Android
+ * WebView; elsewhere back navigates as before). Inside the portal, so it is mounted only while the sheet is open.
+ */
+function BackClose() {
+  const button = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher
     if (!Watcher) return
@@ -72,9 +62,28 @@ function SheetContent({
     } catch {
       return // not allowed without a user activation
     }
-    watcher.onclose = () => backClose.current?.click()
+    watcher.onclose = () => button.current?.click()
     return () => watcher.destroy()
   }, [])
+  return <SheetPrimitive.Close ref={button} tabIndex={-1} aria-hidden="true" className="hidden" />
+}
+
+function SheetContent({
+  className,
+  children,
+  side = "right",
+  showCloseButton = true,
+  animateExit = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  side?: "top" | "right" | "bottom" | "left"
+  showCloseButton?: boolean
+  animateExit?: boolean
+}) {
+  const tCommon = useTranslations("common")
+  const opener = React.useRef<Element | null>(null)
 
   return (
     <SheetPortal>
@@ -94,10 +103,22 @@ function SheetContent({
             "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
           className
         )}
+        // Focus goes back to what opened the sheet (WCAG 2.4.3): Radix alone does that only for its own Trigger.
+        onOpenAutoFocus={(e) => {
+          opener.current = document.activeElement
+          onOpenAutoFocus?.(e)
+        }}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e)
+          const el = opener.current
+          if (e.defaultPrevented || !(el instanceof HTMLElement) || el === document.body || !el.isConnected) return
+          e.preventDefault()
+          el.focus()
+        }}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close ref={backClose} tabIndex={-1} aria-hidden="true" className="hidden" />
+        <BackClose />
         {showCloseButton && (
           <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-2 right-2 flex size-12 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
             <XIcon className="size-4" />

@@ -90,6 +90,13 @@ left for after launch, because it needs sign-in tested by hand.
 - **Needs the founder or a scholar:** #33 (migrations 013 and 014 are live since 25 December 2026: review columns, and only approved rows readable from
   outside; the texts themselves need review), #34 (review
   of the daily texts at `/admin/daily-content`; then turn on `dailyContent` in `src/config/features.ts`).
+- **Hidden until a scholar answers:**
+  - The sehri niyyah (`niyyah` in `src/config/features.ts`).
+  - The Bengali meaning of 44 ayahs that are damaged in the publisher's own file (Tanzil `bn.bengali`); `shownBengali` in
+    `src/lib/quran-text.ts` shows a note instead, and the Arabic and English stay. They need a correct source: 2:230 3:33 3:97 3:125 5:9
+    5:64 6:83 6:151 9:28 9:86 10:83 11:40 12:76 13:4 16:5 16:7 16:44 17:59 17:111 18:95 20:59 20:96 22:3 22:41 23:68 23:71 23:88
+    24:55 24:60 26:211 27:19 27:64 28:40 28:46 28:71 30:18 40:3 46:15 47:4 51:34 52:48 59:23 65:6 82:19.
+  - The Quran duas (`docs/quran-duas.md`). Two of them are damaged ayahs too, so correct those before turning the group on.
 - **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. `/quran` and
   `/quran/N` open `public/offline-quran.html`, which reads the surahs kept by `src/lib/quran-offline.ts` (Cache Storage
   `rp-quran-v1`: every opened surah, or all 114 from the Quran page). Neither page holds anything about an account, and page

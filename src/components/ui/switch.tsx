@@ -26,7 +26,7 @@ export function Switch({
         aria-hidden
         className={cn(
           "relative h-[31px] w-[51px] rounded-rp-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-rp-focus group-focus-visible:ring-offset-2",
-          checked ? "bg-rp-accent" : "bg-rp-rule",
+          checked ? "bg-rp-accent" : "bg-rp-input",
         )}
       >
         <span

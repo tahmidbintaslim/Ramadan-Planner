@@ -165,7 +165,7 @@ export function TasbihContent() {
         <span className="relative flex aspect-square w-full max-w-[300px] flex-col items-center justify-center gap-1">
           <BeadRing {...ring} />
           <span className="rp-overline text-rp-muted">{tTasbih("currentCount")}</span>
-          <span className="rp-display-l tabular-nums text-rp-accent" aria-live="polite">
+          <span className="rp-display-l tabular-nums text-rp-accent">
             {num(count)}
           </span>
           <span className="rp-small max-w-[60%] text-rp-muted">
@@ -177,6 +177,11 @@ export function TasbihContent() {
           {reached ? tTasbih("targetReached") : tTasbih("tapHint")}
         </span>
       </button>
+
+      {/* Outside the button, whose children have no roles of their own; only a finished round, not each count. */}
+      <p role="status" className="sr-only">
+        {reached ? tTasbih("targetReached") : ""}
+      </p>
 
       <div className="flex flex-wrap justify-center gap-2">
         <Button type="button" variant="soft" disabled={count === 0 && !beforeReset} onClick={undo}>
@@ -204,7 +209,7 @@ export function TasbihContent() {
               autoComplete="off"
               value={targetInput}
               onChange={(e) => setTargetInput(e.target.value)}
-              className={cn(fieldClass, "h-11 min-w-0 flex-1 text-end sm:w-24 sm:flex-none")}
+              className={cn(fieldClass, "h-11 min-w-24 flex-1 text-end sm:w-24 sm:flex-none")}
             />
             <Button type="button" variant="soft" onClick={applyTargetInput}>
               {tTasbih("applyTarget")}

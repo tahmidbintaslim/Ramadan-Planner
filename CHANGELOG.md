@@ -39,6 +39,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 
 ### Everyone
 - Works fully as a guest, with data kept on the device; an optional account keeps it across devices.
+- Usable by keyboard and screen reader, and with text at 150%.
 - Bengali first, with English; light and dark; installable, and without a connection the times saved
   for your place still show.
 - Session recordings on the public pages only with your permission (cookie banner), changeable on the privacy page.

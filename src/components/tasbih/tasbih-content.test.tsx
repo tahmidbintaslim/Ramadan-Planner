@@ -48,7 +48,7 @@ describe("tasbih counter", () => {
     render(<WithIntl locale="en"><TasbihContent /></WithIntl>);
     tap(1);
     expect(stored()).toEqual({ count: 33, target: 33, autoEnabled: false, totalIncrements: 66, completedCycles: 2 });
-    expect(screen.getByText("Target reached. Alhamdulillah.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Target reached. Alhamdulillah.");
     expect(document.querySelectorAll("[data-filled=true]")).toHaveLength(33);
   });
 

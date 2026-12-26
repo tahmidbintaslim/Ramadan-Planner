@@ -271,7 +271,7 @@ export function QuranSurahList({ initialSurahs = [], initialQuery = "", onQuery 
                   {formatLocalizedNumber(surah.surahNo, locale)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="rp-row block truncate text-rp-ink">
+                  <span className="rp-row block break-words text-rp-ink">
                     <span className="sr-only">{formatLocalizedNumber(surah.surahNo, locale)}. </span>
                     {surahName(surah, locale)}
                   </span>

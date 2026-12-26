@@ -345,7 +345,7 @@ export function LocationPickerFields({ picker, className }: { picker: LocationPi
         </ul>
         {searchable ? (
           <p role="status" aria-live="polite" className="sr-only">
-            {cityStatus === "loading" ? t("citySearching") : ""}
+            {cityStatus === "loading" ? t("citySearching") : cityStatus !== "ready" && cityStatus !== "idle" ? t("cityError") : cityStatus === "ready" && suggestions.length === districtCount ? t("cityNone") : ""}
           </p>
         ) : null}
         {/* Always in the DOM so screen readers announce the message when it appears. */}
