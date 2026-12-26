@@ -17,6 +17,7 @@ const show = () => render(<WithIntl locale="en"><GuestImportCard /></WithIntl>);
 const card = () => screen.queryByTestId("guest-import");
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   localStorage.setItem("rp_plan_tasks", JSON.stringify([{ id: "a", title: "Charity", isDone: false, dueDate: null, sortOrder: 0 }]));
   m.auth = { isGuest: false, loading: false };
 });
@@ -46,10 +47,14 @@ it("'Not now' closes it for good and moves nothing", () => {
   expect(m.importGuestRecords).not.toHaveBeenCalled();
 });
 
-it("says so when not everything was added, and can try again", async () => {
+it("says so when not everything was added, after the reload too, and can try again", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   m.importGuestRecords.mockResolvedValue(false);
   show();
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(await screen.findByText(/Not everything was added/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
+  cleanup();
+  show();
+  expect(await screen.findByText(/Not everything was added/)).toBeInTheDocument();
 });

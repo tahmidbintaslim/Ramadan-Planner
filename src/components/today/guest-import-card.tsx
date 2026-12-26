@@ -9,12 +9,29 @@ import { previousRamadan } from "@/lib/ramadan-month";
 
 /** "Not now". Personal like the records themselves: signing out clears both. */
 const DISMISSED_KEY = "rp_guest_import_dismissed";
+/** Carries "not everything was added" over the reload. */
+const FAILED_KEY = "rp_guest_import_failed";
 const subscribeNoop = () => () => {};
 const wasDismissed = () => {
   try {
     return localStorage.getItem(DISMISSED_KEY) === "1";
   } catch {
     return true;
+  }
+};
+
+function store(area: "localStorage" | "sessionStorage", key: string) {
+  try {
+    window[area].setItem(key, "1");
+  } catch {
+    // Storage blocked: asked again next time.
+  }
+}
+const hadFailed = () => {
+  try {
+    return sessionStorage.getItem(FAILED_KEY) === "1";
+  } catch {
+    return false;
   }
 };
 
@@ -34,17 +51,19 @@ function Card({ months }: { months: Parameters<typeof importGuestRecords>[0] }) 
   const t = useTranslations("guestImport");
   const todayISO = useLocalTodayISO();
   const offer = useSyncExternalStore(subscribeNoop, () => !wasDismissed() && hasGuestRecords(months, todayISO), () => false);
+  const failedBefore = useSyncExternalStore(subscribeNoop, hadFailed, () => false);
   const [state, setState] = useState<"idle" | "busy" | "failed" | "closed">("idle");
-  if (state === "closed" || (state === "idle" && !offer)) return null;
+  if (state === "closed" || (state !== "busy" && !offer)) return null;
   const busy = state === "busy";
+  const failed = !busy && (state === "failed" || failedBefore);
   return (
     <section aria-labelledby="guest-import-title" data-testid="guest-import" className="mb-4 flex flex-col gap-3 rounded-rp-md bg-rp-accent-tint p-4">
       <h2 id="guest-import-title" className="rp-row font-semibold text-rp-ink">
         {t("title")}
       </h2>
       <p className="rp-small rp-measure text-rp-ink">{t("body")}</p>
-      <p role="status" className={state === "failed" ? "rp-small rp-measure font-semibold text-rp-ink" : "sr-only"}>
-        {busy ? t("adding") : state === "failed" ? t("failed") : ""}
+      <p role="status" className={failed ? "rp-small rp-measure font-semibold text-rp-ink" : "sr-only"}>
+        {busy ? t("adding") : failed ? t("failed") : ""}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -53,8 +72,10 @@ function Card({ months }: { months: Parameters<typeof importGuestRecords>[0] }) 
           onClick={async () => {
             if (busy) return;
             setState("busy");
-            // Every screen has already loaded the account without these records: start again from the full one.
-            if (await importGuestRecords(months, todayISO).catch(() => false)) window.location.reload();
+            const all = await importGuestRecords(months, todayISO).catch(() => false);
+            store(all ? "localStorage" : "sessionStorage", all ? DISMISSED_KEY : FAILED_KEY);
+            // The screens hold the account as it was before: saving from them would undo what was just added.
+            if (all || navigator.onLine) window.location.reload();
             else setState("failed");
           }}
         >
@@ -65,11 +86,7 @@ function Card({ months }: { months: Parameters<typeof importGuestRecords>[0] }) 
             type="button"
             variant="quiet"
             onClick={() => {
-              try {
-                localStorage.setItem(DISMISSED_KEY, "1");
-              } catch {
-                // Asked again next time.
-              }
+              store("localStorage", DISMISSED_KEY);
               setState("closed");
             }}
           >

@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   createReminderRuleAction: vi.fn(),
 }));
 vi.mock("@/actions/planner", () => m);
+import { migrateGuestPlanList } from "./guest-plan";
 import { hasGuestRecords, importGuestRecords } from "./guest-import";
 
 const month: RamadanMonth = { year: 1448, startISO: "2027-02-09", days: 30 };
@@ -55,9 +56,46 @@ describe("guest records at first sign-in", () => {
       logDate: "2027-02-10",
       prayers: { isha: true, fajr: true, asr: true },
       checklist: ["যিকির", "দান"],
-      journal: { reflection: "account", myDua: "device dua" },
+      journal: { reflection: "account\n\ndevice", myDua: "device dua" },
     });
     expect(hasGuestRecords([month], today)).toBe(false);
+  });
+
+  it("deletes nothing the account did not take: a second reading place, a journal too long to join", async () => {
+    put("rp_quran_2027-02-10", { para: "3", surah: "", ayah: "", pages: "" });
+    put("rp_journal_2027-02-10", { reflection: "x".repeat(4000), myDua: "" });
+    put("rp_salah_2027-02-10", { fajr: true });
+    m.getDailyLogAction.mockResolvedValue(
+      ok({ prayers: {}, quran: { para: "", surah: "2", ayah: "", pages: "" }, checklist: [], journal: { reflection: "y".repeat(4000), myDua: "" } }),
+    );
+    expect(await importGuestRecords([month], today)).toBe(false);
+    expect(m.saveDailyLogAction).toHaveBeenCalledExactlyOnceWith({ day: 2, logDate: "2027-02-10", prayers: { fajr: true } });
+    expect(localStorage.getItem("rp_salah_2027-02-10")).toBeNull();
+    expect(localStorage.getItem("rp_quran_2027-02-10")).not.toBeNull();
+    expect(localStorage.getItem("rp_journal_2027-02-10")).not.toBeNull();
+  });
+
+  it("a second try after a lost answer does not join the same journal text twice", async () => {
+    put("rp_journal_2027-02-10", { reflection: "device", myDua: "" });
+    m.getDailyLogAction.mockResolvedValue(ok({ prayers: {}, quran: {}, checklist: [], journal: { reflection: "account\n\ndevice", myDua: "" } }));
+    expect(await importGuestRecords([month], today)).toBe(true);
+    expect(m.saveDailyLogAction.mock.calls[0][0].journal.reflection).toBe("account\n\ndevice");
+  });
+
+  it("two runs at once add everything once, and an old dated list does not come back", async () => {
+    put("rp_plan_tasks", [{ id: "a", title: "দান", isDone: false, dueDate: null, sortOrder: 0 }]);
+    put("rp_plan_tasks_2027-02-11", [{ id: "a", title: "দান" }]);
+    await Promise.all([importGuestRecords([month], today), importGuestRecords([month], today)]);
+    expect(m.createPlanTaskAction).toHaveBeenCalledOnce();
+    expect(migrateGuestPlanList("plan_tasks")).toBe(false);
+  });
+
+  it("a goal ticked today on the device stays ticked today", async () => {
+    put("rp_plan_goals", [{ id: "g", title: "দরুদ", targetCount: 1, targetUnit: "times", isCompleted: true, sortOrder: 0 }]);
+    put("rp_plan_item_meta_v1", { g: { doneOn: today }, s: { window: "iftar", doneOn: "2027-02-10" } });
+    m.listPrayerGoalsAction.mockResolvedValue(ok([{ id: "s", title: "দরুদ", targetCount: 1, targetUnit: "times", isCompleted: true, sortOrder: 0 }]));
+    await importGuestRecords([month], today);
+    expect(JSON.parse(localStorage.getItem("rp_plan_item_meta_v1")!).s).toEqual({ window: "iftar", doneOn: today });
   });
 
   it("outside Ramadan today's entry is saved as day 1, as the trackers do", async () => {
@@ -97,7 +135,7 @@ describe("guest records at first sign-in", () => {
     expect(await importGuestRecords([month], today)).toBe(false);
     expect(localStorage.getItem("rp_salah_2027-02-10")).toBeNull();
     expect(localStorage.getItem("rp_salah_2027-02-11")).not.toBeNull();
-    expect(localStorage.getItem("rp_plan_tasks")).not.toBeNull();
+    expect(localStorage.getItem("rp_plan_tasks")).toContain("দান");
     expect(m.createPlanTaskAction).not.toHaveBeenCalled();
   });
 });

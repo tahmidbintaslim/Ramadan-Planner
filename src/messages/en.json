@@ -833,7 +833,7 @@
     },
     "guestImport": {
         "title": "Add this device's records to your account?",
-        "body": "What you kept here before signing in: amal, prayers, Quran, journal and reminders. Nothing already in your account changes.",
+        "body": "What you kept here before signing in: amal, prayers, Quran, journal and reminders. Nothing already in your account is removed.",
         "add": "Add",
         "adding": "Adding…",
         "later": "Not now",
