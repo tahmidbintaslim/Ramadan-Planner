@@ -370,7 +370,17 @@
         "deleteAccountTitle": "Delete your account?",
         "deleteAccountBody": "This permanently deletes your account and everything saved with it: your amal plan, prayer and Quran tracking, journal, reminders and calendar links. It can't be undone. Download your data first if you want a copy.",
         "deleteAccountConfirm": "Delete permanently",
-        "deleteFailed": "Your account couldn't be fully deleted. Please try again, or email us."
+        "deleteFailed": "Your account couldn't be fully deleted. Please try again, or email us.",
+        "remindersOn": "{count} on",
+        "off": "Off",
+        "connections": "Calendar and notifications",
+        "about": "About the app",
+        "version": "Version",
+        "versionLine": "{appName} · Version {version}",
+        "contact": "Contact",
+        "features": "What's in the app",
+        "terms": "Terms of use",
+        "back": "Back to Settings"
     },
     "announcements": {
         "title": "Announcements",

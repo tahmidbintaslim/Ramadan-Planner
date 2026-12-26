@@ -13,9 +13,9 @@ test("method, Asr and Hijri adjustment are saved and sent with the timings reque
   });
   await page.route("**/api/ramadan?*", (r) => r.fulfill({ json: { phase: "pre-ramadan", currentDay: null } }));
 
-  await visit(page, "/settings");
+  await visit(page, "/settings/prayer-times");
   const card = page.getByTestId("location-prayer-card");
-  await expect(card.getByText("Location & prayer times")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Location & prayer times" })).toBeVisible();
   await expect(card.getByTestId("calc-method-value")).toHaveText("Karachi");
   await expect(card.getByTestId("calc-asr").getByRole("button", { name: "Hanafi" })).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByText("Times from AlAdhan")).toBeVisible();
@@ -50,7 +50,7 @@ for (const appLocale of ["en", "bn"] as const) {
       test(`calculation method stays readable at ${scale}%`, async ({ page }) => {
         await page.addInitScript((fontScale) => localStorage.setItem("ramadan-planner-font-size", String(fontScale)), scale);
         await page.setViewportSize({ width: 320, height: 844 });
-        await visit(page, "/settings");
+        await visit(page, "/settings/prayer-times");
         const value = page.getByTestId("calc-method-value");
         await expect(value).toBeVisible();
         const row = value.locator("..");

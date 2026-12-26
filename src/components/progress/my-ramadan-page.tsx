@@ -196,7 +196,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
     <Card>
       <CardHeader>
         <h2 className="rp-h2 text-rp-ink">{t("daysTitle")}</h2>
-        {readOnly ? null : <p className="rp-small text-rp-muted">{t("daysHint")}</p>}
+        {readOnly ? null : <p className="rp-small rp-measure text-rp-muted">{t("daysHint")}</p>}
       </CardHeader>
       <CardContent>
         <DayGrid days={days} onOpen={setOpenDay} />
@@ -237,7 +237,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
       {during ? (
         <Card data-testid="progress-quran">
           <CardHeader className="gap-3">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <h2 className="rp-h2 text-rp-ink">{tKhatam("title")}</h2>
               <span className="rp-small shrink-0 tabular-nums text-rp-muted">{tKhatam("count", { done: n(khatam.done), total: n(30) })}</span>
             </div>

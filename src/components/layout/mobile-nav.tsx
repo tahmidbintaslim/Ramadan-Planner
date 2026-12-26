@@ -33,7 +33,8 @@ function TabContent({ icon: Icon, label }: { icon: NavItem["icon"]; label: strin
   return (
     <>
       <Icon size={24} strokeWidth={LUCIDE_STROKE} />
-      <span className="rp-caption leading-none whitespace-nowrap">{label}</span>
+      {/* Five labels share the bar, so they stop growing where they would touch. */}
+      <span className="rp-caption text-[min(0.8125rem,4.2vw)]! leading-none whitespace-nowrap">{label}</span>
     </>
   );
 }

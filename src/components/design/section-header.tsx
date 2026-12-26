@@ -27,7 +27,7 @@ function SectionHeader({
       {action ? (
         <div
           data-slot="section-header-action"
-          className="rp-callout font-medium text-rp-accent [&_a]:-my-2.5 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:text-rp-accent [&_button]:text-rp-accent"
+          className="rp-callout shrink-0 font-medium text-rp-accent [&_a]:-my-2.5 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:text-rp-accent [&_button]:text-rp-accent"
         >
           {action}
         </div>

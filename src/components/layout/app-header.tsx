@@ -94,8 +94,8 @@ export function AppHeader() {
 
   return (
     <header>
-      {/* Compact / medium nav header. */}
-      <div className="flex min-h-14 items-center pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
+      {/* Compact / medium nav header; 688 = the 640 reading column plus its margins, so both share their edges. */}
+      <div className="mx-auto flex min-h-14 max-w-[688px] items-center pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Reserve the date line before mount so the layout does not shift. */}
           <p className="rp-caption min-h-5 truncate text-rp-muted" data-testid="header-date">

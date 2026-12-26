@@ -16,7 +16,7 @@ export interface TimetableRowLabels {
 }
 
 /** Shared by the rows and the column header. */
-export const TIMETABLE_GRID = "grid-cols-[36px_minmax(0,1fr)_3.5rem_3.5rem]";
+export const TIMETABLE_GRID = "grid-cols-[max(36px,min(2.25rem,15vw))_minmax(0,1fr)_min(3.5rem,17vw)_min(3.5rem,17vw)]";
 
 /** One roza: round number badge, date and weekday, then the sehri and iftar times. */
 export function TimetableRow({
@@ -47,7 +47,7 @@ export function TimetableRow({
       aria-current={isToday ? "date" : undefined}
       className={cn(
         TIMETABLE_GRID,
-        "grid items-center gap-x-3 px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
+        "grid items-center gap-x-2 min-[360px]:gap-x-3 px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
         isToday && "bg-rp-accent-tint text-rp-ink",
         !isToday && odd && "bg-rp-gold-tint",
         past && !odd && "text-rp-muted",
@@ -58,13 +58,13 @@ export function TimetableRow({
         role="img"
         aria-label={labels.roza}
         className={cn(
-          "flex size-8 items-center justify-center rounded-rp-full text-[13px] font-semibold leading-none print:bg-transparent print:text-black",
+          "flex size-8 items-center justify-center rounded-rp-full text-[0.8125rem] font-semibold leading-none print:bg-transparent print:text-black",
           isToday ? "bg-rp-accent text-white" : odd ? "bg-rp-surface text-rp-gold-text" : "bg-rp-accent-tint text-rp-accent",
         )}
       >
         <span aria-hidden="true">{digits(day.day, locale)}</span>
       </span>
-      <p className="rp-row flex min-w-0 items-center gap-2">
+      <p className="rp-row flex min-w-0 flex-wrap items-center gap-x-2">
         {/* Wraps rather than truncating: at 320 px (and large text) "মঙ্গল · ৯ ফেব্রু" no longer fits one line. */}
         <span className="min-w-0 break-words">{formatRowDate(day, labels.weekday, locale)}</span>
         {isToday ? (
@@ -83,7 +83,7 @@ export function TimetableRow({
 
 function Time({ label, value, muted }: { label: string; value: string; muted: boolean }) {
   return (
-    <p className={cn("text-end text-[15px] font-semibold leading-6 tabular-nums", muted && "text-rp-muted", "print:text-black")}>
+    <p className={cn("text-end text-[0.9375rem]/[1.6] font-semibold tabular-nums", muted && "text-rp-muted", "print:text-black")}>
       <span className="sr-only">{label} </span>
       {value}
     </p>

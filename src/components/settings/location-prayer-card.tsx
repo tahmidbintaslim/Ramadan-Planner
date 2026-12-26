@@ -18,12 +18,12 @@ import { cn } from "@/lib/utils";
 import { TimeAdjustment } from "./time-adjustment";
 
 export const ROW =
-  "rp-row flex min-h-[52px] w-full items-center gap-4 px-4 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus";
+  "rp-row flex min-h-[52px] w-full items-center gap-4 px-4 py-2 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus";
 export const DIVIDER = "relative after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-rp-rule last:after:hidden";
 const ADJUSTMENTS = [-2, -1, 0, 1, 2] as const;
 
 /**
- * Settings → "Location & prayer times": the place (opens the location sheet), the calculation method (the
+ * Settings › "Location & prayer times" (the screen gives the title): the place (opens the location sheet), the calculation method (the
  * country's default first, with a check on the current one), the Asr school, the Hijri date adjustment, and the
  * source. Method and school are kept with the stored location on this device; the adjustment on its own key.
  */
@@ -60,10 +60,7 @@ export function LocationPrayerCard() {
   const signed = (n: number) => (n > 0 ? "+" : "") + formatLocalizedNumber(n, locale);
 
   return (
-    <section data-testid="location-prayer-card" aria-labelledby="location-prayer-title" className="space-y-2">
-      <h2 id="location-prayer-title" className="rp-caption px-4 text-rp-muted">
-        {t("sectionTitle")}
-      </h2>
+    <section data-testid="location-prayer-card" aria-label={t("sectionTitle")}>
       <div className="space-y-4">
         <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
           <li className={DIVIDER}>
@@ -151,7 +148,7 @@ export function LocationPrayerCard() {
               </Chip>
             ))}
           </div>
-          <p className="rp-small px-1 text-rp-muted">{t("hijriAdjustHint")}</p>
+          <p className="rp-small rp-measure px-1 text-rp-muted">{t("hijriAdjustHint")}</p>
         </div>
 
         </div>

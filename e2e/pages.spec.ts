@@ -4,7 +4,7 @@ import { test, expect, visit, HYDRATION, LEAK } from "./fixtures";
 // errors and no hydration warnings. (Promoted from the old scripts/smoke.mjs.)
 const ROUTES = [
   "/", "/features", "/pricing", "/contact", "/privacy", "/terms", "/today", "/plan", "/progress", "/timetable", "/support", "/quran", "/reminders", "/duas", "/books", "/quiz",
-  "/tasbih", "/zakat", "/qibla", "/settings", "/admin", "/admin/announcements", "/admin/daily-content", "/welcome",
+  "/tasbih", "/zakat", "/qibla", "/settings", "/settings/language", "/settings/appearance", "/settings/prayer-times", "/settings/time-format", "/settings/connections", "/settings/account", "/settings/about", "/admin", "/admin/announcements", "/admin/daily-content", "/welcome",
 ];
 
 for (const route of ROUTES) {

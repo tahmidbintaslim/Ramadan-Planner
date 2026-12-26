@@ -44,4 +44,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Pages run only the site's own scripts and named services (an enforced Content Security Policy).
 - Terms of use page.
 - Privacy page, "Download my data" and "Delete account" in Settings.
+- Settings is a list of rows with their current value, each opening its own screen.
+- Tablet and desktop layouts: the timetable, amal and zakat screens use two columns where there is room; the text size
+  setting changes the text everywhere the shared type styles are used.
 - Free, with no ads. Donations are taken on the website only; the store apps show none.
