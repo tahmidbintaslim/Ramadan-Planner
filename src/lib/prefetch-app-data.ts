@@ -1,7 +1,7 @@
 // Warm the shared data cache (src/lib/data-cache.ts) before a screen asks: from the tab routes' loaders (which the
 // router also runs on link intent: hover, touchstart, focus) and once at app start, when the browser is idle.
 // Fire-and-forget: a loader never waits on these, so navigation is never blocked; the screen picks up the same
-// in-flight request. Browser only (the server cannot see the device's stored place).
+// in-flight request. Browser only (a full page load gets its answers from the place seed, src/lib/place-seed.ts).
 import { planTimetableUrl, prefetch, screenTimetableUrl, SURAH_LIST_KEY } from "@/lib/data-cache";
 import { shellUrls } from "@/hooks/use-shell-day";
 import { readStoredLocation } from "@/lib/user-location";

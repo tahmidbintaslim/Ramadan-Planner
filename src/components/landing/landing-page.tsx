@@ -30,7 +30,6 @@ import { getPrayerPhase, type PhaseTimings } from "@/lib/prayer-phase";
 import { cn } from "@/lib/utils";
 import { DEFAULT_DISTRICT_ID, districtById, districtName } from "@/lib/districts";
 import { SUPPORT_CONFIG } from "@/config/support";
-import type { DhakaDay } from "@/actions/timetable";
 
 type Icon = ComponentType<IconProps> | ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 type T = ReturnType<typeof useTranslations<"landing">>;
@@ -173,12 +172,10 @@ export { useFooterYear } from "./marketing-shell";
 export function LandingPage({
   serverYear = new Date().getFullYear(),
   initialNow,
-  initialDhaka = null,
 }: {
   serverYear?: number;
   initialNow?: Date;
   /** Dhaka's times from the server render (null on client navigation or when the source failed). */
-  initialDhaka?: DhakaDay | null;
 }) {
   const t = useTranslations("landing");
   const tHome = useTranslations("home");
@@ -187,7 +184,7 @@ export function LandingPage({
   const lang = locale === "en" ? "en" : "bn";
   const startHref = useStartHref();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { home, phaseTimings, timeZone, now } = useLiveTimes(initialNow, initialDhaka);
+  const { home, phaseTimings, timeZone, now } = useLiveTimes(initialNow);
   const calcSource = useCalcSource();
   const chosen = useDistrictLabel();
   const timings = home.timings;

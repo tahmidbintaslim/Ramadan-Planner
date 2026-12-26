@@ -181,6 +181,7 @@ The dispatcher re-checks every stored row before sending and deletes rows that f
 - The `ADMIN_EMAILS` check accepts only an email whose Clerk `verification.status` is `"verified"`.
 - OAuth redirect URIs come from `APP_URL`/`SITE_URL`. In production they never come from the request Host; the fallback is `https://ramadan.tahmid.space`. Set `APP_URL` in the Vercel project anyway.
 - The `NEXT_LOCALE` cookie is `Secure` in production.
+- The `rp_place` cookie (`src/lib/place-cookie.ts`) holds a chosen district or listed city and the time settings, never a device position. The server treats it as untrusted input, answers it through the same validated, rate-limited handlers as `/api/timings`, and sends every HTML page `Cache-Control: private`.
 - The CSRF exemption for `/api/stripe/webhook` is removed until the signature-verified webhook route exists. The donations change re-adds both together.
 
 ## Open item: a second app shares the Supabase project

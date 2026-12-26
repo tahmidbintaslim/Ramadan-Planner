@@ -2,7 +2,7 @@
 import { CLOCK_FORMAT_KEY } from "@/lib/clock-format";
 import { KNOWN_TIMINGS_KEY } from "@/lib/auto-night";
 import { LOCAL_DAY_MIGRATION_KEY } from "@/lib/local-day";
-import { LOCATION_STORAGE_KEY } from "@/lib/user-location";
+import { LOCATION_EVENT, LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { DATA_CACHE_KEY } from "@/lib/data-cache";
 import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 
@@ -31,6 +31,8 @@ export async function clearPersonalDeviceData(): Promise<void> {
   try {
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "");
     for (const key of personalStorageKeys(keys)) localStorage.removeItem(key);
+    // The Hijri adjustment went too: screens and the place cookie follow.
+    window.dispatchEvent(new Event(LOCATION_EVENT));
   } catch {
     // Storage blocked: nothing stored either.
   }

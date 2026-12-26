@@ -1257,7 +1257,7 @@
         "accountTitle": "With an account",
         "accountBody": "If you sign in, we store your profile (name, time zone and an approximate location), your amal plan and goals, daily prayer, Quran and journal entries, reminder rules, notification subscriptions and calendar connections, so they follow you to other devices.",
         "locationTitle": "Location",
-        "locationBody": "Your location is used only to work out prayer, sehri and iftar times. It is rounded to about 1 km before it is saved or sent anywhere.",
+        "locationBody": "Your location is used only to work out prayer, sehri and iftar times. It is rounded to about 1 km before it is saved or sent anywhere. If you choose a district or a city, we also keep it, with your time settings, in a small cookie (rp_place), so pages open with the times for your place. Only this site reads that cookie, and your device's own position is never put in it.",
         "usageTitle": "Usage statistics",
         "usageBody": "We count a few anonymous events, such as a page opening or a sign-up, to see what helps people. They hold no IP address and no device details, use no cookies, and are not recorded at all if your browser sends Do Not Track or Global Privacy Control. We also use Vercel Web Analytics and Cloudflare Web Analytics, which are both cookieless.",
         "recordingsTitle": "Session recordings (only if you allow them)",

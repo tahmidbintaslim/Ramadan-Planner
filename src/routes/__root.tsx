@@ -10,6 +10,7 @@ import uiFontBn from "@fontsource-variable/anek-bangla/files/anek-bangla-bengali
 // English pages: Figtree variable, latin subset.
 import uiFontLatin from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { getLocaleAndMessages } from "@/i18n/load";
+import { watchPlaceCookie } from "@/lib/place-cookie";
 import { signedInFromCookie } from "@/lib/user-location";
 import { AppIntlProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
@@ -109,6 +110,12 @@ function ServiceWorkerRegistration() {
   return null;
 }
 
+/** Keeps the place cookie (src/lib/place-cookie.ts) in step with the place stored on this device. */
+function PlaceCookie() {
+  useEffect(watchPlaceCookie, []);
+  return null;
+}
+
 /**
  * Back/forward can show a page as it was when left, in the old language after a language switch or signed in
  * after signing out: from the page cache (bfcache), or as a full load of the cached HTML (history navigation reuses
@@ -157,6 +164,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           </AppIntlProvider>
         </ClerkProvider>
         <ServiceWorkerRegistration />
+        <PlaceCookie />
         <PageCacheRefresh />
         <Analytics />
         <CloudflareBeacon />
