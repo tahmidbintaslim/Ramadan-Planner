@@ -15,14 +15,15 @@ export function BrandLockup({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-rp-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
+        "flex min-h-11 min-w-0 items-center gap-3 rounded-rp-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
         className,
       )}
     >
-      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-rp-input bg-rp-live text-rp-on-live">
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-rp-input bg-rp-live text-rp-on-live">
         <BrandMark size={24} />
       </span>
-      <span className="rp-headline whitespace-nowrap text-rp-ink">{t("appName")}</span>
+      {/* The name stops growing where it would push the header buttons off a narrow phone. */}
+      <span className="rp-headline text-[min(1.0625rem,6.4vw)]! whitespace-nowrap text-rp-ink">{t("appName")}</span>
     </Link>
   );
 }

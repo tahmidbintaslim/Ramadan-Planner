@@ -4,7 +4,7 @@ import { test, expect, visit } from "./fixtures";
 // Tablet, desktop and large-text geometry (#54): one reading column that lines up with the header, two columns where
 // there is room, lines a person can read, and nothing running off the side.
 
-const SCREENS = ["/today", "/timetable", "/plan", "/quran", "/settings", "/settings/connections", "/duas", "/tasbih", "/zakat", "/reminders"];
+const SCREENS = ["/today", "/timetable", "/plan", "/progress", "/quran", "/settings", "/settings/connections", "/duas", "/tasbih", "/zakat", "/reminders"];
 test.use({ appLocale: "bn", timezoneId: "Asia/Dhaka" });
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -69,7 +69,7 @@ test("the text size setting changes the text, and 150% fits a 320 px phone", asy
   await visit(page, "/settings");
   await expect(page.getByRole("main").getByText("ভাষা", { exact: true })).toHaveCSS("font-size", "25.5px");
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const path of SCREENS) {
+  for (const path of [...SCREENS, "/", "/contact", "/privacy", "/sehri-iftar", "/support", "/ask"]) {
     await visit(page, path);
     expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }

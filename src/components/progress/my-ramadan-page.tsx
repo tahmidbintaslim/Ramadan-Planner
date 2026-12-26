@@ -236,7 +236,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
       {during ? (
         <Card data-testid="progress-quran">
           <CardHeader className="gap-3">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <h2 className="rp-h2 text-rp-ink">{tKhatam("title")}</h2>
               <span className="rp-small shrink-0 tabular-nums text-rp-muted">{tKhatam("count", { done: n(khatam.done), total: n(30) })}</span>
             </div>

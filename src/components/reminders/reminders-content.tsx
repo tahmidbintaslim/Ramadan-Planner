@@ -322,12 +322,12 @@ export function RemindersContent() {
                   <button
                     type="button"
                     onClick={() => openRule(rule)}
-                    className="flex min-h-[60px] min-w-0 flex-1 flex-col items-start justify-center px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
+                    className="flex min-h-[60px] min-w-0 flex-1 flex-col items-stretch justify-center px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
                   >
                     <span className={cn("rp-row truncate", rule.enabled ? "text-rp-ink" : "text-rp-muted")}>
                       {rule.label || typeLabel(rule.type)}
                     </span>
-                    <span className="rp-small truncate text-rp-muted">{ruleSummary(rule)}</span>
+                    <span className="rp-small text-rp-muted">{ruleSummary(rule)}</span>
                   </button>
                   <Switch
                     checked={rule.enabled}
