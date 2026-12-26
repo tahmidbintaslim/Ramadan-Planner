@@ -12,6 +12,11 @@ describe("normalizeSearch", () => {
     expect(hit("Yaa-Seen", "yasin")).toBe(true);
     expect(hit("Al-Baqara", "al baqara")).toBe(true);
   });
+  it("reads a surah name with the word surah or a final h", () => {
+    expect(hit("ইয়াসীন", "সূরা ইয়াসিন")).toBe(true);
+    expect(hit("Al-Baqara", "baqarah")).toBe(true);
+    expect(hit("Al-Faatiha", "Surah Fatihah")).toBe(true);
+  });
   it("still rejects unrelated names", () => {
     expect(hit("Al-Kahf", "yasin")).toBe(false);
   });
@@ -24,6 +29,14 @@ const SURAHS = [surah(1, "Al-Faatiha", "আল-ফাতিহা", 7), surah(2,
 
 describe("parseReference", () => {
   it.each(["2:255", "২:২৫৫", "২ঃ২৫৫", "2.255", "2 255", "2 : 255", "baqara 255", "বাকারা ২৫৫", "al-baqara:255"])("reads %s", (q) => {
+    expect(parseReference(q, SURAHS)).toEqual({ surah: 2, ayah: 255 });
+  });
+  it("prefers the surah whose whole name was typed", () => {
+    const list = [surah(6, "Al-An'aam", "আল-আনআম", 165), surah(37, "As-Saaffaat", "আস-সাফফাত", 182), surah(46, "Al-Ahqaf", "আল-আহকাফ", 35), surah(50, "Qaaf", "ক্বাফ", 45), surah(61, "As-Saff", "আস-সফ", 14), surah(110, "An-Nasr", "আন-নাসর", 3), surah(114, "An-Naas", "আন-নাস", 6)];
+    const found = (q: string) => parseReference(q, list)?.surah;
+    expect([found("নাস ১"), found("Naas 1"), found("nas 1"), found("Saff 1"), found("Qaaf 1"), found("nasr 1")]).toEqual([114, 114, 114, 61, 50, 110]);
+  });
+  it.each(["সূরা বাকারা ২৫৫", "surah al-baqarah 255", "Surat Baqarah 2:255".replace(" 2:", " ")])("reads the common spelling %s", (q) => {
     expect(parseReference(q, SURAHS)).toEqual({ surah: 2, ayah: 255 });
   });
   it.each(["2", "2:287", "1:8", "115:1", "2:0", "ধৈর্য", "", ":5", "patience 5"])("is null for %j", (q) => {

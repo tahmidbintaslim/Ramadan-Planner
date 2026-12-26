@@ -110,8 +110,10 @@ export function HomeOverview({
   const phase = phaseTimings ? getPrayerPhase(now, phaseTimings).phase : null;
   const cardKind = phaseCardKind(now, phase, phaseTimings, inRamadan);
   // After Isha in Ramadan the next fast is tomorrow's: the pair shows its sehri and iftar.
-  const pairTomorrow =
-    inRamadan && phaseTimings && tomorrowTimings && now.getTime() >= phaseTimings.isha.getTime() ? tomorrowTimings : null;
+  const afterIsha = phaseTimings !== null && now.getTime() >= phaseTimings.isha.getTime();
+  // After the last fast there is none: tomorrow is Eid.
+  const fastAhead = inRamadan && !(afterIsha && ramadanDay >= (ramadan?.ramadanTotalDays ?? 30));
+  const pairTomorrow = fastAhead && afterIsha && tomorrowTimings ? tomorrowTimings : null;
   const showSupport =
     phaseTimings !== null &&
     shouldShowSadaqah(now, phaseTimings, { ramadanDay, isEid: isEidOf(ramadan), dismissedAt: sadaqahDismissedAt });
@@ -143,7 +145,7 @@ export function HomeOverview({
         <div className="contents min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-6">
           {timings && phaseTimings ? (
             <div className="order-1 flex flex-col gap-4">
-              <PrayerHero timings={phaseTimings} timeZone={timeZone} ramadan={inRamadan} now={frozenNow} initialNow={initialNow} />
+              <PrayerHero timings={phaseTimings} timeZone={timeZone} ramadan={fastAhead} now={frozenNow} initialNow={initialNow} />
               <SehriIftarPair
                 timings={pairTomorrow ?? phaseTimings}
                 timeZone={timeZone}

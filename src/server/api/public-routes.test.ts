@@ -114,7 +114,7 @@ describe("GET /api/ramadan", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe(NEXT_RAMADAN_CC);
     expect(await res.json()).toEqual({ isRamadan: false });
-    expect(m.getRamadanStatus).toHaveBeenCalledWith("Asia/Dhaka", "BD", { latitude: 23.8, longitude: 90.4 }, 0);
+    expect(m.getRamadanStatus).toHaveBeenCalledWith("Asia/Dhaka", "BD", { latitude: 23.8, longitude: 90.4 }, 0, undefined);
   });
 
   it("no coordinates -> undefined; 502 on failure", async () => {
@@ -128,11 +128,11 @@ describe("GET /api/ramadan", () => {
     expect(await res.json()).toEqual({ error: "Failed to fetch Ramadan status" });
   });
 
-  it("accepts the local date (cache key only); 400 on a bad timezone or date", async () => {
+  it("answers for the local date; 400 on a bad timezone or date", async () => {
     m.getRamadanStatus.mockResolvedValueOnce({});
     const ok = await handleRamadan(req("/api/ramadan?tz=Asia/Dhaka&date=2027-02-20"));
     expect(ok.status).toBe(200);
-    expect(m.getRamadanStatus).toHaveBeenCalledWith("Asia/Dhaka", "BD", undefined, 0);
+    expect(m.getRamadanStatus).toHaveBeenCalledWith("Asia/Dhaka", "BD", undefined, 0, "2027-02-20");
     const tz = await handleRamadan(req("/api/ramadan?tz=Mars/Base"));
     expect(tz.status).toBe(400);
     expect(await tz.json()).toEqual({ error: "Invalid timezone" });

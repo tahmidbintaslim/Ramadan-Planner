@@ -22,12 +22,15 @@ export interface QuranSearchResults {
 
 /**
  * Forgiving surah search: case, spaces, hyphens and apostrophes are ignored; Latin long vowels fold ("Yaa-Seen"
- * matches "yasin"); Bengali long and short i/u fold (ইয়াসিন matches ইয়াসীন).
+ * matches "yasin"); Bengali long and short i/u fold (ইয়াসিন matches ইয়াসীন). A leading "surah" and a final h
+ * ("Baqarah") are dropped.
  */
 export function normalizeSearch(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFC")
+    .replace(/^\s*(সূরা|সুরা|sura[ht]?)[\s-]+(?=\S)/, "")
+    .replace(/ah\s*$/, "a")
     .replace(/[\s\-'’`.]/g, "")
     .replace(/ী/g, "ি")
     .replace(/ূ/g, "ু")
@@ -43,6 +46,13 @@ export function matchesSurah(surah: SurahInfo, query: string): boolean {
   );
 }
 
+/** The surah a typed name means: its whole name (with or without "al-"), else how a name starts, else any part of one. */
+function surahNamed(name: string, surahs: SurahInfo[]): SurahInfo | undefined {
+  const find = (test: (n: string) => boolean) =>
+    surahs.find((s) => [s.nameBengali, s.nameEnglish].some((n) => test(normalizeSearch(n)) || test(normalizeSearch(n.replace(/^[^-]{2,3}-/, "")))));
+  return find((n) => n === name) ?? find((n) => n.startsWith(name)) ?? find((n) => n.includes(name));
+}
+
 /** "2:255", "২:২৫৫", "২ঃ২৫৫", "2.255", "2 255", "baqara 255" or "বাকারা ২৫৫" → that ayah, if the surah has it. */
 export function parseReference(query: string, surahs: SurahInfo[]): LastRead | null {
   const q = toAsciiDigits(query).trim();
@@ -52,7 +62,7 @@ export function parseReference(query: string, surahs: SurahInfo[]): LastRead | n
   const name = normalizeSearch(place);
   const surah = /^\d+$/.test(place)
     ? surahs.find((s) => s.surahNo === Number(place))
-    : name && surahs.find((s) => [s.nameBengali, s.nameEnglish].some((n) => normalizeSearch(n).includes(name)));
+    : name && surahNamed(name, surahs);
   const ayah = Number(number);
   return surah && ayah >= 1 && ayah <= surah.totalAyah ? { surah: surah.surahNo, ayah } : null;
 }

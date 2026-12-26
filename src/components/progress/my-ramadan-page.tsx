@@ -20,7 +20,7 @@ import { useRamadanSeason, useStoredRaw } from "@/hooks/use-shell-day";
 import { EMPTY_DAY, withAmal } from "@/lib/day-records";
 import { FASTS_EVENT, FASTS_KEY, parseFasts } from "@/lib/fasts";
 import { juzStart } from "@/lib/juz";
-import { KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam } from "@/lib/khatam";
+import { KHATAM_LAST_DAY, KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam } from "@/lib/khatam";
 import { PAUSE_EVENT, PAUSE_KEY, parsePause, pausedDates, setPausedDate, writePause } from "@/lib/pause";
 import { lastReadHref } from "@/lib/quran-last-read";
 import { GUEST_HISTORY_DAYS } from "@/lib/local-history";
@@ -96,7 +96,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
   const { month } = season;
   const todayISO = useLocalTodayISO();
   const marks = useDeviceMarks(todayISO);
-  const { records, failed, retry, save } = useMonthRecords(month);
+  const { records, failed, retry, save, note } = useMonthRecords(month);
   const [openDay, setOpenDay] = useState<number | null>(null);
 
   // Tonight's practices belong to last evening until fajr, as on /plan.
@@ -183,6 +183,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
     const live = plan.rows.find((r) => r.scopeISO === days[day - 1].dateISO && (r.id === item.id || r.rawTitle === item.id));
     if (live) {
       plan.toggleRow(live, done);
+      note(day, { amal: withAmal(records[day - 1].amal, live.rawTitle, done) });
       return true;
     }
     return save(day, { amal: withAmal(records[day - 1].amal, item.id, done) });
@@ -243,7 +244,7 @@ function MonthView({ season, readOnly = false }: { season: RamadanSeason; readOn
             </div>
             <Progress value={(khatam.done / 30) * 100} aria-label={tKhatam("title")} />
             <p className="rp-small text-rp-ink">
-              {khatam.next === null ? tKhatam("complete") : khatam.today === 0 ? tKhatam("todayDone") : tKhatam("today", { n: n(khatam.today ?? 0) })}
+              {khatam.next === null ? tKhatam("complete") : khatam.today === 0 ? tKhatam("todayDone") : tKhatam((season.day ?? 0) > KHATAM_LAST_DAY ? "todayLast" : "today", { n: n(khatam.today ?? 0) })}
             </p>
             {streak > 0 ? <p className="rp-small text-rp-muted">{t("quranRun", { n: n(streak), count: streak })}</p> : null}
           </CardHeader>

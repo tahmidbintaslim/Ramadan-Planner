@@ -210,6 +210,14 @@ describe("HomeOverview phase card", () => {
     cleanup();
     await renderHome("21:00", { tomorrowTimings: tomorrow, ramadan: ramadanStatus(null) });
     expect(screen.queryByTestId("pair-day")).toBeNull();
+    cleanup();
+    // After the last fast tomorrow is Eid: nobody is told to eat sehri or fast.
+    await renderHome("21:00", { tomorrowTimings: tomorrow, ramadan: ramadanStatus(30) });
+    expect(screen.queryByTestId("pair-day")).toBeNull();
+    expect(screen.getByTestId("hero-live")).not.toHaveTextContent("সেহরি");
+    cleanup();
+    await renderHome("17:50", { tomorrowTimings: tomorrow, ramadan: ramadanStatus(30) });
+    expect(screen.getByTestId("hero-live")).toHaveTextContent("ইফতার");
   });
 });
 

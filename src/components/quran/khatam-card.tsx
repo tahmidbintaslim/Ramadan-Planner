@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { useRamadanDay, useStoredRaw } from "@/hooks/use-shell-day";
 import { juzStart } from "@/lib/juz";
-import { KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam, resetKhatam, toggleJuz } from "@/lib/khatam";
+import { KHATAM_LAST_DAY, KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam, resetKhatam, toggleJuz } from "@/lib/khatam";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { lastReadHref } from "@/lib/quran-last-read";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export function KhatamCard() {
         ? t("outside")
         : plan.today === 0
           ? t("todayDone")
-          : t("today", { n: n(plan.today) });
+          : t(ramadanDay !== null && ramadanDay > KHATAM_LAST_DAY ? "todayLast" : "today", { n: n(plan.today) });
 
   return (
     <Card data-testid="khatam-card">

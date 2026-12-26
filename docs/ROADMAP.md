@@ -34,12 +34,12 @@ Built in parallel by separate agents, then combined.
 
 | Work | Issue | Status |
 | --- | --- | --- |
-| Today and Timetable open with the times already there (under 2.5 s on a slow phone) | #55 | Being finished |
-| My Ramadan: 30-day progress, last ten nights, end-of-month recap | | Being finished |
-| Qibla compass; ±minute adjustment per prayer | | Being finished |
-| Quran offline, search, copy and share, repeat; dua search and favourites; tasbih ring | #56 | Being finished |
-| Settings as designed; tablet and desktop layouts | #54, #56 | Being finished |
-| Daily text review screen for admins | #33 | Ready |
+| Today and Timetable open with the times already there (under 2.5 s on a slow phone) | #55 | Done, in review |
+| My Ramadan: 30-day progress, last ten nights, end-of-month recap | | Done, in review |
+| Qibla compass; ±minute adjustment per prayer | | Done, in review |
+| Quran offline, search, copy and share, repeat; dua search and favourites; tasbih ring | #56 | Done, in review |
+| Settings as designed; tablet and desktop layouts | #54, #56 | Done, in review |
+| Daily text review screen for admins | #33 | Done, in review |
 
 Done when: full test run green; reviewed by separate agents for security, accessibility and bugs; screenshots checked on
 phone, tablet and desktop, light and dark, bn and en; live site checked.
@@ -47,6 +47,7 @@ phone, tablet and desktop, light and dark, bn and en; live site checked.
 ### 2. Trust: 4 January
 
 - Sign-up, sign-in, sync and account deletion tested on the live site (needs the Clerk key).
+- Move a guest's earlier records into the account at first sign-in (today they stay on the device and sign-out removes them).
 - Alerts when the site, the database or the reminder job fails; server error tracking that does not break the database.
 - Reminder job moved to the new address; every reminder type tested on a real phone.
 - Sehri and iftar compared with the Islamic Foundation table for all 64 districts.

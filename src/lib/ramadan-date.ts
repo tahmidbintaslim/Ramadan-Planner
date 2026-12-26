@@ -122,6 +122,8 @@ export async function getRamadanStatus(
     coordinates?: { latitude: number; longitude: number },
     /** The user's own Hijri date adjustment (days), added to the place's offset. */
     hijriAdjust = 0,
+    /** The date asked about (YYYY-MM-DD); today in `timezone` unless given. */
+    dateISO = todayKey(timezone),
 ): Promise<RamadanStatus> {
     const resolvedCountry = (countryCode ?? getCountryCodeForTimezone(timezone))?.toUpperCase();
     // A known country (the stored location's) gives its offset; otherwise the coordinates, then the zone.
@@ -134,16 +136,15 @@ export async function getRamadanStatus(
     const coordsKey = coordinates
         ? `${coordinates.latitude.toFixed(2)},${coordinates.longitude.toFixed(2)}`
         : "NA";
-    const cacheKey = `ramadan-${timezone}-${resolvedCountry ?? "NA"}-coords:${coordsKey}-adj:${adj}-${todayKey(timezone)}`;
+    const cacheKey = `ramadan-${timezone}-${resolvedCountry ?? "NA"}-coords:${coordsKey}-adj:${adj}-${dateISO}`;
     const cached = cache.get(cacheKey);
     if (cached && Date.now() < cached.expiresAt) {
         return cached.data;
     }
 
     try {
-        // Step 1: Get today's Hijri date
-        const today = getTodayDate(timezone);
-        const gToHUrl = `${ALADHAN_BASE}/gToH/${today}?calendarMethod=MATHEMATICAL&adjustment=${adj}`;
+        // Step 1: Get the Hijri date (AlAdhan takes DD-MM-YYYY)
+        const gToHUrl = `${ALADHAN_BASE}/gToH/${dateISO.split("-").reverse().join("-")}?calendarMethod=MATHEMATICAL&adjustment=${adj}`;
         const hijriRes = await cachedFetch(gToHUrl, 86400);
 
         if (!hijriRes.ok) {
@@ -189,7 +190,7 @@ export async function getRamadanStatus(
                 hijriMonth,
                 hijriDay,
                 hijriYear,
-                timezone,
+                dateISO,
                 adj,
             );
             const ramadanDates = await getRamadanGregorianDates(
@@ -229,7 +230,7 @@ export async function getRamadanStatus(
         return status;
     } catch (error) {
         console.error("Ramadan status fetch error:", error);
-        return localRamadanStatus(todayKey(timezone), adj);
+        return localRamadanStatus(dateISO, adj);
     }
 }
 
@@ -329,7 +330,7 @@ async function calculateDaysUntilRamadan(
     currentHijriMonth: number,
     currentHijriDay: number,
     hijriYear: string,
-    timezone: string,
+    dateISO: string,
     adjustment: number,
 ): Promise<number> {
     try {
@@ -341,9 +342,7 @@ async function calculateDaysUntilRamadan(
         const [dd, mm, yyyy] = ramadanDates.start.split("-").map(Number);
         const ramadanStart = new Date(yyyy, mm - 1, dd);
 
-        const today = new Date();
-        const todayStr = today.toLocaleDateString("en-CA", { timeZone: timezone });
-        const [y, m, d] = todayStr.split("-").map(Number);
+        const [y, m, d] = dateISO.split("-").map(Number);
         const todayDate = new Date(y, m - 1, d);
 
         const diffMs = ramadanStart.getTime() - todayDate.getTime();
@@ -359,18 +358,6 @@ async function calculateDaysUntilRamadan(
 }
 
 // ── Helpers ───────────────────────────────────────────
-function getTodayDate(timezone: string): string {
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: timezone,
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-    });
-    // en-GB → DD/MM/YYYY, AlAdhan expects DD-MM-YYYY
-    return formatter.format(now).replace(/\//g, "-");
-}
-
 function todayKey(timezone: string): string {
     const now = new Date();
     return now.toLocaleDateString("en-CA", { timeZone: timezone }); // YYYY-MM-DD

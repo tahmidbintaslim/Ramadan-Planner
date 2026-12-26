@@ -38,6 +38,8 @@ export interface MonthRecords {
   retry: () => void;
   /** Saves parts of one day; resolves false (and puts the old values back) when they were not kept. */
   save: (day: number, patch: Partial<DayRecord>) => Promise<boolean>;
+  /** Shows a change that was saved elsewhere (signed in; a guest's device records show it by themselves). */
+  note: (day: number, patch: Partial<DayRecord>) => void;
 }
 
 /** The day records of one Ramadan: a guest's from the device, a signed-in user's from their daily logs. */
@@ -84,22 +86,24 @@ export function useMonthRecords(month: RamadanMonth | null): MonthRecords {
     [logs, startISO, days],
   );
 
+  const note = useCallback((day: number, patch: Partial<DayRecord>) => {
+    setLoaded((prev) => prev && { ...prev, logs: { ...prev.logs, [day]: { ...(prev.logs[day] ?? EMPTY_DAY), ...patch } } });
+  }, []);
+
   const save = useCallback(
     async (day: number, patch: Partial<DayRecord>): Promise<boolean> => {
       if (!month) return false;
       const dateISO = dateOfRoza(month, day);
       if (guest) return writeGuestDay(dateISO, patch);
       const before = logs?.[day] ?? EMPTY_DAY;
-      const put = (record: Partial<DayRecord>) =>
-        setLoaded((prev) => prev && { ...prev, logs: { ...prev.logs, [day]: { ...(prev.logs[day] ?? EMPTY_DAY), ...record } } });
-      put(patch);
+      note(day, patch);
       const { amal, ...rest } = patch;
       const res = await saveDailyLogAction({ day, logDate: dateISO, ...rest, ...(amal ? { checklist: amal } : {}) });
       // Only the parts this save touched go back: another part may have been saved meanwhile.
-      if (!res.ok) put(Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof DayRecord]])));
+      if (!res.ok) note(day, Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof DayRecord]])));
       return res.ok;
     },
-    [month, guest, logs],
+    [month, guest, logs, note],
   );
 
   return {
@@ -108,6 +112,7 @@ export function useMonthRecords(month: RamadanMonth | null): MonthRecords {
     failed: failed && !serverRecords,
     retry: () => setAttempt((n) => n + 1),
     save,
+    note,
   };
 }
 

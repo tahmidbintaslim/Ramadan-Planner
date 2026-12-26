@@ -64,6 +64,22 @@ describe("getRamadanStatus", () => {
   });
 });
 
+describe("the status of a given date", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("answers for the date asked, not the server's clock", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-02-19T17:59:00Z")); // 23:59 in Dhaka, a phone two minutes ahead asks for the 20th
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await getRamadanStatus("Asia/Dhaka", "BD", undefined, 0, "2027-02-20")).currentDay).toBe(12);
+    expect((await getRamadanStatus("Asia/Dhaka", "BD")).currentDay).toBe(11);
+  });
+});
+
 describe("when the source is down", () => {
   afterEach(() => {
     vi.useRealTimers();
