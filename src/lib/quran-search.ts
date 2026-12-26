@@ -2,6 +2,7 @@
 // for the text saved on this device; public/offline-quran.html carries its own small copy (a static page cannot import).
 import type { SurahDetail, SurahInfo } from "@/lib/quran";
 import type { LastRead } from "@/lib/quran-last-read";
+import { BENGALI_WITHHELD } from "@/lib/quran-text";
 import { toAsciiDigits } from "@/lib/locale-number";
 
 export const MIN_QUERY = 2;
@@ -87,7 +88,7 @@ const indexText = (text: string) => ` ${wordsOf(text).join(" ")} `;
 export type AyahIndex = (AyahText & { bn: string; en: string })[];
 
 export const indexAyahs = (ayahs: AyahText[]): AyahIndex =>
-  ayahs.map((a) => ({ ...a, bn: indexText(a.bengali), en: indexText(a.english) }));
+  ayahs.map((a) => ({ ...a, bn: a.bengali === BENGALI_WITHHELD ? "" : indexText(a.bengali), en: indexText(a.english) }));
 
 export const ayahsOf = (surah: SurahDetail): AyahText[] =>
   surah.ayahs.map((a) => ({ surah: surah.surahNo, ayah: a.ayahNo, bengali: a.textBengali, english: a.textEnglish }));

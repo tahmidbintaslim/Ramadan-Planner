@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("DuasPage", () => {
-  it("lists the three categories in order, each linking to its section, with counts", () => {
+  it("lists the categories (none for the niyyah, which waits for a scholar) in order, each linking to its section, with counts", () => {
     render(
       <WithIntl>
         <DuasPage />
@@ -27,10 +27,10 @@ describe("DuasPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "দোয়া ও যিকির" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "দোয়ার বিভাগ" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#duas-sehri", "#duas-iftar", "#duas-lastTen"]);
-    expect(links[0]).toHaveTextContent("সেহরি ও নিয়ত");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#duas-iftar", "#duas-lastTen"]);
+    expect(links[0]).toHaveTextContent("ইফতার");
     expect(links[0]).toHaveTextContent("১টি দোয়া");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["সেহরি ও নিয়ত", "ইফতার", "শেষ দশক"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["ইফতার", "শেষ দশক"]);
   });
 
   it("shows every dua as Arabic, transliteration, meaning, then a reference line", () => {
@@ -62,7 +62,7 @@ describe("DuasPage", () => {
       </WithIntl>,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Duas & Adhkar" })).toBeInTheDocument();
-    expect(screen.getAllByText("1 dua")).toHaveLength(3);
+    expect(screen.getAllByText("1 dua")).toHaveLength(2);
     expect(screen.getByText("Source: Tirmidhi 3513")).toBeInTheDocument();
   });
 
@@ -98,7 +98,7 @@ describe("DuasPage", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<WithIntl locale="en"><DuasPage quranDuas={QURAN_DUAS.filter((d) => d.ref === "2:201")} /></WithIntl>);
     fireEvent.click(screen.getByRole("button", { name: "Laylatul Qadr dua: copy" }));
-    expect(writeText.mock.calls[0][0]).toContain(DUAS[2].arabic);
+    expect(writeText.mock.calls[0][0]).toContain(DUAS.at(-1)!.arabic);
     expect(writeText.mock.calls[0][0]).toContain("Source: Tirmidhi 3513");
     fireEvent.click(within(screen.getByTestId("quran-dua-2:201")).getByRole("button", { name: /copy/ }));
     const dua = QURAN_DUAS.find((d) => d.ref === "2:201")!;

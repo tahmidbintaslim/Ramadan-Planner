@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { WithIntl } from "./test-utils";
 
 vi.mock("@/components/layout/app-header", () => ({ useDistrictLabel: () => "সিলেট" }));
+vi.mock("@/components/shared/link", () => ({ Link: (p: React.ComponentProps<"a">) => <a {...p} /> }));
 import { ReportTimeLink } from "./report-time-link";
 
 afterEach(cleanup);
@@ -16,6 +17,8 @@ describe("ReportTimeLink", () => {
         <ReportTimeLink source="AlAdhan · করাচি" />
       </WithIntl>,
     );
+    // The person's own fix comes first.
+    expect(screen.getByTestId("adjust-time")).toHaveAttribute("href", "/settings/prayer-times");
     const link = screen.getByTestId("report-time");
     expect(link).toHaveTextContent("সময় ভুল? জানান");
     expect(link.getAttribute("href")).toBe("mailto:contact@tahmid.space");

@@ -29,7 +29,7 @@ export const DISTRICTS: readonly District[] = [
   { id: "shariatpur", bn: "শরীয়তপুর", en: "Shariatpur", lat: 23.21, lng: 90.35 },
   { id: "tangail", bn: "টাঙ্গাইল", en: "Tangail", lat: 24.25, lng: 89.92 },
   // Chattogram division
-  { id: "chattogram", bn: "চট্টগ্রাম", en: "Chattogram", lat: 22.36, lng: 91.78, aliases: ["chittagong", "ctg"] },
+  { id: "chattogram", bn: "চট্টগ্রাম", en: "Chattogram", lat: 22.36, lng: 91.78, aliases: ["chittagong", "ctg", "চট্রগ্রাম", "চিটাগাং", "চিটাগং"] },
   { id: "coxsbazar", bn: "কক্সবাজার", en: "Cox's Bazar", lat: 21.43, lng: 92.01, aliases: ["coxs bazar", "cox bazar"] },
   { id: "cumilla", bn: "কুমিল্লা", en: "Cumilla", lat: 23.46, lng: 91.18, aliases: ["comilla"] },
   { id: "feni", bn: "ফেনী", en: "Feni", lat: 23.02, lng: 91.4 },
@@ -145,6 +145,11 @@ function composeNukta(s: string): string {
 export function normalizeDistrictQuery(input: string): string {
   return composeNukta(input.normalize("NFC"))
     .toLowerCase()
+    // Spellings people do not tell apart: ী/ি, ূ/ু, ণ/ন, the chandrabindu.
+    .replace(/ী/g, "ি")
+    .replace(/ূ/g, "ু")
+    .replace(/ণ/g, "ন")
+    .replace(/ঁ/g, "")
     .replace(/\s*(district|zila|zilla|জেলা)\s*$/u, "")
     .replace(/[\s'’.,\-_()]/g, "");
 }

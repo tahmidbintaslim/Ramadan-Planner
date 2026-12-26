@@ -120,8 +120,8 @@ describe("phaseCardKind", () => {
     return phaseCardKind(now, phase, TIMINGS, ramadan);
   };
 
-  it("is the niyyah in Ramadan's Sehri phase", () => {
-    expect(kind("03:30")).toBe("niyyah");
+  it("is none in the Sehri phase while the niyyah waits for a scholar", () => {
+    expect(kind("03:30")).toBeNull();
     expect(kind("03:30", false)).toBeNull();
   });
 
@@ -143,17 +143,6 @@ describe("phaseCardKind", () => {
 });
 
 describe("HomeOverview phase card", () => {
-  it("shows the niyyah with the reviewed wording before fajr in Ramadan", async () => {
-    await renderHome("03:30");
-    const card = phaseCard();
-    expect(card).toHaveAttribute("data-kind", "niyyah");
-    expect(within(card!).getByRole("heading", { name: "রোজার নিয়ত" })).toBeInTheDocument();
-    expect(within(card!).getByText("আমি আগামীকাল রমজান মাসের রোজা রাখার নিয়ত করছি")).toBeInTheDocument();
-    expect(
-      within(card!).getByText("নিয়ত অন্তরের সংকল্প; মুখে বলা আবশ্যক নয় · আলেমদের পর্যালোচনা সাপেক্ষে"),
-    ).toHaveClass("text-rp-gold-text");
-  });
-
   it("shows the iftar dua with its caption before maghrib and until 45 minutes after", async () => {
     await renderHome("17:30");
     let card = phaseCard();

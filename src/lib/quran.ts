@@ -5,7 +5,7 @@
 import { prisma } from "@/lib/prisma";
 import { cachedFetch, ttlCache } from "@/lib/ttl-cache";
 import { indexAyahs, type AyahIndex, type AyahText } from "@/lib/quran-search";
-import { hasAllTranslations } from "@/lib/quran-text";
+import { hasAllTranslations, shownBengali } from "@/lib/quran-text";
 
 export { hasAllTranslations };
 
@@ -158,7 +158,7 @@ export async function fetchSurah(surahNumber: number): Promise<SurahDetail | nul
             textArabic: a.textArabic,
             textArabicClean: a.textArabicClean,
             textEnglish: a.textEnglish,
-            textBengali: a.textBengali,
+            textBengali: shownBengali(a.textBengali),
             audio: a.audio as unknown as Record<string, AudioEntry>,
         })),
     };
@@ -193,7 +193,7 @@ export async function fetchSearchIndex(): Promise<AyahIndex | null> {
                     orderBy: [{ surahNo: "asc" }, { ayahNo: "asc" }],
                     select: { surahNo: true, ayahNo: true, textBengali: true, textEnglish: true },
                 });
-                ayahs = rows.map((r) => ({ surah: r.surahNo, ayah: r.ayahNo, bengali: r.textBengali, english: r.textEnglish }));
+                ayahs = rows.map((r) => ({ surah: r.surahNo, ayah: r.ayahNo, bengali: shownBengali(r.textBengali), english: r.textEnglish }));
             } catch (error) {
                 logDbFallback("search", error);
             }
@@ -265,7 +265,7 @@ export async function fetchRandomAyah(): Promise<{
         surahName: ayah.surah.nameArabic,
         ayahNo: ayah.ayahNo,
         textArabic: ayah.textArabic,
-        textBengali: ayah.textBengali,
+        textBengali: shownBengali(ayah.textBengali),
         textEnglish: ayah.textEnglish,
     };
 }
@@ -366,7 +366,7 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
         surah.ayahs = surah.ayahs.map((a) => ({
             ...a,
             textEnglish: tr?.english.get(a.ayahNo) ?? "",
-            textBengali: tr?.bengali.get(a.ayahNo) ?? "",
+            textBengali: shownBengali(tr?.bengali.get(a.ayahNo) ?? ""),
         }));
         return surah;
     } catch {

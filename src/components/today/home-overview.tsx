@@ -16,6 +16,7 @@ import {
 } from "@/lib/prayer-phase";
 import { DailyAyahCard } from "./daily-ayah-card";
 import { featureOn } from "@/config/features";
+import { ReminderNote } from "./reminder-note";
 import { FeatureTiles, PhaseCard, PlanPreview, SupportCard, phaseCardKind, type PlanPreviewState } from "./home-sections";
 
 /** Ramadan day (1-30) from the Ramadan status, or null outside Ramadan. */
@@ -183,6 +184,7 @@ export function HomeOverview({
               reminders={reminders}
               onToggleReminder={onToggleReminder}
               source={sourceLine}
+              note={onToggleReminder && Object.values(reminders).some(Boolean) ? <ReminderNote /> : null}
               now={frozenNow}
               initialNow={initialNow}
             />

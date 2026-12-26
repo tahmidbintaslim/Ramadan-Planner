@@ -3,6 +3,7 @@
 import type React from "react";
 import { useTranslations } from "@/i18n/use-intl";
 import { useDistrictLabel } from "@/components/layout/app-header";
+import { Link } from "@/components/shared/link";
 import { SUPPORT_CONFIG } from "@/config/support";
 
 /**
@@ -11,6 +12,7 @@ import { SUPPORT_CONFIG } from "@/config/support";
  */
 export function ReportTimeLink({ source }: { source: string }) {
   const t = useTranslations("prayer");
+  const tAdjust = useTranslations("fineTune");
   const place = useDistrictLabel() ?? "";
   const email = SUPPORT_CONFIG.contactEmail?.trim();
   if (!email) return null;
@@ -22,8 +24,14 @@ export function ReportTimeLink({ source }: { source: string }) {
     e.currentTarget.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
   return (
+    <>
+    <Link href="/settings/prayer-times" className="whitespace-nowrap text-rp-accent underline-offset-4 hover:underline print:hidden" data-testid="adjust-time">
+      {tAdjust("title")}
+    </Link>
+    {" · "}
     <a href={`mailto:${email}`} onClick={fill} className="whitespace-nowrap text-rp-accent underline-offset-4 hover:underline print:hidden" data-testid="report-time">
       {t("reportTime")}
     </a>
+    </>
   );
 }

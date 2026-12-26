@@ -68,6 +68,11 @@ describe("matching", () => {
     expect(matchDistricts("zzz")).toEqual([]);
   });
 
+  it.each([["নোয়াখালি", "noakhali"], ["রাজশাহি", "rajshahi"], ["ফেনি", "feni"], ["নরসিংদি", "narsingdi"], ["পটুয়াখালি", "patuakhali"], ["মুন্সীগঞ্জ", "munshiganj"], ["চিটাগাং", "chattogram"], ["চট্রগ্রাম", "chattogram"], ["চাপাইনবাবগঞ্জ", "chapainawabganj"]])(
+    "finds a common spelling: %s",
+    (typed, id) => expect(findDistrict(typed)?.id).toBe(id),
+  );
+
   it("findDistrict needs an exact name or a single candidate", () => {
     expect(findDistrict("ঢাকা")?.id).toBe("dhaka");
     expect(findDistrict("jessore")?.id).toBe("jashore");
