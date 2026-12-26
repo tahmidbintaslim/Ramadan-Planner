@@ -1,7 +1,7 @@
 // Types and zod schemas shared by the planner server functions (src/actions/planner.ts) and their
 // server-side implementations (src/server/planner-impl.ts). Pure: safe to import from client code.
 import { z } from "zod";
-import { JOURNAL_MAX } from "@/lib/planner-limits";
+import { CHECKLIST_MAX_ITEMS, JOURNAL_MAX } from "@/lib/planner-limits";
 import { isValidTimeZone } from "@/lib/user-location";
 
 export type ActionResult<T> =
@@ -87,10 +87,14 @@ export const daySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
+/** Any date in the Ramadan (Hijri year) whose daily logs are asked for. */
+export const ramadanLogsSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
 /** The prayers the salah tracker records: the five daily prayers plus taraweeh and tahajjud. */
 export const TRACKED_PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha", "taraweeh", "tahajjud"] as const;
 
-export const CHECKLIST_MAX_ITEMS = 50;
 export const CHECKLIST_ITEM_MAX = 200;
 export const QURAN_FIELD_MAX = 500;
 

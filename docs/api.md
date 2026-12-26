@@ -20,7 +20,8 @@ Implemented endpoints:
   - `?surah=N&text=1`: the text without audio links, for the copy kept on the device
   - `?q=words&offset=N`: ayahs whose Bengali or English translation has every word, 20 at a time with the total (`60` requests a minute per IP)
 - `GET /api/daily-content?day=1..30`: `404 feature_disabled` with `Cache-Control: no-store` while the
-  feature is off. When enabled, `404` when the day has no content, `503` when the database is unreachable
+  feature is off. When enabled it serves only rows a reviewer approved: `404` when the day has none, `503` when the
+  database is unreachable. Home shows its own verified ayah in every such case
 
 AI assistants (see [ai.md](ai.md)):
 

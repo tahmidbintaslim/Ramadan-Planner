@@ -12,6 +12,7 @@ Core screen: Today/Daily Planner combining:
 
 Key constraints:
 
-- Clerk auth; Postgres on Supabase through Prisma (and supabase-js with the service role for planner data). Queries bypass RLS, so scope every query to the signed-in user in code
+- TanStack Start (React 19, Vite, Nitro), not Next.js: pages in `src/routes`, server functions in `src/actions`, server code in `src/server`
+- Clerk auth; Postgres on Supabase through Prisma only. Queries bypass RLS, so scope every query to the signed-in user in code
 - Timezone correctness globally (including DST)
-- Web reminders = push + calendar alerts (Google + ICS)
+- Web reminders = push, email and calendar alerts (Google + ICS)

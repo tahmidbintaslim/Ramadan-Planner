@@ -11,15 +11,15 @@ test("reader: copies an ayah with its reference, remembers the text size, repeat
     const w = window as Window & { audios?: HTMLMediaElement[] };
     w.audios = [];
     window.Audio = new Proxy(window.Audio, { construct: (Audio) => new Audio() });
-    let playing: HTMLMediaElement | null = null;
-    Object.defineProperty(HTMLMediaElement.prototype, "paused", { get() { return playing !== this; } });
+    let playing = false;
+    Object.defineProperty(HTMLMediaElement.prototype, "paused", { get: () => !playing });
     HTMLMediaElement.prototype.play = async function () {
-      playing = this;
+      playing = true;
       w.audios!.push(this);
       this.dispatchEvent(new Event("play"));
     };
     HTMLMediaElement.prototype.pause = function () {
-      playing = null;
+      playing = false;
       this.dispatchEvent(new Event("pause"));
     };
   });

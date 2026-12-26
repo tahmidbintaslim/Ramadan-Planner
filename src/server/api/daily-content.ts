@@ -3,7 +3,8 @@ import "@tanstack/react-start/server-only";
 import { featureOn } from "@/config/features";
 import { guarded, json } from "./http";
 
-export const DAILY_CONTENT_CACHE_CONTROL = "public, s-maxage=3600, stale-while-revalidate=86400";
+// Short, so a text an admin retires or corrects leaves the CDN within ten minutes.
+export const DAILY_CONTENT_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=300";
 
 function errorResponse(status: number, code: string, message: string) {
   return json(
@@ -34,7 +35,9 @@ async function run(request: Request): Promise<Response> {
     // Lazy import so a missing or broken database config is caught here too
     const { prisma } = await import("@/lib/prisma");
     content = await prisma.dailyContent.findUnique({
-      where: { day },
+      // Approved rows only (#33). Before migration 013 the column is missing: the read throws, the answer is the 503
+      // below, and Home keeps its own verified ayah.
+      where: { day, reviewStatus: "approved" },
       select: {
         day: true,
         ayahAr: true,

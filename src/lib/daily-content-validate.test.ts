@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateDailyContent, type DailyContentRow } from "./daily-content-validate";
+import { dailyContentIssues, validateDailyContent, type DailyContentRow } from "./daily-content-validate";
 
 const AR = ["ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"];
 
@@ -56,5 +56,17 @@ describe("validateDailyContent", () => {
 
   it("rejects a file that is not an array", () => {
     expect(validateDailyContent({})).toHaveLength(1);
+  });
+
+  it("checks one day on its own, naming the field and the reason", () => {
+    expect(dailyContentIssues(row(4))).toEqual([]);
+    expect(dailyContentIssues(row(4, { ayahRef: "সূরা আল-বাকারা ২", hadithRef: "সহিহ মুসলিম", sourceNote: "" }))).toEqual([
+      { field: "sourceNote", code: "missing" },
+      { field: "hadithRef", code: "needsHadithNumber" },
+      { field: "ayahRef", code: "needsAyahNumber" },
+    ]);
+    const bismillah = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
+    expect(dailyContentIssues(row(4, { ayahAr: bismillah, ayahRef: "২১:১০" }))).toEqual([{ field: "ayahRef", code: "bismillahLabel" }]);
+    expect(dailyContentIssues(row(4, { ayahAr: bismillah, ayahRef: "সূরা আল-ফাতিহা ১:১" }))).toEqual([]);
   });
 });

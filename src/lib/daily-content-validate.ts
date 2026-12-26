@@ -1,4 +1,5 @@
-// Checks a daily_content file before scripts/seed-daily-content.ts writes it (#33). These are mechanical checks
+// Checks daily_content texts before scripts/seed-daily-content.ts writes them and before an admin approves a day
+// (src/server/daily-content-admin-impl.ts, #33). These are mechanical checks
 // that catch placeholder and templated text; they are not a review of the religious content (#34).
 
 export interface DailyContentRow {
@@ -33,7 +34,47 @@ const TEMPLATED = /^\s*(day\s*\d+|দিন\s*[0-9০-৯]+)\s*:/i;
 const PLACEHOLDER = /lorem ipsum|placeholder|\bTODO\b|\bTBD\b/i;
 // A hadith reference needs a number, not only the collection's name ("সহিহ মুসলিম").
 const HAS_NUMBER = /[0-9০-৯]/;
+const SURAH_AYAH = /[0-9০-৯]\s*[:：]\s*[0-9০-৯]/;
+const FATIHAH_1 = /(?<![0-9০-৯])[1১]\s*[:：]\s*[1১](?![0-9০-৯])/;
 const BISMILLAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
+
+export type DailyContentIssueCode =
+  | "missing"
+  | "templated"
+  | "placeholder"
+  | "needsHadithNumber"
+  | "needsAyahNumber"
+  | "bismillahLabel";
+export interface DailyContentIssue {
+  field: keyof DailyContentRow;
+  code: DailyContentIssueCode;
+}
+
+/** The checks on one day's texts. The admin screen approves a day only when this is empty. */
+export function dailyContentIssues(row: Partial<Record<keyof DailyContentRow, unknown>>): DailyContentIssue[] {
+  const issues: DailyContentIssue[] = [];
+  const text = (key: keyof DailyContentRow) => (typeof row[key] === "string" ? (row[key] as string).trim() : "");
+
+  for (const field of REQUIRED) {
+    const v = text(field);
+    if (!v) issues.push({ field, code: "missing" });
+    if (TEMPLATED.test(v)) issues.push({ field, code: "templated" });
+    if (PLACEHOLDER.test(v)) issues.push({ field, code: "placeholder" });
+  }
+  if (text("hadithRef") && !HAS_NUMBER.test(text("hadithRef"))) issues.push({ field: "hadithRef", code: "needsHadithNumber" });
+  if (text("ayahRef") && !SURAH_AYAH.test(text("ayahRef"))) issues.push({ field: "ayahRef", code: "needsAyahNumber" });
+  if (text("ayahAr") === BISMILLAH && !FATIHAH_1.test(text("ayahRef"))) issues.push({ field: "ayahRef", code: "bismillahLabel" });
+  return issues;
+}
+
+const ISSUE_TEXT: Record<DailyContentIssueCode, (field: string) => string> = {
+  missing: (f) => `${f} is missing`,
+  templated: (f) => `${f} is templated text ("Day N: ..."), not a translation`,
+  placeholder: (f) => `${f} looks like placeholder text`,
+  needsHadithNumber: (f) => `${f} needs the hadith number, not only the collection`,
+  needsAyahNumber: (f) => `${f} needs a surah and ayah number`,
+  bismillahLabel: () => "the Bismillah is labelled as another ayah; it is Al-Fatihah 1:1",
+};
 
 export function validateDailyContent(input: unknown): string[] {
   if (!Array.isArray(input)) return ["The file must hold a JSON array of 30 rows."];
@@ -50,25 +91,7 @@ export function validateDailyContent(input: unknown): string[] {
     } else {
       days.add(row.day as number);
     }
-
-    for (const key of REQUIRED) {
-      const v = row[key];
-      if (typeof v !== "string" || v.trim() === "") {
-        problems.push(`${at}: ${key} is missing`);
-        continue;
-      }
-      if (TEMPLATED.test(v)) problems.push(`${at}: ${key} is templated text ("Day N: ..."), not a translation`);
-      if (PLACEHOLDER.test(v)) problems.push(`${at}: ${key} looks like placeholder text`);
-    }
-    if (typeof row.hadithRef === "string" && row.hadithRef.trim() && !HAS_NUMBER.test(row.hadithRef)) {
-      problems.push(`${at}: hadithRef needs the hadith number, not only the collection`);
-    }
-    if (typeof row.ayahRef === "string" && !HAS_NUMBER.test(row.ayahRef)) {
-      problems.push(`${at}: ayahRef needs a surah and ayah number`);
-    }
-    if (row.ayahAr?.trim() === BISMILLAH && !/১\s*[:：]\s*১|\b1\s*:\s*1\b/.test(row.ayahRef ?? "")) {
-      problems.push(`${at}: the Bismillah is labelled as ${row.ayahRef}; it is Al-Fatihah 1:1`);
-    }
+    for (const { field, code } of dailyContentIssues(row)) problems.push(`${at}: ${ISSUE_TEXT[code](field)}`);
   });
 
   for (let d = 1; d <= 30; d++) if (!days.has(d)) problems.push(`day ${d} is missing`);
