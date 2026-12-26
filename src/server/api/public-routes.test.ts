@@ -7,7 +7,7 @@ const NEXT_TIMINGS_CC = "public, max-age=300, s-maxage=3600, stale-while-revalid
 const NEXT_RAMADAN_CC = "public, max-age=300, s-maxage=3600, stale-while-revalidate=300";
 const NEXT_TIMETABLE_CC = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 const NEXT_QURAN_CC = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
-const NEXT_DAILY_CC = "public, s-maxage=3600, stale-while-revalidate=86400";
+const NEXT_DAILY_CC = "public, s-maxage=300, stale-while-revalidate=300";
 
 const m = vi.hoisted(() => ({
   fetchPrayerTimes: vi.fn(),
@@ -264,9 +264,9 @@ describe("GET /api/daily-content", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe(NEXT_DAILY_CC);
     expect(await res.json()).toEqual({ ok: true, data: row });
-    expect(m.findUnique.mock.calls[0][0].where).toEqual({ day: 3 });
+    expect(m.findUnique.mock.calls[0][0].where).toEqual({ day: 3, reviewStatus: "approved" });
     await handleDailyContent(req("/api/daily-content"));
-    expect(m.findUnique.mock.calls[1][0].where).toEqual({ day: 1 });
+    expect(m.findUnique.mock.calls[1][0].where).toEqual({ day: 1, reviewStatus: "approved" });
   });
 
   it("when enabled: 400 invalid_day, 404 not_found, 503 unavailable; all no-store, no leak", async () => {
@@ -281,6 +281,12 @@ describe("GET /api/daily-content", () => {
     expect(missing.status).toBe(404);
     expect(missing.headers.get("Cache-Control")).toBe("no-store");
     expect(await missing.json()).toEqual({ ok: false, error: { code: "not_found", message: "No content found for this day" } });
+
+    // Deployed before migration 013: the missing column is the same calm 503, so Home keeps its verified ayah.
+    m.findUnique.mockRejectedValueOnce(Object.assign(new Error("column daily_content.review_status does not exist"), { code: "P2022" }));
+    const unmigrated = await handleDailyContent(req("/api/daily-content?day=2"));
+    expect(unmigrated.status).toBe(503);
+    expect(unmigrated.headers.get("Cache-Control")).toBe("no-store");
 
     m.findUnique.mockRejectedValueOnce(new Error("Can't reach database server at 127.0.0.1:5432"));
     const down = await handleDailyContent(req("/api/daily-content?day=2"));

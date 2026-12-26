@@ -135,6 +135,10 @@ describe("Quran progress", () => {
     expect(quranStreak("2027-03-03", has(["2027-03-02", "2027-03-01"]))).toBe(2);
     expect(quranStreak("2027-03-01", has(["2027-02-28", "2027-02-27"]))).toBe(2);
     expect(quranStreak("2027-03-03", has([]))).toBe(0);
+    // Rest days (pause mode) neither count nor break it.
+    const paused = has(["2027-03-02", "2027-03-01"]);
+    expect(quranStreak("2027-03-03", has(["2027-03-03", "2027-02-28"]), 30, paused)).toBe(2);
+    expect(quranStreak("2027-03-03", has([]), 30, () => true)).toBe(0);
   });
 
   it("formats Bengali ordinals", () => {

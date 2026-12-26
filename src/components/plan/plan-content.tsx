@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { roundButtonClass } from "@/components/layout/shell-actions";
+import { useQuranStreak } from "@/components/progress/use-month-records";
+import { Link } from "@/components/shared/link";
 import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,6 +76,7 @@ function deviceZone(): string {
 export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) {
   const t = useTranslations("plan");
   const tChecklist = useTranslations("checklist");
+  const tProgress = useTranslations("progress");
   const locale = useLocale() as Locale;
   const [clockFormat] = useClockFormat();
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -118,6 +121,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
   const eveningISO = eveningRow ? ddmmyyyyToISO(eveningRow.gregorianDate) : null;
   const today = useTodayPlan(todayISO, eveningISO);
   const { plan, remember, forget, quran, titleOf } = today;
+  const streak = useQuranStreak();
 
   // ── Items: the plan's tasks and goals with their window, suggestion key, meta line and done-for-the-day ──
   const metaFor = (key: string | undefined): string | undefined => {
@@ -173,10 +177,13 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
     const def = DEFAULTS_BY_KEY[key];
     if (!def || adding.has(key)) return;
     setAdding((prev) => new Set(prev).add(key));
+    const scopeISO = tickScopeISO(true, todayISO, eveningISO);
     void plan
-      .addTask(titleOf(key), next ? tickScopeISO(true, todayISO, eveningISO) : undefined)
+      .addTask(titleOf(key), next ? scopeISO : undefined)
       .then((id) => {
-        if (id) remember(id, { window: def.window, key });
+        if (!id) return;
+        remember(id, { window: def.window, key });
+        if (next) today.noteTick(titleOf(key), scopeISO, true);
       })
       .finally(() =>
         setAdding((prev) => {
@@ -219,14 +226,21 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
           ? await plan.updateGoal(item.id, title, targetCount ?? current.targetCount ?? 1)
           : await plan.updateTask(item.id, title);
       if (!ok) return false;
+      if (current.done && title !== current.rawTitle) {
+        today.noteTick(current.rawTitle, current.scopeISO, false);
+        today.noteTick(title, current.scopeISO, true);
+      }
     }
     remember(item.id, { window });
     return true;
   };
 
   const deleteAmal = async (item: AmalEditTarget): Promise<boolean> => {
+    const current = byId.get(item.id);
     const ok = await plan.remove(item.kind, item.id);
     if (ok) forget(item.id);
+    // Gone from today's count here, so gone from today in "My Ramadan" too.
+    if (ok && current?.done) today.noteTick(current.rawTitle, current.scopeISO, false);
     return ok;
   };
 
@@ -344,6 +358,9 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
             {t("nightsIntro")}
           </p>
           {days.length > 0 ? <OddNightsCard rows={oddNightRows(days, night)} /> : null}
+          <Button asChild variant="soft">
+            <Link href="/progress">{tProgress("entry")}</Link>
+          </Button>
           <section aria-labelledby="tonight-amal" className="flex flex-col gap-3">
             <ChecklistOverline id="tonight-amal">{t("tonightAmal")}</ChecklistOverline>
             <ChecklistCards
@@ -361,7 +378,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
         // Two columns once each is wide enough for the trackers (1200 px, beside the sidebar); the reading order is the phone's.
         <div className="flex flex-col gap-4 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:items-start min-[1200px]:gap-6">
           <div className="flex min-w-0 flex-col gap-4">
-            <ProgressCard done={done} total={items.length} quranPara={quran.para} streak={quran.streak} />
+            <ProgressCard done={done} total={items.length} quranPara={quran.para} streak={streak} />
 
             {/* 1. আজকের আমল: today's checklist by time of day (tasks; goals with a target are in "আমার লক্ষ্য"). */}
             <section aria-labelledby="plan-today-amal" data-testid="plan-today-amal" className="flex flex-col gap-4">
@@ -418,7 +435,9 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
           </div>
           <div className="flex min-w-0 flex-col gap-4">
             <QuranTracker day={ramadanDay ?? 1} />
-            <KhatamCard />
+            <div id="khatam" className="scroll-mt-20">
+              <KhatamCard />
+            </div>
 
             {/* 4. আমার লক্ষ্য: the user's own goals with a target count (e.g. ১০০ বার যিকির). */}
             <section aria-labelledby="plan-goals" data-testid="plan-goals" className="flex flex-col gap-3">

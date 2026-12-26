@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
-import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { formatLocalizedNumber } from "@/lib/locale-number";
-import { PAUSE_EVENT, PAUSE_KEY, parsePause, writePause } from "@/lib/pause";
+import { PAUSE_EVENT, PAUSE_KEY, parsePause, togglePause, writePause } from "@/lib/pause";
 import { cn } from "@/lib/utils";
 import { useGuestData } from "@/hooks/use-guest-data";
 import { useLocalDayKey, useLocalTodayISO } from "@/hooks/use-local-day";
@@ -15,6 +13,7 @@ import { SignupPrompt } from "@/components/shared/signup-prompt";
 import { useAuth } from "@/components/providers/auth-provider";
 import { saveDailyLogAction } from "@/actions/planner";
 import { useServerDailyLogField } from "./use-server-daily-log";
+import { FastsOwed } from "./fasts-owed";
 import { TrackerError } from "./tracker-error";
 
 // The five daily prayers only: taraweeh and tahajjud are amal on the checklist (তারাবি, the last ten nights' list),
@@ -29,7 +28,6 @@ export function SalahTracker({ day }: { day: number }) {
   const t = useTranslations("salah");
   const tToday = useTranslations("today");
   const tPause = useTranslations("pause");
-  const locale = useLocale();
   const pauseRaw = useStoredRaw(PAUSE_KEY, PAUSE_EVENT);
   const pause = useMemo(() => parsePause(pauseRaw), [pauseRaw]);
   const { isGuest, loading } = useAuth();
@@ -88,7 +86,7 @@ export function SalahTracker({ day }: { day: number }) {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <h2 id="plan-salah" className="rp-h2 text-rp-ink">{tToday("salahTracker")}</h2>
-            <Button type="button" variant="quiet" onClick={() => writePause({ ...pause, paused: !pause.paused })}>
+            <Button type="button" variant="quiet" onClick={() => writePause(togglePause(pause, todayISO))}>
               {tPause(pause.paused ? "resume" : "pause")}
             </Button>
           </div>
@@ -144,38 +142,7 @@ export function SalahTracker({ day }: { day: number }) {
               })}
             </div>
           )}
-          {pause.paused || pause.fasts > 0 ? (
-            <div className="space-y-1">
-              <div role="group" aria-labelledby="fasts-owed" className="flex items-center justify-between gap-2">
-                <span id="fasts-owed" className="rp-row text-rp-ink">{tPause("fasts")}</span>
-                <span className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="soft"
-                    size="icon"
-                    aria-label={tPause("less")}
-                    disabled={pause.fasts === 0}
-                    onClick={() => writePause({ ...pause, fasts: pause.fasts - 1 })}
-                  >
-                    <Minus aria-hidden="true" />
-                  </Button>
-                  <span aria-live="polite" className="rp-row min-w-8 text-center tabular-nums text-rp-ink">
-                    {formatLocalizedNumber(pause.fasts, locale)}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="soft"
-                    size="icon"
-                    aria-label={tPause("more")}
-                    onClick={() => writePause({ ...pause, fasts: pause.fasts + 1 })}
-                  >
-                    <Plus aria-hidden="true" />
-                  </Button>
-                </span>
-              </div>
-              <p className="rp-caption text-rp-muted">{tPause("note")}</p>
-            </div>
-          ) : null}
+          {pause.paused || pause.fasts > 0 ? <FastsOwed /> : null}
           <TrackerError loadFailed={server.loadFailed} saveFailed={saveFailed} />
         </CardContent>
       </Card>

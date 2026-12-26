@@ -48,7 +48,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: h.createServerFn }));
 vi.mock("@/server/auth-middleware", () => ({ authMiddleware: { marker: "authMiddleware" } }));
 vi.mock("@/server/planner-impl", () => {
   const names = [
-    "getDailyLog", "saveDailyLog", "listPrayerGoals", "createPrayerGoal", "updatePrayerGoal",
+    "getDailyLog", "saveDailyLog", "listRamadanLogs", "listPrayerGoals", "createPrayerGoal", "updatePrayerGoal",
     "deletePrayerGoal", "listPlanTasks", "createPlanTask", "updatePlanTask", "deletePlanTask",
     "listReminderRules", "createReminderRule", "updateReminderRule", "deleteReminderRule",
     "getUserProfile", "updateUserProfile",
@@ -68,6 +68,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 const cases = [
   ["getDailyLogAction", [5], "getDailyLogImpl", 5, schemas.daySchema, [0], "invalid_day"],
   ["saveDailyLogAction", [{ day: 2, dayTaskDone: true }], "saveDailyLogImpl", { day: 2, dayTaskDone: true }, schemas.saveDailyLogSchema, [{ day: 31 }], "invalid_input"],
+  ["listRamadanLogsAction", ["2027-02-23"], "listRamadanLogsImpl", "2027-02-23", schemas.ramadanLogsSchema, ["23-02-2027"], "invalid_input"],
   ["listPrayerGoalsAction", [], "listPrayerGoalsImpl", undefined, null, null, null],
   ["createPrayerGoalAction", [{ title: "a", targetCount: 1, targetUnit: "x" }], "createPrayerGoalImpl", { title: "a", targetCount: 1, targetUnit: "x" }, schemas.createGoalSchema, [{ title: "", targetCount: 1, targetUnit: "x" }], "invalid_input"],
   ["updatePrayerGoalAction", [{ id: ID, title: "a", targetCount: 1, targetUnit: "x", isCompleted: true }], "updatePrayerGoalImpl", { id: ID, title: "a", targetCount: 1, targetUnit: "x", isCompleted: true }, schemas.updateGoalSchema, [{ id: "x", title: "a", targetCount: 1, targetUnit: "x", isCompleted: true }], "invalid_input"],
@@ -95,7 +96,7 @@ beforeEach(() => {
 });
 
 describe("planner server function declarations", () => {
-  it("declares exactly 16 POST server functions, all behind authMiddleware", () => {
+  it("declares exactly 17 POST server functions, all behind authMiddleware", () => {
     expect(h.state.registered).toHaveLength(cases.length);
     for (const r of h.state.registered) {
       expect(r.method).toBe("POST");
