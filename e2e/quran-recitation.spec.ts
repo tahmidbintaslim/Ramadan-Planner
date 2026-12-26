@@ -28,7 +28,7 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await page.route(/\/api\/quran\?surah=1&audioReciter=[^&]+$/, (route) =>
     route.fulfill({ json: { 1: ayahs[0].audio["1"], 2: ayahs[1].audio["1"] } }),
   );
-  await page.route(/\/api\/quran\?reciters=true$/, (route) => route.fulfill({ json: [{ id: 1, name: "R" }] }));
+  await page.route(/\/api\/quran\?reciters=true$/, (route) => route.fulfill({ json: [{ id: 1, name: "Mishary Rashid Al Afasy" }] }));
   await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, "/quran/1");
   const bar = page.locator("[data-quran-audio-bar]");
@@ -56,4 +56,14 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
   await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("ended")));
   await expect(bar.getByText(/^Ayah 2 /)).toBeVisible();
+  // The reciter's name stays in its button on a small phone with large text; on a desktop the player clears the ayahs.
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.evaluate(() => localStorage.setItem("ramadan-planner-font-size", "150"));
+  await page.reload();
+  const reciter = page.locator("button[aria-haspopup='listbox']");
+  await expect(reciter).toBeVisible();
+  expect.soft(await reciter.evaluate((el) => el.querySelector("span:not(.hidden)")!.getBoundingClientRect().height - el.clientHeight)).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const [player, first] = await Promise.all([bar.boundingBox(), firstAyah.boundingBox()]);
+  expect.soft(first!.y - player!.y - player!.height).toBeGreaterThanOrEqual(12);
 });

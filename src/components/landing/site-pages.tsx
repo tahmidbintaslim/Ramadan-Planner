@@ -15,7 +15,7 @@ type Icon = ComponentType<IconProps> | ComponentType<{ size?: number; strokeWidt
 /** The page's opening: Large Title and one line, centred. */
 function PageIntro({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-3 px-4 pt-12 text-center medium:px-6 regular:pt-20">
+    <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-12 text-center medium:px-6 regular:pt-20">
       <h1 className="rp-h1 text-rp-ink medium:rp-display-l">{title}</h1>
       <p className="rp-body text-rp-muted regular:rp-greeting regular:font-normal">{sub}</p>
     </div>
@@ -56,7 +56,7 @@ function StartBand() {
 }
 
 const external = { rel: "noopener noreferrer", target: "_blank" } as const;
-const textLink = "rp-button mt-auto inline-flex min-h-11 items-center gap-2 self-start text-rp-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus";
+const textLink = "rp-button mt-auto inline-flex min-h-11 max-w-full wrap-anywhere items-center gap-2 self-start text-rp-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus";
 
 /**
  * /features: everything the app does, in four groups (the homepage already shows the five feature demos, so this
@@ -192,7 +192,7 @@ const longDate = (iso: string, locale: string) =>
   );
 
 // The policy text is in messages (privacy.*). Change PRIVACY_UPDATED whenever it changes.
-const PRIVACY_UPDATED = "2026-12-24";
+const PRIVACY_UPDATED = "2026-12-25";
 const PRIVACY_SECTIONS = ["guest", "account", "location", "usage", "recordings", "errors", "assistants", "processors", "rights", "contact"] as const;
 
 /** /privacy (#52): what is stored, where, and how to download or delete it. Linked from Settings and the footer. */
@@ -205,7 +205,7 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
     <MarketingShell serverYear={serverYear}>
       <PageIntro title={t("title")} sub={t("intro")} />
       <section aria-label={t("title")} className={marketingSection}>
-        <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-8">
           <section
             id="account-deletion"
             aria-labelledby="account-deletion-heading"
@@ -268,7 +268,7 @@ export function TermsPage({ serverYear }: { serverYear: number }) {
     <MarketingShell serverYear={serverYear}>
       <PageIntro title={t("title")} sub={t("intro")} />
       <section aria-label={t("title")} className={marketingSection}>
-        <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-8">
           {TERMS_SECTIONS.map((key) => (
             <div key={key} className="flex flex-col gap-2">
               <h2 className="rp-headline text-rp-ink">{t(`${key}Title`)}</h2>

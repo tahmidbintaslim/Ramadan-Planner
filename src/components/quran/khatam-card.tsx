@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { useRamadanDay, useStoredRaw } from "@/hooks/use-shell-day";
 import { juzStart } from "@/lib/juz";
-import { KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam, resetKhatam, toggleJuz } from "@/lib/khatam";
+import { KHATAM_LAST_DAY, KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam, resetKhatam, toggleJuz } from "@/lib/khatam";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { lastReadHref } from "@/lib/quran-last-read";
 import { cn } from "@/lib/utils";
@@ -30,12 +30,12 @@ export function KhatamCard() {
         ? t("outside")
         : plan.today === 0
           ? t("todayDone")
-          : t("today", { n: n(plan.today) });
+          : t(ramadanDay !== null && ramadanDay > KHATAM_LAST_DAY ? "todayLast" : "today", { n: n(plan.today) });
 
   return (
     <Card data-testid="khatam-card">
       <CardHeader className="gap-3">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
           <h2 className="rp-h2 text-rp-ink">{t("title")}</h2>
           <span className="rp-small shrink-0 tabular-nums text-rp-muted">{t("count", { done: n(plan.done), total: n(30) })}</span>
         </div>
@@ -43,7 +43,7 @@ export function KhatamCard() {
         <p role="status" className="rp-small text-rp-ink">{line}</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div role="group" aria-label={t("mark")} className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+        <div role="group" aria-label={t("mark")} className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2">
           {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => {
             const done = Boolean(khatam[juz]);
             return (
@@ -54,7 +54,7 @@ export function KhatamCard() {
                 aria-label={t("juz", { n: n(juz) })}
                 onClick={() => toggleJuz(juz, todayISO)}
                 className={cn(
-                  "min-h-11 rounded-rp-md text-[15px] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
+                  "min-h-11 rounded-rp-md text-[0.9375rem] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
                   done ? "bg-rp-primary text-rp-on-primary" : "bg-rp-accent-tint text-rp-accent",
                   juz === plan.next && "ring-2 ring-inset ring-rp-accent",
                 )}
@@ -73,7 +73,7 @@ export function KhatamCard() {
             {t("restart")}
           </Button>
         )}
-        <p className="rp-caption text-rp-muted">{t("note")}</p>
+        <p className="rp-caption rp-measure text-rp-muted">{t("note")}</p>
       </CardContent>
     </Card>
   );

@@ -1,4 +1,5 @@
-import { Bell, Circle } from "lucide-react";
+import type { ReactNode } from "react";
+import { Bell, CloudSun, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { ReportTimeLink } from "./report-time-link";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -11,6 +12,9 @@ import { useClockFormat } from "@/hooks/use-clock-format";
 import { FIVE_PRAYERS, formatPrayerClock, useNowTick, type FivePrayer } from "./use-prayer-phase";
 
 export const REMINDERS_HREF = "/reminders";
+
+/** The time of day, not a tick box: a circle here read as "tap when prayed". */
+const ICONS: Record<FivePrayer, LucideIcon> = { fajr: Sunrise, dhuhr: Sun, asr: CloudSun, maghrib: Sunset, isha: Moon };
 
 export type PrayerRowState = "past" | "next" | "upcoming";
 
@@ -49,6 +53,8 @@ export interface PrayerListProps {
   hideReminders?: boolean;
   /** The source line under the list ("উৎস: AlAdhan · করাচি · হানাফি আসর"). */
   source?: string;
+  /** A line under the list about the reminders that are on. */
+  note?: ReactNode;
   /** Hide the section header (the landing page's card stack has none). */
   hideHeader?: boolean;
   /** Freeze the clock (tests, previews). */
@@ -60,8 +66,8 @@ export interface PrayerListProps {
 
 /**
  * Today's prayers (v4): an inset-grouped list, radius 16, rows 48 on compact and 56 from medium (all five clear the
- * tab bar at 390×844). Leading 24 circle in the 16 inset (past: a plain muted row, no tick, since a prayer time
- * passing does not mean it was prayed; next: tonal row + teal chip; upcoming: circle secondary), the name grows, the time hugs the trailing edge with tabular figures, and each
+ * tab bar at 390×844). Leading 24 time-of-day icon in the 16 inset (past: a plain muted row, no tick, since a prayer time
+ * passing does not mean it was prayed; next: tonal row + teal chip), the name grows, the time hugs the trailing edge with tabular figures, and each
  * separator starts where the text starts (x = 56). A trailing 44 bell keeps the per-prayer reminder toggle.
  */
 export function PrayerList({
@@ -71,6 +77,7 @@ export function PrayerList({
   onToggleReminder,
   hideReminders = false,
   source,
+  note,
   hideHeader = false,
   now: nowOverride,
   initialNow,
@@ -89,6 +96,7 @@ export function PrayerList({
       <ul className="flex flex-col overflow-hidden rounded-rp-md bg-rp-surface">
         {FIVE_PRAYERS.map((key) => {
           const state = states[key];
+          const Icon = ICONS[key];
           const name = tSalah(key);
           const enabled = Boolean(reminders?.[key]);
           const bellClass = cn(
@@ -102,30 +110,29 @@ export function PrayerList({
               data-state={state}
               aria-current={state === "next" ? "time" : undefined}
               className={cn(
-                "relative flex h-12 items-center gap-3 px-4 text-rp-ink min-[380px]:gap-4 medium:h-14",
+                "relative flex min-h-12 items-center gap-3 px-4 py-0.5 text-rp-ink min-[380px]:gap-4 medium:min-h-14",
                 "after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden",
                 state === "next" && "bg-rp-accent-tint",
               )}
             >
-              <Circle
+              <Icon
                 size={24}
                 strokeWidth={LUCIDE_STROKE}
                 aria-hidden
                 className={cn("shrink-0", state === "next" ? "text-rp-icon" : "text-rp-muted")}
               />
-              <span
-                className={cn(
-                  "rp-row min-w-0 flex-1 truncate",
-                  state === "next" && "font-semibold",
-                  state === "past" && "text-rp-muted",
-                )}
-              >
-                {name}
+              {/* The badge drops under the name when a large text size leaves no room beside it. */}
+              <span className="flex min-w-min flex-1 flex-wrap items-center justify-between gap-x-4">
+                <span
+                  className={cn("rp-row", state === "next" && "font-semibold", state === "past" && "text-rp-muted")}
+                >
+                  {name}
+                </span>
+                {/* Below 380 px the tinted, bold row (and aria-current) mark it without the badge. */}
+                {state === "next" ? <Badge className="hidden min-[380px]:inline-flex">{t("next")}</Badge> : null}
               </span>
-              {/* Below 380 px the badge cut the name to "আ…"; the tinted, bold row (and aria-current) still mark it. */}
-              {state === "next" ? <Badge className="hidden min-[380px]:inline-flex">{t("next")}</Badge> : null}
               <span
-                className={cn("rp-headline whitespace-nowrap text-right tabular-nums", state === "past" && "text-rp-muted")}
+                className={cn("rp-headline text-right tabular-nums", state === "past" && "text-rp-muted")}
                 suppressHydrationWarning
               >
                 {formatPrayerClock(timings[key], timeZone, locale, clockFormat)}
@@ -149,8 +156,9 @@ export function PrayerList({
           );
         })}
       </ul>
+      {note}
       {source ? (
-        <p data-testid="hero-source" className="rp-caption text-rp-muted">
+        <p data-testid="hero-source" className="rp-caption rp-measure text-rp-muted">
           {source} · <ReportTimeLink source={source} />
         </p>
       ) : null}

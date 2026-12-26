@@ -17,8 +17,8 @@ async function run(request: Request): Promise<Response> {
   if (!isValidTimeZoneParam(timezone)) {
     return json({ error: "Invalid timezone" }, { status: 400 });
   }
-  // `date` (the client's local YYYY-MM-DD) only keys the CDN cache, so it changes at local midnight; the status
-  // is computed for today in `tz`.
+  // `date` is the client's local YYYY-MM-DD. The answer is for that date, not the server's: it is cached under it, and
+  // a phone's clock can be ahead at midnight.
   const date = searchParams.get("date");
   if (date !== null && !isValidDateParam(date)) {
     return json({ error: "Invalid date" }, { status: 400 });
@@ -48,6 +48,7 @@ async function run(request: Request): Promise<Response> {
       inferredCountry,
       hasCoordinates ? { latitude, longitude } : undefined,
       parsed.calc.hijriAdjust ?? 0,
+      date ?? undefined,
     );
     return json(status, { headers: { "Cache-Control": RAMADAN_CACHE_CONTROL } });
   } catch (error) {

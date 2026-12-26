@@ -66,11 +66,15 @@ const cached = await page.evaluate(async () => {
   return out;
 });
 console.log("   cached:", cached.map((c) => c.url).join(", "));
-cached.some((c) => c.url.startsWith("/api/")) ? fail("an /api/ response is cached") : ok("no /api/ entry in cache");
-cached.some((c) => c.url.startsWith("/assets/")) ? ok("hashed assets cached") : fail("no /assets/ entry cached");
-cached.filter((c) => !c.url.startsWith("/assets/") && !["/offline.html", "/manifest.webmanifest"].includes(c.url) && !c.url.startsWith("/icons/")).length
+// The page keeps the public Quran text in its own cache (src/lib/quran-offline.ts); the worker's cache holds no /api/ answer.
+const quran = cached.filter((c) => c.name === "rp-quran-v1");
+const shell = cached.filter((c) => c.name !== "rp-quran-v1");
+quran.every((c) => c.url.split("?")[0] === "/api/quran") ? ok("Quran cache holds only the public Quran text") : fail("something else in the Quran cache");
+shell.some((c) => c.url.startsWith("/api/")) ? fail("an /api/ response is cached") : ok("no /api/ entry in the worker's cache");
+shell.some((c) => c.url.startsWith("/assets/")) ? ok("hashed assets cached") : fail("no /assets/ entry cached");
+shell.filter((c) => !c.url.startsWith("/assets/") && !["/offline.html", "/offline-quran.html", "/manifest.webmanifest"].includes(c.url) && !c.url.startsWith("/icons/")).length
   ? fail("unexpected cached entries (page HTML?)") : ok("only static shell + assets cached");
-new Set(cached.map((c) => c.name)).size === 1 && /^ramadan-planner-v\d+$/.test(cached[0].name) ? ok(`versioned cache ${cached[0].name}`) : fail("cache naming");
+new Set(shell.map((c) => c.name)).size === 1 && /^ramadan-planner-v\d+$/.test(shell[0].name) ? ok(`versioned cache ${shell[0].name}`) : fail("cache naming");
 
 console.log("offline page re-cached lazily");
 // The install step tolerates a failed precache; an online navigation must put the offline page back.

@@ -251,7 +251,7 @@ export function CardDonation() {
         ) : null}
       </div>
 
-      <p className="rp-caption text-rp-muted" data-testid="card-note">
+      <p className="rp-caption rp-measure text-rp-muted" data-testid="card-note">
         {t("secureNote")}
       </p>
     </Card>

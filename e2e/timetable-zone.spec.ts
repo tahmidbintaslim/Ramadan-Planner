@@ -40,16 +40,11 @@ test.describe("timetable zone (browser in UTC)", () => {
   test.use({ timezoneId: "UTC", viewport: { width: 390, height: 844 }, appLocale: "en", onboarded: false });
 
   test("no stored location: Dhaka's times in Asia/Dhaka, labelled Dhaka, never UTC", async ({ page }) => {
-    const asked: string[] = [];
-    page.on("request", (r) => {
-      if (r.url().includes("/api/ramadan-timetable")) asked.push(r.url());
-    });
-    await answerLocally(page);
+    // The server renders these rows, so the browser has nothing to ask for.
     await visit(page, "/timetable");
     const caption = page.getByTestId("timetable-caption");
     await expect(caption).toContainText("Dhaka", { timeout: 30_000 });
     await expect(caption).not.toContainText("UTC");
-    expect(new URL(asked[0]).searchParams.get("tz")).toBe("Asia/Dhaka");
     const sehri = await firstSehriMinutes(page);
     expect(sehri).toBeGreaterThanOrEqual(4 * 60);
     expect(sehri).toBeLessThan(6 * 60);

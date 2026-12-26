@@ -1,5 +1,7 @@
 // Server-only handler for GET /api/quran, ported from src/app/api/quran/route.ts.
 import "@tanstack/react-start/server-only";
+import { textOnly } from "@/lib/quran-text";
+import { MAX_QUERY, searchAyahs } from "@/lib/quran-search";
 import { guarded, json } from "./http";
 
 export const QURAN_CACHE_LONG = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
@@ -26,7 +28,7 @@ async function run(request: Request): Promise<Response> {
 
   try {
     // Lazy import: a broken Prisma/DB config is caught below too
-    const { fetchSurahList, fetchSurah, fetchReciters, hasAllTranslations } = await import("@/lib/quran");
+    const { fetchSurahList, fetchSurah, fetchReciters, fetchSearchIndex, hasAllTranslations } = await import("@/lib/quran");
 
     // GET /api/quran?reciters=true → reciter list
     if (recitersOnly === "true") {
@@ -35,6 +37,21 @@ async function run(request: Request): Promise<Response> {
         return unavailable("Reciter list is temporarily unavailable");
       }
       return json(data, { headers: { "Cache-Control": QURAN_CACHE_LONG } });
+    }
+
+    // GET /api/quran?q=words&offset=N → ayahs whose Bengali or English translation has the words
+    const query = searchParams.get("q");
+    if (query !== null) {
+      const offset = Number(searchParams.get("offset") ?? 0);
+      if (!query.trim() || query.length > MAX_QUERY || !Number.isInteger(offset) || offset < 0) {
+        return json(
+          { ok: false, error: { code: "invalid_query", message: `q must be 1 to ${MAX_QUERY} characters` } },
+          { status: 400 },
+        );
+      }
+      const index = await fetchSearchIndex();
+      if (!index) return unavailable("Quran search is temporarily unavailable");
+      return json(searchAyahs(index, query, offset), { headers: { "Cache-Control": QURAN_CACHE_LONG } });
     }
 
     // GET /api/quran?surah=N → full surah with ayahs
@@ -66,7 +83,9 @@ async function run(request: Request): Promise<Response> {
         );
         return json(audio, { headers: { "Cache-Control": QURAN_CACHE_LONG } });
       }
-      return json(data, { headers: { "Cache-Control": hasAllTranslations(data) ? QURAN_CACHE_LONG : NO_STORE } });
+      // GET /api/quran?surah=N&text=1 → the text alone, for the copy kept on the device (src/lib/quran-offline.ts).
+      const body = searchParams.get("text") === "1" ? textOnly(data) : data;
+      return json(body, { headers: { "Cache-Control": hasAllTranslations(data) ? QURAN_CACHE_LONG : NO_STORE } });
     }
 
     // GET /api/quran → surah list (metadata)

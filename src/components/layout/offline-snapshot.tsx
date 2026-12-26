@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useCalcSource } from "@/components/prayer/use-calc-source";
+import { useQiblaLabel } from "@/components/qibla/use-qibla-label";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { shellUrls } from "@/hooks/use-shell-day";
 import { useClockFormat } from "@/hooks/use-clock-format";
@@ -7,6 +8,7 @@ import { peekCached, screenTimetableUrl, subscribeDataCache } from "@/lib/data-c
 import { districtById, districtName } from "@/lib/districts";
 import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 import type { RamadanTimetable } from "@/lib/ramadan-timetable";
+import { qiblaFor } from "@/lib/qibla";
 import { readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
 import type { TimingData } from "@/types/database";
 import { longDateOf } from "@/components/today/home-overview";
@@ -24,6 +26,8 @@ export function OfflineSnapshot() {
   const tTable = useTranslations("timetablePage");
   const tPrayer = useTranslations("prayer");
   const tSalah = useTranslations("salah");
+  const tQibla = useTranslations("qibla");
+  const qiblaLabel = useQiblaLabel();
   const calcSource = useCalcSource();
   const [clock] = useClockFormat();
 
@@ -43,6 +47,7 @@ export function OfflineSnapshot() {
         }
         const time = (hhmm: string) => formatClock(hhmm, locale, clock);
         const source = (s: string | null) => (s ? tPrayer("source", { source: s }) : "");
+        const qibla = qiblaLabel(qiblaFor(loc.lat, loc.lng).bearing);
         const district = districtById(loc.districtId);
         const next = JSON.stringify({
           lang: locale,
@@ -55,8 +60,9 @@ export function OfflineSnapshot() {
               [tPrayer("sehriEnds"), time(data.prayerTimes.sehri)],
               ...PRAYERS.map((p) => [tSalah(p), time(data.prayerTimes[p])]),
               [tPrayer("iftar"), time(data.prayerTimes.iftar)],
+              [tQibla("title"), `${qibla.direction} · ${qibla.degrees}`],
             ],
-            source: source(calcSource(data.calc, data.source, data.official)),
+            source: source(calcSource(data.calc, data.source, data.official, data.adjusted)),
           })),
           table: table && {
             title: tTable("title"),
@@ -65,7 +71,7 @@ export function OfflineSnapshot() {
               const date = ddmmyyyyToISO(d.gregorianDate);
               return { date, cells: [digits(d.day, locale), formatDayMonth(date, locale), time(d.sehri), time(d.iftar)] };
             }),
-            source: tTable("source", { source: calcSource(table.calc, table.source) ?? "" }),
+            source: tTable("source", { source: calcSource(table.calc, table.source, false, table.adjusted) ?? "" }),
           },
         });
         if (localStorage.getItem(OFFLINE_SNAPSHOT_KEY) !== next) localStorage.setItem(OFFLINE_SNAPSHOT_KEY, next);

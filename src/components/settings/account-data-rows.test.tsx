@@ -36,33 +36,26 @@ beforeEach(() => {
   m.signOut.mockResolvedValue(undefined);
 });
 
-async function renderRows(signedIn: boolean) {
+async function renderRows() {
   const root = createRootRoute({ component: Outlet });
   const index = createRoute({
     getParentRoute: () => root,
     path: "/",
     component: () => (
       <WithIntl>
-        <AccountDataRows signedIn={signedIn} />
+        <AccountDataRows />
       </WithIntl>
     ),
   });
   const router = createRouter({ routeTree: root.addChildren([index]), history: createMemoryHistory({ initialEntries: ["/"] }) });
   await router.load();
   render(<RouterProvider router={router} />);
-  await screen.findByText("গোপনীয়তা");
+  await screen.findByTestId("export-data");
 }
 
 describe("AccountDataRows", () => {
-  it("a guest sees only the privacy link", async () => {
-    await renderRows(false);
-    expect(screen.getByRole("link", { name: "গোপনীয়তা" })).toHaveAttribute("href", "/privacy");
-    expect(screen.queryByTestId("delete-account")).toBeNull();
-    expect(screen.queryByTestId("export-data")).toBeNull();
-  });
-
   it("delete asks first; cancel deletes nothing", async () => {
-    await renderRows(true);
+    await renderRows();
     fireEvent.click(screen.getByTestId("delete-account"));
     expect(await screen.findByRole("dialog")).toHaveTextContent("অ্যাকাউন্ট মুছে ফেলবেন?");
     fireEvent.click(screen.getByRole("button", { name: "বাতিল করুন" }));
@@ -72,7 +65,7 @@ describe("AccountDataRows", () => {
 
   it("confirming deletes, clears the device and signs out", async () => {
     m.deleteAccountAction.mockResolvedValue({ ok: true, data: null });
-    await renderRows(true);
+    await renderRows();
     fireEvent.click(screen.getByTestId("delete-account"));
     fireEvent.click(await screen.findByTestId("delete-account-confirm"));
     await waitFor(() => expect(m.signOut).toHaveBeenCalledWith({ redirectUrl: "/?deleted=1" }));
@@ -84,7 +77,7 @@ describe("AccountDataRows", () => {
   it("still leaves for Home when sign-out fails because the deleted account's session is gone", async () => {
     m.deleteAccountAction.mockResolvedValue({ ok: true, data: null });
     m.signOut.mockRejectedValue(new Error("session not found"));
-    await renderRows(true);
+    await renderRows();
     fireEvent.click(screen.getByTestId("delete-account"));
     fireEvent.click(await screen.findByTestId("delete-account-confirm"));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/?deleted=1"));
@@ -92,7 +85,7 @@ describe("AccountDataRows", () => {
 
   it("a failed deletion stays signed in and says so", async () => {
     m.deleteAccountAction.mockResolvedValue({ ok: false, error: "auth_delete_failed" });
-    await renderRows(true);
+    await renderRows();
     fireEvent.click(screen.getByTestId("delete-account"));
     fireEvent.click(await screen.findByTestId("delete-account-confirm"));
     expect(await screen.findByRole("alert")).toHaveTextContent("অ্যাকাউন্ট পুরোপুরি মোছা যায়নি");

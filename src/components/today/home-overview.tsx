@@ -16,6 +16,7 @@ import {
 } from "@/lib/prayer-phase";
 import { DailyAyahCard } from "./daily-ayah-card";
 import { featureOn } from "@/config/features";
+import { ReminderNote } from "./reminder-note";
 import { FeatureTiles, PhaseCard, PlanPreview, SupportCard, phaseCardKind, type PlanPreviewState } from "./home-sections";
 
 /** Ramadan day (1-30) from the Ramadan status, or null outside Ramadan. */
@@ -110,8 +111,10 @@ export function HomeOverview({
   const phase = phaseTimings ? getPrayerPhase(now, phaseTimings).phase : null;
   const cardKind = phaseCardKind(now, phase, phaseTimings, inRamadan);
   // After Isha in Ramadan the next fast is tomorrow's: the pair shows its sehri and iftar.
-  const pairTomorrow =
-    inRamadan && phaseTimings && tomorrowTimings && now.getTime() >= phaseTimings.isha.getTime() ? tomorrowTimings : null;
+  const afterIsha = phaseTimings !== null && now.getTime() >= phaseTimings.isha.getTime();
+  // After the last fast there is none: tomorrow is Eid.
+  const fastAhead = inRamadan && !(afterIsha && ramadanDay >= (ramadan?.ramadanTotalDays ?? 30));
+  const pairTomorrow = fastAhead && afterIsha && tomorrowTimings ? tomorrowTimings : null;
   const showSupport =
     phaseTimings !== null &&
     shouldShowSadaqah(now, phaseTimings, { ramadanDay, isEid: isEidOf(ramadan), dismissedAt: sadaqahDismissedAt });
@@ -119,7 +122,7 @@ export function HomeOverview({
   const timeZone = timings?.timezone ?? "Asia/Dhaka";
   const knownSource = !cached && timings?.source;
   const source = knownSource
-    ? (calcSource(timings.calc, timings.source, timings.official) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
+    ? (calcSource(timings.calc, timings.source, timings.official, timings.adjusted) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
     : t("sourceUnverified");
   const sourceLine = knownSource ? tPrayer("source", { source }) : tPrayer("sampleSource", { source });
   const place = districtLabel ?? (timings ? districtOf(timings.location) : undefined);
@@ -143,7 +146,7 @@ export function HomeOverview({
         <div className="contents min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-6">
           {timings && phaseTimings ? (
             <div className="order-1 flex flex-col gap-4">
-              <PrayerHero timings={phaseTimings} timeZone={timeZone} ramadan={inRamadan} now={frozenNow} initialNow={initialNow} />
+              <PrayerHero timings={phaseTimings} timeZone={timeZone} ramadan={fastAhead} now={frozenNow} initialNow={initialNow} />
               <SehriIftarPair
                 timings={pairTomorrow ?? phaseTimings}
                 timeZone={timeZone}
@@ -181,6 +184,7 @@ export function HomeOverview({
               reminders={reminders}
               onToggleReminder={onToggleReminder}
               source={sourceLine}
+              note={onToggleReminder && Object.values(reminders).some(Boolean) ? <ReminderNote /> : null}
               now={frozenNow}
               initialNow={initialNow}
             />

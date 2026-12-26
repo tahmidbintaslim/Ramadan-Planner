@@ -33,7 +33,7 @@ test("tab nav, back, forward and reload keep each page whole, with no errors", a
 
 test("a language switch holds across navigation, back and reload", async ({ page, appErrors }) => {
   await visit(page, "/timetable");
-  await visit(page, "/settings");
+  await visit(page, "/settings/language");
   await page.getByRole("radio", { name: "English" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.goBack();
@@ -75,7 +75,7 @@ test("site nav: features, pricing and contact are reachable from the header (or 
   const phone = (page.viewportSize()?.width ?? 0) < 1000;
   for (const [name, path, h1] of [
     ["ফিচার", "/features", "রমজানের প্রতিটি দিনের জন্য"],
-    ["বিনামূল্যে", "/pricing", "সবার জন্য বিনামূল্যে"],
+    ["খরচ", "/pricing", "সবার জন্য বিনামূল্যে"],
     ["যোগাযোগ", "/contact", "যোগাযোগ"],
   ] as const) {
     if (phone) await page.getByRole("button", { name: "মেনু" }).click();

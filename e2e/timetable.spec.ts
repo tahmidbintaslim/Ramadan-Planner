@@ -1,7 +1,8 @@
 import { test, expect, visit } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// Ramadan timetable screen (design system v2, Task 8). The API is answered locally: day 15 is today.
+// Ramadan timetable screen (design system v2, Task 8). The API is answered locally: day 15 is today. Mock before the first
+// load: that load leaves the place cookie, and the server then renders the real rows itself.
 async function mockTimetable(page: Page) {
   const tz = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   await page.route(/\/api\/ramadan-timetable/, (route) => {
@@ -31,9 +32,8 @@ test.describe("timetable (mobile)", () => {
   test.use({ viewport: { width: 390, height: 844 }, appLocale: "bn" });
 
   test("shows the decade containing today, marks today and odd nights, and the tab is current", async ({ page, appErrors }) => {
-    await page.goto("/timetable");
     await mockTimetable(page);
-    await page.reload({ waitUntil: "load" });
+    await page.goto("/timetable");
 
     await expect(page.getByRole("heading", { level: 1, name: "সেহরি ও ইফতারের সময়সূচি" })).toBeVisible();
     await expect(page.getByTestId("timetable-caption")).toContainText("(চাঁদ দেখা সাপেক্ষে)");
@@ -66,9 +66,8 @@ test.describe("timetable (mobile)", () => {
   });
 
   test("print renders all 30 days on white without the app chrome", async ({ page }) => {
-    await page.goto("/timetable");
     await mockTimetable(page);
-    await page.reload({ waitUntil: "load" });
+    await page.goto("/timetable");
     await expect(page.locator('[data-decade-panel="maghfirah"] li').first()).toBeVisible();
     await page.emulateMedia({ media: "print" });
     await expect(page.locator("[data-decade-panel] li:visible")).toHaveCount(30);
@@ -81,9 +80,8 @@ test.describe("timetable (mobile)", () => {
 
   test("share falls back to copying the link", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/timetable");
     await mockTimetable(page);
-    await page.reload({ waitUntil: "load" });
+    await page.goto("/timetable");
     await expect(page.locator('[data-decade-panel="maghfirah"] li').first()).toBeVisible();
     // A click before React attaches its handlers is lost.
     await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
@@ -95,9 +93,8 @@ test.describe("timetable (mobile)", () => {
 });
 
 test("a failed share shows the share message, not the load error", async ({ page }) => {
-  await page.goto("/timetable");
   await mockTimetable(page);
-  await page.reload({ waitUntil: "load" });
+  await page.goto("/timetable");
   // A click before React attaches its handlers is lost.
   await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))));
   await page.evaluate(() => {

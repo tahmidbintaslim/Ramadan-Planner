@@ -7,6 +7,8 @@
 //   the original script of those same transliterations and are marked `arabicReview: true` until a scholar has
 //   checked them (the niyyah's reference line already says it is pending scholar review).
 
+import { featureOn } from "@/config/features";
+
 export type DuaCategory = "sehri" | "iftar" | "lastTen";
 export type DuaId = "niyyah" | "iftar" | "qadr";
 
@@ -18,9 +20,7 @@ export interface Dua {
   arabicReview?: boolean;
 }
 
-export const DUA_CATEGORIES: readonly DuaCategory[] = ["sehri", "iftar", "lastTen"];
-
-export const DUAS: readonly Dua[] = [
+const ALL: readonly Dua[] = [
   { id: "niyyah", category: "sehri", arabic: "نَوَيْتُ أَنْ أَصُومَ غَدًا مِنْ شَهْرِ رَمَضَانَ", arabicReview: true },
   {
     id: "iftar",
@@ -31,8 +31,11 @@ export const DUAS: readonly Dua[] = [
   { id: "qadr", category: "lastTen", arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" },
 ];
 
+export const DUAS: readonly Dua[] = ALL.filter(({ id }) => id !== "niyyah" || featureOn("niyyah"));
+export const DUA_CATEGORIES: readonly DuaCategory[] = [...new Set(DUAS.map((d) => d.category))];
+
 export function duaById(id: DuaId): Dua {
-  const dua = DUAS.find((d) => d.id === id);
+  const dua = ALL.find((d) => d.id === id);
   if (!dua) throw new Error(`unknown dua ${id}`);
   return dua;
 }

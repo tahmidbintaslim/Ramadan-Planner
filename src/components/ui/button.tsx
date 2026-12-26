@@ -9,7 +9,7 @@ const quiet =
   "bg-transparent text-rp-accent hover:bg-rp-accent-tint"
 
 const buttonVariants = cva(
-  "rp-button rp-pressable inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-rp-sm disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-ring focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:ring-offset-rp-page aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "rp-button rp-pressable inline-flex items-center justify-center gap-2 max-w-full text-center rounded-rp-sm disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-ring focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:ring-offset-rp-page aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -28,12 +28,12 @@ const buttonVariants = cva(
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
       },
       size: {
-        // HIG (v4): Regular 44 (radius 10), Large 56 (radius 12). Pixel floors keep 44 when the font control
-        // scales rem down to 80%.
-        default: "h-11 min-h-[44px] px-4",
+        // HIG (v4): Regular 44 (radius 10), Large 56 (radius 12), as minimums: a long label at a large text size
+        // wraps instead of running off the screen.
+        default: "min-h-[44px] px-4 py-1.5",
         xs: "h-8 gap-1 px-3 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-11 min-h-[44px] gap-1.5 px-4",
-        lg: "h-14 min-h-[56px] rounded-rp-input px-6",
+        sm: "min-h-[44px] gap-1.5 px-4 py-1.5",
+        lg: "min-h-[56px] rounded-rp-input px-6 py-2",
         icon: "size-11 min-h-[44px] min-w-[44px]",
         "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-10",

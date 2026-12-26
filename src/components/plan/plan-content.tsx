@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { roundButtonClass } from "@/components/layout/shell-actions";
+import { useQuranStreak } from "@/components/progress/use-month-records";
+import { Link } from "@/components/shared/link";
 import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,6 +76,7 @@ function deviceZone(): string {
 export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) {
   const t = useTranslations("plan");
   const tChecklist = useTranslations("checklist");
+  const tProgress = useTranslations("progress");
   const locale = useLocale() as Locale;
   const [clockFormat] = useClockFormat();
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -118,6 +121,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
   const eveningISO = eveningRow ? ddmmyyyyToISO(eveningRow.gregorianDate) : null;
   const today = useTodayPlan(todayISO, eveningISO);
   const { plan, remember, forget, quran, titleOf } = today;
+  const streak = useQuranStreak();
 
   // ── Items: the plan's tasks and goals with their window, suggestion key, meta line and done-for-the-day ──
   const metaFor = (key: string | undefined): string | undefined => {
@@ -173,10 +177,13 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
     const def = DEFAULTS_BY_KEY[key];
     if (!def || adding.has(key)) return;
     setAdding((prev) => new Set(prev).add(key));
+    const scopeISO = tickScopeISO(true, todayISO, eveningISO);
     void plan
-      .addTask(titleOf(key), next ? tickScopeISO(true, todayISO, eveningISO) : undefined)
+      .addTask(titleOf(key), next ? scopeISO : undefined)
       .then((id) => {
-        if (id) remember(id, { window: def.window, key });
+        if (!id) return;
+        remember(id, { window: def.window, key });
+        if (next) today.noteTick(titleOf(key), scopeISO, true);
       })
       .finally(() =>
         setAdding((prev) => {
@@ -219,14 +226,21 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
           ? await plan.updateGoal(item.id, title, targetCount ?? current.targetCount ?? 1)
           : await plan.updateTask(item.id, title);
       if (!ok) return false;
+      if (current.done && title !== current.rawTitle) {
+        today.noteTick(current.rawTitle, current.scopeISO, false);
+        today.noteTick(title, current.scopeISO, true);
+      }
     }
     remember(item.id, { window });
     return true;
   };
 
   const deleteAmal = async (item: AmalEditTarget): Promise<boolean> => {
+    const current = byId.get(item.id);
     const ok = await plan.remove(item.kind, item.id);
     if (ok) forget(item.id);
+    // Gone from today's count here, so gone from today in "My Ramadan" too.
+    if (ok && current?.done) today.noteTick(current.rawTitle, current.scopeISO, false);
     return ok;
   };
 
@@ -282,7 +296,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
         : longDate(todayISO, locale);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4" data-view={view} data-ready={plan.ready || undefined}>
+    <div className={cn("mx-auto flex w-full max-w-2xl flex-col gap-4", view === "day" && "min-[1200px]:max-w-none")} data-view={view} data-ready={plan.ready || undefined}>
       <div className="space-y-1">
         <div className="flex items-start justify-between gap-2">
           <h1 className="rp-large-title text-rp-ink">{view === "nights" ? t("nightsTitle") : t("dayTitle")}</h1>
@@ -319,7 +333,9 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
 
       {/* Before the list is known, the request's session cookie says whether this is a guest: the notice holds its place. */}
       {(plan.ready ? plan.isGuest : cookieGuest) ? (
-        <p className="rp-caption rounded-rp-md bg-rp-accent-tint px-3 py-2 text-rp-ink">{t("guestLocalNotice")}</p>
+        <div className="rounded-rp-md bg-rp-accent-tint px-3 py-2">
+          <p className="rp-caption rp-measure text-rp-ink">{t("guestLocalNotice")}</p>
+        </div>
       ) : null}
       {plan.error ? (
         <p role="alert" className="rp-small rounded-rp-md bg-destructive/10 px-3 py-2 text-destructive">
@@ -342,6 +358,9 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
             {t("nightsIntro")}
           </p>
           {days.length > 0 ? <OddNightsCard rows={oddNightRows(days, night)} /> : null}
+          <Button asChild variant="soft">
+            <Link href="/progress">{tProgress("entry")}</Link>
+          </Button>
           <section aria-labelledby="tonight-amal" className="flex flex-col gap-3">
             <ChecklistOverline id="tonight-amal">{t("tonightAmal")}</ChecklistOverline>
             <ChecklistCards
@@ -356,79 +375,88 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
           {showSupport ? <SupportCard lastTen onDismiss={() => sadaqah.dismiss()} /> : null}
         </>
       ) : (
-        <>
-          <ProgressCard done={done} total={items.length} quranPara={quran.para} streak={quran.streak} />
+        // Two columns once each is wide enough for the trackers (1200 px, beside the sidebar); the reading order is the phone's.
+        <div className="flex flex-col gap-4 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:items-start min-[1200px]:gap-6">
+          <div className="flex min-w-0 flex-col gap-4">
+            <ProgressCard done={done} total={items.length} quranPara={quran.para} streak={streak} />
 
-          {/* 1. আজকের আমল: today's checklist by time of day (tasks; goals with a target are in "আমার লক্ষ্য"). */}
-          <section aria-labelledby="plan-today-amal" data-testid="plan-today-amal" className="flex flex-col gap-4">
-            <h2 id="plan-today-amal" className="rp-h2 text-rp-ink">
-              {t("todayAmal")}
-            </h2>
-            {!plan.ready ? (
-              // The empty-list card's height, until the list is known (most first visits end there).
-              <div aria-hidden="true" data-testid="plan-list-skeleton" className="h-[178px] rounded-rp-lg bg-rp-surface shadow-rp-soft motion-safe:animate-pulse regular:h-[156px]" />
-            ) : null}
-            {items.length === 0 && plan.ready ? (
-              <div className="flex flex-col gap-3 rounded-rp-lg bg-rp-surface p-5 shadow-rp-soft">
-                <h3 className="rp-row font-semibold text-rp-ink">{t("emptyTitle")}</h3>
-                <p className="rp-small text-rp-muted">{t("emptyBody")}</p>
-                <Button type="button" onClick={() => void addDefaults(DAY_DEFAULTS)} disabled={defaultsBusy}>
-                  {t("addSuggested")}
-                </Button>
-                {/* The one place to start: the separate "add" button below shows once the list has items. */}
-                <Button type="button" variant="ghost" disabled={locked} onClick={() => setSheet({ open: true, editing: null })}>
-                  {t("addOwn")}
-                </Button>
-              </div>
-            ) : null}
-            {tasks.length > 0
-              ? PLAN_WINDOWS.map((w) => (
-                  <section key={w} aria-labelledby={`plan-${w}`} data-window={w} className="flex flex-col gap-2">
-                    <ChecklistOverline id={`plan-${w}`} as="h3">
-                      {t(`windowsShort.${w}`)}
-                    </ChecklistOverline>
-                    {taskGroups[w].length > 0 ? (
-                      <ChecklistCards
-                        items={taskGroups[w]}
-                        onToggle={toggle}
-                        onEdit={openEdit}
-                        onDelete={askDelete}
-                        disabled={locked}
-                        pending={plan.pending}
-                        labelledBy={`plan-${w}`}
-                      />
-                    ) : (
-                      <p className="rp-small rounded-rp-md border border-dashed border-rp-rule px-4 py-3 text-rp-muted">{t("groupEmpty")}</p>
-                    )}
-                  </section>
-                ))
-              : null}
-            {tasks.length > 0 ? <p className="rp-caption -mt-2 px-4 text-rp-muted">{t(fineHover ? "hoverHint" : "swipeHint")}</p> : null}
-            {items.length > 0 ? <AddAmalButton disabled={locked} onClick={() => setSheet({ open: true, editing: null })} /> : null}
-          </section>
+            {/* 1. আজকের আমল: today's checklist by time of day (tasks; goals with a target are in "আমার লক্ষ্য"). */}
+            <section aria-labelledby="plan-today-amal" data-testid="plan-today-amal" className="flex flex-col gap-4">
+              <h2 id="plan-today-amal" className="rp-h2 text-rp-ink">
+                {t("todayAmal")}
+              </h2>
+              {!plan.ready ? (
+                // The empty-list card's height, until the list is known (most first visits end there).
+                <div aria-hidden="true" data-testid="plan-list-skeleton" className="h-[178px] rounded-rp-lg bg-rp-surface shadow-rp-soft motion-safe:animate-pulse regular:h-[156px]" />
+              ) : null}
+              {items.length === 0 && plan.ready ? (
+                <div className="flex flex-col gap-3 rounded-rp-lg bg-rp-surface p-5 shadow-rp-soft">
+                  <h3 className="rp-row font-semibold text-rp-ink">{t("emptyTitle")}</h3>
+                  <p className="rp-small text-rp-muted">{t("emptyBody")}</p>
+                  <Button type="button" onClick={() => void addDefaults(DAY_DEFAULTS)} disabled={defaultsBusy}>
+                    {t("addSuggested")}
+                  </Button>
+                  {/* The one place to start: the separate "add" button below shows once the list has items. */}
+                  <Button type="button" variant="ghost" disabled={locked} onClick={() => setSheet({ open: true, editing: null })}>
+                    {t("addOwn")}
+                  </Button>
+                </div>
+              ) : null}
+              {tasks.length > 0
+                ? PLAN_WINDOWS.map((w) => (
+                    <section key={w} aria-labelledby={`plan-${w}`} data-window={w} className="flex flex-col gap-2">
+                      <ChecklistOverline id={`plan-${w}`} as="h3">
+                        {t(`windowsShort.${w}`)}
+                      </ChecklistOverline>
+                      {taskGroups[w].length > 0 ? (
+                        <ChecklistCards
+                          items={taskGroups[w]}
+                          onToggle={toggle}
+                          onEdit={openEdit}
+                          onDelete={askDelete}
+                          disabled={locked}
+                          pending={plan.pending}
+                          labelledBy={`plan-${w}`}
+                        />
+                      ) : (
+                        <p className="rp-small rounded-rp-md border border-dashed border-rp-rule px-4 py-3 text-rp-muted">{t("groupEmpty")}</p>
+                      )}
+                    </section>
+                  ))
+                : null}
+              {tasks.length > 0 ? <p className="rp-caption -mt-2 px-4 text-rp-muted">{t(fineHover ? "hoverHint" : "swipeHint")}</p> : null}
+              {items.length > 0 ? <AddAmalButton disabled={locked} onClick={() => setSheet({ open: true, editing: null })} /> : null}
+            </section>
 
-          {/* 2-3. The trackers (their own data flows: guest local storage or the daily log), keyed by the Ramadan
-              day (day 1 outside Ramadan). Fajr and the Quran have no checklist suggestion of their own, so neither is
-              recorded twice. */}
-          <SalahTracker day={ramadanDay ?? 1} />
-          <QuranTracker day={ramadanDay ?? 1} />
-          <KhatamCard />
+            {/* 2-3. The trackers (their own data flows: guest local storage or the daily log), keyed by the Ramadan
+                day (day 1 outside Ramadan). Fajr and the Quran have no checklist suggestion of their own, so neither is
+                recorded twice. */}
+            <SalahTracker day={ramadanDay ?? 1} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <QuranTracker day={ramadanDay ?? 1} />
+            <div id="khatam" className="scroll-mt-20">
+              <KhatamCard />
+            </div>
 
-          {/* 4. আমার লক্ষ্য: the user's own goals with a target count (e.g. ১০০ বার যিকির). */}
-          <section aria-labelledby="plan-goals" data-testid="plan-goals" className="flex flex-col gap-3">
-            <h2 id="plan-goals" className="rp-h2 text-rp-ink">
-              {t("goalsTitle")}
-            </h2>
-            {goals.length > 0 ? (
-              <ChecklistCards items={goals} onToggle={toggle} onEdit={openEdit} onDelete={askDelete} disabled={locked} pending={plan.pending} labelledBy="plan-goals" />
-            ) : (
-              <p className="rp-small rounded-rp-lg border border-dashed border-rp-rule px-4 py-3 text-rp-muted">{t("goalsEmpty")}</p>
-            )}
-          </section>
+            {/* 4. আমার লক্ষ্য: the user's own goals with a target count (e.g. ১০০ বার যিকির). */}
+            <section aria-labelledby="plan-goals" data-testid="plan-goals" className="flex flex-col gap-3">
+              <h2 id="plan-goals" className="rp-h2 text-rp-ink">
+                {t("goalsTitle")}
+              </h2>
+              {goals.length > 0 ? (
+                <ChecklistCards items={goals} onToggle={toggle} onEdit={openEdit} onDelete={askDelete} disabled={locked} pending={plan.pending} labelledBy="plan-goals" />
+              ) : (
+                <div className="rounded-rp-lg border border-dashed border-rp-rule px-4 py-3">
+                  <p className="rp-small rp-measure text-rp-muted">{t("goalsEmpty")}</p>
+                </div>
+              )}
+            </section>
 
-          {/* 5. রমজান ডায়েরি: optional, collapsed by default. */}
-          <JournalSection day={ramadanDay ?? 1} />
-        </>
+            {/* 5. রমজান ডায়েরি: optional, collapsed by default. */}
+            <JournalSection day={ramadanDay ?? 1} />
+          </div>
+        </div>
       )}
       <AmalSheet
         open={sheet.open}

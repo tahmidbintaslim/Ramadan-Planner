@@ -11,7 +11,9 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Sehri, iftar and the five prayers for all 64 districts of Bangladesh and cities worldwide, with the calculation method
   and source shown. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
 - A public timetable page for each of the 64 districts, and a sehri and iftar picture to share.
+- Your own place and times are in the page as it arrives, so Today and the timetable open fast on slow connections.
 - The 30-day Ramadan timetable with the three ashras, printable.
+- Fine-tune each prayer time by up to 30 minutes for your own mosque; the source line says when times are adjusted.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
@@ -21,7 +23,12 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
-- Sourced duas, a tasbih counter and a zakat calculator.
+- Keep the whole Quran on the device, or only the surahs you open, and read them without a connection.
+- Search the Quran by surah name, reference (2:255) or words in either translation; copy or share an ayah with its
+  reference; Arabic text size, recitation speed, repeat and a sleep timer.
+- Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat
+  calculator.
+- Qibla direction for your place, with a live compass on phones; worked out on the device.
 
 ### Reminders
 - Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar).
@@ -32,10 +39,14 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 
 ### Everyone
 - Works fully as a guest, with data kept on the device; an optional account keeps it across devices.
+- Usable by keyboard and screen reader, and with text at 150%.
 - Bengali first, with English; light and dark; installable, and without a connection the times saved
   for your place still show.
 - Session recordings on the public pages only with your permission (cookie banner), changeable on the privacy page.
 - Pages run only the site's own scripts and named services (an enforced Content Security Policy).
 - Terms of use page.
 - Privacy page, "Download my data" and "Delete account" in Settings.
+- Settings is a list of rows with their current value, each opening its own screen.
+- Tablet and desktop layouts: the timetable, amal and zakat screens use two columns where there is room; the text size
+  setting changes the text everywhere the shared type styles are used.
 - Free, with no ads. Donations are taken on the website only; the store apps show none.

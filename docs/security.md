@@ -16,7 +16,7 @@ This page covers the platform-level protections: HTTP headers, the CSP, rate lim
 | --- | --- | --- |
 | `X-Content-Type-Options` | `nosniff` | No MIME sniffing of API JSON or uploads into script/HTML. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Paths (for example the ICS secret URL) never leak to other sites in `Referer`. |
-| `Permissions-Policy` | `geolocation=(self), camera=(), microphone=()` | Location is used for prayer times; camera and microphone never. |
+| `Permissions-Policy` | `geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=()` | Location is used for prayer times, the motion sensors for the Qibla compass (/qibla); camera and microphone never. |
 | `X-Frame-Options` | `DENY` | No framing (clickjacking). `frame-ancestors 'none'` in the CSP does the same for modern browsers. |
 | `Content-Security-Policy` | see below | Enforced on every HTML page. Sent by the server, not `vercel.json`. |
 
@@ -181,6 +181,7 @@ The dispatcher re-checks every stored row before sending and deletes rows that f
 - The `ADMIN_EMAILS` check accepts only an email whose Clerk `verification.status` is `"verified"`.
 - OAuth redirect URIs come from `APP_URL`/`SITE_URL`. In production they never come from the request Host; the fallback is `https://ramadan.tahmid.space`. Set `APP_URL` in the Vercel project anyway.
 - The `NEXT_LOCALE` cookie is `Secure` in production.
+- The `rp_place` cookie (`src/lib/place-cookie.ts`) holds a chosen district or listed city and the time settings, never a device position. The server treats it as untrusted input, answers it through the same validated, rate-limited handlers as `/api/timings`, and sends every HTML page `Cache-Control: private`.
 - The CSRF exemption for `/api/stripe/webhook` is removed until the signature-verified webhook route exists. The donations change re-adds both together.
 
 ## Open item: a second app shares the Supabase project

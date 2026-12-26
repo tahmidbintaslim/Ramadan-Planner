@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useMatches } from "@tanstack/react-router";
 import { ChevronDown, MapPin, User } from "lucide-react";
-import { Show, UserButton } from "@clerk/tanstack-react-start";
+import { Show } from "@clerk/tanstack-react-start";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
@@ -14,6 +14,7 @@ import { districtById, districtName } from "@/lib/districts";
 import { cn } from "@/lib/utils";
 import { LUCIDE_STROKE, type NavLabelKey } from "./nav-items";
 import { RemindersButton, roundButtonClass } from "./shell-actions";
+import { UserMenu } from "./user-menu";
 
 // The app's bars (v4).
 // Compact / medium (below 835px), a 56 nav header: the date line (Footnote, secondary) over the location button
@@ -63,7 +64,7 @@ function AccountButton() {
     <>
       <Show when="signed-in">
         <span className="flex size-11 items-center justify-center">
-          <UserButton />
+          <UserMenu />
         </span>
       </Show>
       <Show when="signed-out">
@@ -94,8 +95,8 @@ export function AppHeader() {
 
   return (
     <header>
-      {/* Compact / medium nav header. */}
-      <div className="flex min-h-14 items-center pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
+      {/* Compact / medium nav header; 688 = the 640 reading column plus its margins, so both share their edges. */}
+      <div className="mx-auto flex min-h-14 max-w-[688px] items-center pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Reserve the date line before mount so the layout does not shift. */}
           <p className="rp-caption min-h-5 truncate text-rp-muted" data-testid="header-date">
@@ -122,7 +123,7 @@ export function AppHeader() {
         <RemindersButton />
         <Show when="signed-in">
           <span className="flex size-11 items-center justify-center">
-            <UserButton />
+            <UserMenu />
           </span>
         </Show>
       </div>

@@ -2,6 +2,7 @@
 // to request /api/timings for that place without a geolocation prompt.
 import { DEFAULT_DISTRICT_ID, districtById, nearestDistrict, type District } from "@/lib/districts";
 import { defaultMethodForCountry, isCountryCode, isMethodId, isSchool, type MethodId, type School } from "@/lib/calc-method";
+import { parseTimeAdjust, type TimeAdjust } from "@/lib/time-adjust";
 import { getCountryCodeForCoordinates, getCountryCodeForTimezone } from "@/lib/hijri-offsets";
 
 export const LOCATION_STORAGE_KEY = "rp_location";
@@ -29,6 +30,8 @@ export interface StoredLocation {
   /** AlAdhan method and Asr school (the country's default, or the user's choice in Settings). */
   method?: MethodId;
   school?: School;
+  /** The user's minute corrections. They belong to the place: choosing another one starts from zero again. */
+  adjust?: TimeAdjust;
   savedAt: string;
 }
 
@@ -147,6 +150,7 @@ export function parseStoredLocation(raw: string | null | undefined): StoredLocat
         ? "BD"
         : countryForPlace(v.tz, v.lat, v.lng);
     const d = withCountry(country);
+    const adjust = parseTimeAdjust(v.adjust);
     const label = typeof v.label === "string" && v.label ? v.label.slice(0, 80) : v.kind === "geo" ? zoneCity(v.tz) : undefined;
     return {
       v: 2,
@@ -159,6 +163,7 @@ export function parseStoredLocation(raw: string | null | undefined): StoredLocat
       ...(country ? { country } : {}),
       method: isMethodId(v.method) ? v.method : d.method,
       school: isSchool(v.school) ? v.school : d.school,
+      ...(adjust ? { adjust } : {}),
       savedAt: typeof v.savedAt === "string" ? v.savedAt : "",
     };
   } catch {

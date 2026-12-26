@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-intl";
 import { duaById, type DuaId } from "@/lib/duas";
+import { DuaActions } from "./dua-actions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,6 +15,7 @@ export function DuaCard({
   className,
   testId,
   showWhen = false,
+  actions = false,
 }: {
   id: DuaId;
   /** Shown before the title (the Home phase card). */
@@ -23,6 +25,8 @@ export function DuaCard({
   testId?: string;
   /** Show when the dua is read ("ইফতারের সময় পড়ুন") under the title. */
   showWhen?: boolean;
+  /** Star, copy and share buttons. */
+  actions?: boolean;
 }) {
   const t = useTranslations("duas");
   const dua = duaById(id);
@@ -46,6 +50,21 @@ export function DuaCard({
       <p className="font-reading text-[17px] leading-[30px] font-medium">{t(`items.${id}.translit`)}</p>
       <p className="rp-reading-small text-rp-muted">{t(`items.${id}.meaning`)}</p>
       <p className="rp-caption text-rp-gold-text">{t(`items.${id}.reference`)}</p>
+      {actions ? (
+        <DuaActions
+          id={id}
+          title={t(`items.${id}.title`)}
+          text={() =>
+            [
+              t(`items.${id}.title`),
+              dua.arabic,
+              t(`items.${id}.translit`),
+              t(`items.${id}.meaning`),
+              `${t(`items.${id}.reference`)}\n${window.location.origin}/duas`,
+            ].join("\n\n")
+          }
+        />
+      ) : null}
     </section>
   );
 }

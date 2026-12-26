@@ -46,6 +46,8 @@ export interface RamadanTimetable {
     calc?: { method: number; school: number; country?: string };
     /** "ifb": the official Islamic Foundation table. "local": our server calculated it, AlAdhan was unreachable. */
     source?: "local" | "ifb";
+    /** The user's own minute corrections are in these times (src/lib/time-adjust.ts). Never sent by the server. */
+    adjusted?: boolean;
 }
 
 // ── Cache ─────────────────────────────────────────────
@@ -273,6 +275,7 @@ export async function fetchRamadanTimetable(
         calc: { ...resolveCalc({ ...calc, country }), ...(country ? { country } : {}) },
     };
 
+    if (cache.size >= 500) cache.clear();
     cache.set(cacheKey, { data: timetable, expiresAt: Date.now() + CACHE_TTL_MS });
     return timetable;
 }

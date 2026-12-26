@@ -183,7 +183,7 @@ function SwipeRow({
                 setOpen(false);
                 onDelete(item);
               }}
-              className={cn(actionClass, hover ? "text-destructive hover:bg-destructive/10" : "bg-destructive text-white")}
+              className={cn(actionClass, hover ? "text-destructive hover:bg-destructive/10" : "bg-destructive text-white dark:text-rp-on-primary")}
             >
               {t("deleteShort")}
             </button>

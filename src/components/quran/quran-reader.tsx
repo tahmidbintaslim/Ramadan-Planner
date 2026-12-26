@@ -12,13 +12,19 @@ import { Separator } from "@/components/ui/separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  ALargeSmall,
   Bookmark,
+  Copy,
+  EllipsisVertical,
+  Share2,
+  SlidersHorizontal,
   Play,
   SkipBack,
   SkipForward,
@@ -33,10 +39,17 @@ import { cn } from "@/lib/utils";
 import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
 import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { writeLastRead } from "@/lib/quran-last-read";
+import { saveSurah } from "@/lib/quran-offline";
 import { formatLocalizedNumber } from "@/lib/locale-number";
+import { ARABIC_SIZE_KEY } from "@/lib/sign-out-cleanup";
+import { useShareText } from "@/hooks/use-share-text";
+import { useStoredChoice } from "@/hooks/use-stored-choice";
+import { toast } from "sonner";
+import { ARABIC_SIZES, SPEEDS, ReaderSettingsSheet, type ReaderSettings } from "./reader-settings-sheet";
 import { Switch } from "@/components/ui/switch";
 
 const BOTH_TRANSLATIONS_KEY = "rp_quran_both_translations";
+const SPEED_KEY = "rp_quran_speed";
 
 /** The translations to show: the UI language's (the other if it is missing), plus the other when both are on. */
 export function translationsFor(
@@ -73,7 +86,7 @@ const localReciterName = (r: ReciterInfo, locale: string) => (locale.startsWith(
 // never floats over ayah text. Regular widths (side nav, no tab bar): an in-flow card. The wrapper's pb-32 keeps the
 // last ayahs scrollable clear of the docked bar.
 export const AUDIO_BAR_CLASS =
-  "fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 mb-0 border-t border-rp-rule bg-rp-bar text-rp-ink regular:static regular:overflow-hidden regular:rounded-rp-lg regular:border-0 regular:bg-rp-surface regular:shadow-rp-soft";
+  "fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 mb-0 border-t border-rp-rule bg-rp-bar text-rp-ink regular:static regular:mb-6 regular:overflow-hidden regular:rounded-rp-lg regular:border-0 regular:bg-rp-surface regular:shadow-rp-soft";
 
 export function QuranReader({ surahNumber, initialText = null }: QuranReaderProps) {
   const t = useTranslations("quranReader");
@@ -81,24 +94,14 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
   const locale = useLocale();
   const showBengaliName = locale.startsWith("bn");
   // Translation in the UI language only, unless the reader asked for both (kept on this device).
-  const [bothTranslations, setBothTranslations] = useState(false);
-  useEffect(() => {
-    try {
-      // Reading the device's storage after mount (server and first client render agree) is a response to external state.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setBothTranslations(localStorage.getItem(BOTH_TRANSLATIONS_KEY) === "1");
-    } catch {
-      /* storage blocked: keep the default */
-    }
-  }, []);
-  const toggleBothTranslations = (on: boolean) => {
-    setBothTranslations(on);
-    try {
-      localStorage.setItem(BOTH_TRANSLATIONS_KEY, on ? "1" : "0");
-    } catch {
-      /* storage blocked: the choice lasts for this visit */
-    }
-  };
+  const [both, setBoth] = useStoredChoice(BOTH_TRANSLATIONS_KEY, ["0", "1"], "0");
+  const bothTranslations = both === "1";
+  const [arabicSize, setArabicSize] = useStoredChoice(ARABIC_SIZE_KEY, ARABIC_SIZES, 28);
+  const [speed, setSpeed] = useStoredChoice(SPEED_KEY, SPEEDS, 1);
+  const [repeat, setRepeat] = useState<ReaderSettings["repeat"]>(1);
+  const [sleep, setSleep] = useState<ReaderSettings["sleep"]>(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { copy, share } = useShareText();
   const bookmarks = useQuranBookmarks();
   const bookmarked = new Set(bookmarks.filter((b) => b.surah === surahNumber).map((b) => b.ayah));
   const [surah, setSurah] = useState<SurahDetail | null>(initialText);
@@ -149,6 +152,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
         if (!res.ok) throw new Error("Failed to load surah");
         const data: SurahDetail = await res.json();
         setSurah(data);
+        void saveSurah(data);
       } catch {
         setError(t("loadError"));
       } finally {
@@ -185,6 +189,11 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       .catch(() => {});
     return () => controller.abort();
   }, [hasText, surahNumber, selectedReciter]);
+
+  // An opened surah stays readable without a connection.
+  useEffect(() => {
+    if (initialText) void saveSurah(initialText);
+  }, [initialText]);
 
   // Cleanup speech & audio on unmount
   useEffect(() => {
@@ -262,6 +271,14 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
 
   // ── Audio recitation (from DB audio URLs) ──────────────
   // Auto-advance calls the latest playAudioAyah through this ref (a callback cannot reference itself while declared).
+  // Read when an ayah ends, so a change takes effect on the ayah being recited.
+  const repeatRef = useRef<number>(1);
+  useEffect(() => {
+    repeatRef.current = repeat;
+  }, [repeat]);
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speed;
+  }, [speed]);
   const playAudioAyahRef = useRef<((ayah: QuranAyah) => void) | null>(null);
   const playAudioAyah = useCallback(
     (ayah: QuranAyah, reciterId: string = selectedReciter) => {
@@ -276,18 +293,29 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
         ayah.audio[DEFAULT_RECITER] ??
         Object.values(ayah.audio)[0];
 
-      if (!audioEntry) return; // No audio available
+      if (!audioEntry) {
+        toast.error(t("audioError"));
+        return;
+      }
 
       // Prefer originalUrl, fall back to url
       const audioUrl = audioEntry.originalUrl || audioEntry.url;
       const audio = new Audio(audioUrl);
+      audio.playbackRate = speed;
       audioRef.current = audio;
+      let played = 1;
       setAudioAyah(ayah.ayahNo);
       setIsPlayingAudio(true);
       setIsAudioPaused(false);
       scrollToAyah(ayah.ayahNo);
 
       audio.onended = () => {
+        if (played < repeatRef.current) {
+          played += 1;
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+          return;
+        }
         // Auto-advance
         if (surah) {
           const nextAyah = surah.ayahs.find(
@@ -319,11 +347,13 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
         setIsPlayingAudio(false);
         setIsAudioPaused(false);
         setAudioAyah(null);
+        toast.error(t("audioError"));
       };
 
-      void audio.play();
+      // A failed load is reported by onerror.
+      audio.play().catch(() => {});
     },
-    [surah, scrollToAyah, selectedReciter],
+    [surah, scrollToAyah, selectedReciter, speed, t],
   );
   useEffect(() => {
     playAudioAyahRef.current = playAudioAyah;
@@ -334,6 +364,16 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       audioRef.current.pause();
     }
   }, []);
+
+  // Sleep timer: pause once, then off.
+  useEffect(() => {
+    if (sleep === 0) return;
+    const timer = setTimeout(() => {
+      pauseAudio();
+      setSleep(0);
+    }, sleep * 60_000);
+    return () => clearTimeout(timer);
+  }, [sleep, pauseAudio]);
 
   const resumeAudio = useCallback(async () => {
     if (audioRef.current && audioRef.current.paused) {
@@ -414,6 +454,17 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
     reciters.find((r) => String(r.id) === selectedReciter) ?? { id: Number(DEFAULT_RECITER), name: "Mishary Rashid Al Afasy" },
     locale,
   );
+  // The ayah as shown, always with its reference and translators.
+  const ayahText = (ayah: QuranAyah) =>
+    [
+      ayah.textArabic,
+      ...translationsFor(ayah, showBengaliName, bothTranslations).map(([, text]) => text),
+      `${t("reference", {
+        surah: (showBengaliName && surah.nameBengali) || surah.nameEnglish,
+        n: formatLocalizedNumber(surahNumber, locale),
+        ayah: formatLocalizedNumber(ayah.ayahNo, locale),
+      })}\n${t("translationCredit")}\n${window.location.origin}/quran/${surahNumber}#ayah-${ayah.ayahNo}`,
+    ].join("\n\n");
   const audioIndex = audioAyah === null ? -1 : surah.ayahs.findIndex((a) => a.ayahNo === audioAyah);
 
   return (
@@ -421,13 +472,18 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       {/* Header */}
       <div className="flex flex-col items-center gap-2">
         {/* Figma B1: a labelled back link ("‹ কুরআন"), not a bare arrow nobody reads as "back to the list". */}
-        <Link
-          href="/quran"
-          className="rp-row -ms-2 inline-flex min-h-11 items-center gap-1 self-start rounded-rp-sm px-2 text-rp-accent outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
-        >
-          <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
-          {tNav("quran")}
-        </Link>
+        <div className="flex w-full items-center justify-between">
+          <Link
+            href="/quran"
+            className="rp-row -ms-2 inline-flex min-h-11 items-center gap-1 rounded-rp-sm px-2 text-rp-accent outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+          >
+            <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+            {tNav("quran")}
+          </Link>
+          <Button variant="ghost" size="icon" className="-me-2" onClick={() => setSettingsOpen(true)} aria-label={t("settings")} title={t("settings")}>
+            <ALargeSmall className="size-6" aria-hidden />
+          </Button>
+        </div>
         <div className="text-center min-w-0 w-full">
           <h1 className="rp-h1">
             {showBengaliName
@@ -452,7 +508,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3"
+                  className="w-full sm:w-auto"
                   aria-haspopup="listbox"
                 >
                   <span className="hidden sm:inline">{t("reciter")}:</span>
@@ -493,10 +549,9 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           </div>
           <label className="mt-2 flex items-center justify-center gap-3 rp-small text-rp-muted">
             {t("bothTranslations")}
-            <Switch checked={bothTranslations} onCheckedChange={toggleBothTranslations} data-testid="both-translations" />
+            <Switch checked={bothTranslations} onCheckedChange={(on) => setBoth(on ? "1" : "0")} data-testid="both-translations" />
           </label>
         </div>
-        <div className="w-10" />
       </div>
 
       {/* Mini-player (Figma page 12, B1/B2): position, surah · reciter, previous / play-pause / next. */}
@@ -508,7 +563,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
             style={{ width: `${((audioIndex + 1) / surah.ayahs.length) * 100}%` }}
           />
         </div>
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-2">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-1 px-4 py-2 sm:gap-3">
           <div className="min-w-0 flex-1" aria-live="polite">
             <p className="rp-row truncate font-semibold text-rp-ink">
               {audioAyah === null
@@ -561,8 +616,31 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           >
             <SkipForward className="size-6" aria-hidden />
           </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={t("audioSettings")}
+            title={t("audioSettings")}
+            className="relative size-11"
+          >
+            <SlidersHorizontal className="size-6" aria-hidden />
+            {repeat !== 1 || sleep !== 0 || speed !== 1 ? <span aria-hidden className="absolute end-1.5 top-1.5 size-2 rounded-full bg-rp-gold" /> : null}
+          </Button>
         </div>
       </div>
+
+      <ReaderSettingsSheet
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        settings={{ arabicSize, speed, repeat, sleep }}
+        onChange={(patch) => {
+          if (patch.arabicSize !== undefined) setArabicSize(patch.arabicSize);
+          if (patch.speed !== undefined) setSpeed(patch.speed);
+          if (patch.repeat !== undefined) setRepeat(patch.repeat);
+          if (patch.sleep !== undefined) setSleep(patch.sleep);
+        }}
+      />
 
       {/* Bismillah (for all surahs except At-Tawba #9) */}
       {surahNumber !== 9 && surahNumber !== 1 && (
@@ -623,7 +701,23 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                         <Play className="h-3.5 w-3.5" />
                       )}
                     </Button>
-                    {/* TTS for this ayah (hidden). To re-enable, uncomment the button below. */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={t("ayahActions", { n: formatLocalizedNumber(ayah.ayahNo, locale) })}>
+                          <EllipsisVertical className="size-4" aria-hidden />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="min-h-11" onSelect={() => void copy(ayahText(ayah))}>
+                          <Copy aria-hidden />
+                          {t("copyAyah")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="min-h-11" onSelect={() => void share(ayahText(ayah))}>
+                          <Share2 aria-hidden />
+                          {t("shareAyah")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     {/*
                     <Button
                       variant="ghost"
@@ -641,7 +735,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
               <CardContent className="space-y-3">
                 {/* Arabic text */}
                 <p
-                  className="font-quran text-right text-[28px] leading-[56px] [overflow-wrap:anywhere]"
+                  className="font-quran text-right [overflow-wrap:anywhere]"
+                  style={{ fontSize: arabicSize, lineHeight: 2 }}
                   dir="rtl"
                   lang="ar"
                 >

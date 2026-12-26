@@ -18,6 +18,10 @@ export interface DailyContent {
     day_task_bn: string | null;
     day_task_en: string | null;
     checklist_template: string[];
+    review_status: "pending" | "approved" | "retired";
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    source_note: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -213,4 +217,6 @@ export interface TimingData {
     official?: boolean;
     /** The AlAdhan method id, Asr school (0 Standard, 1 Hanafi) and country the times were calculated for. */
     calc?: { method: number; school: number; country?: string };
+    /** The user's own minute corrections are in these times (src/lib/time-adjust.ts). Never sent by the server. */
+    adjusted?: boolean;
 }

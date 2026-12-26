@@ -3,6 +3,7 @@
 import { ReportTimeLink } from "@/components/prayer/report-time-link";
 import { track } from "@/lib/track";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useClockWhen } from "@/components/prayer/use-prayer-phase";
 import { useCalcSource } from "@/components/prayer/use-calc-source";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
@@ -20,6 +21,8 @@ import { screenTimetableUrl, timetableUrl, useCached } from "@/lib/data-cache";
 import { districtById, districtName, type District } from "@/lib/districts";
 import { Link } from "@/components/shared/link";
 import { ShareCardButton } from "@/components/prayer/share-card-button";
+import { usePlaceSeed } from "@/lib/place-seed";
+import { useStoredLocation } from "@/hooks/use-stored-location";
 import { useClockFormat } from "@/hooks/use-clock-format";
 import { longDateOf } from "@/components/today/home-overview";
 import type { RamadanTimetable, TimetableDay } from "@/lib/ramadan-timetable";
@@ -39,12 +42,15 @@ import {
 } from "./timetable-logic";
 
 const linkClass = "rp-callout inline-flex min-h-11 items-center text-rp-accent underline-offset-4 hover:underline";
+/** One column, then the table beside today's card and the controls (as Today splits, from 1000 px); one column in print. */
+const COLUMNS =
+  "space-y-4 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-6 min-[1000px]:space-y-0 print:block";
 
 type WeekdayKey = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 
 /**
- * `initial`: the Dhaka timetable from the server render (null on client navigation or when the source failed).
- * `district`: a district's own public page; it shows `initial` for that district whatever place the visitor stored.
+ * The visitor's place's timetable, else Dhaka's. `district`: a district's own public page; it shows `initial` (from its
+ * loader, null when the source failed) for that district whatever place the visitor stored.
  */
 export function TimetableScreen({ initial = null, district }: { initial?: RamadanTimetable | null; district?: District }) {
   const t = useTranslations("timetablePage");
@@ -53,13 +59,16 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   const calcSource = useCalcSource();
   const [clockFormat] = useClockFormat();
 
+  const stored = useStoredLocation();
   const [decade, setDecade] = useState<number | null>(null);
   // Shared data cache: a revisit (or a hover-preloaded visit) renders the table at once.
-  const url = useSyncExternalStore(subscribeStoredLocation, () => (district ? null : screenTimetableUrl()), () => null);
+  const seed = usePlaceSeed();
+  const seededPlace = seed?.settings?.place ?? null;
+  const seededUrl = seed && !district ? timetableUrl(seededPlace?.tz ?? BD_TIME_ZONE, seededPlace, seed.settings?.hijriAdjust ?? 0) : null;
+  const url = useSyncExternalStore(subscribeStoredLocation, () => (district ? null : screenTimetableUrl()), () => seededUrl);
+  // The server's rows (place seed) show while hydrating, then stay from the same cache entry.
   const { data, error, retry } = useCached<RamadanTimetable>(url);
-  // The server's Dhaka rows stand in while hydrating and while a visitor with no stored place (the same request)
-  // loads; anyone with their own place sees the loading state, never Dhaka's times as theirs.
-  const timetable = data ?? (initial && (url === null || url === timetableUrl(BD_TIME_ZONE, null)) ? initial : null);
+  const timetable = data ?? (district ? initial : null);
   const status: "loading" | "ready" | "error" = timetable ? "ready" : error ? "error" : "loading";
 
   // The caption names the stored district, else Dhaka (the default), in the UI language; a GPS-only location keeps
@@ -67,19 +76,18 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   const placeLabel = useMemo(() => {
     if (district) return districtName(district, locale);
     if (!timetable) return null;
-    const stored = readStoredLocation();
     const d = districtById(stored?.districtId ?? (stored ? undefined : "dhaka"));
     return d ? districtName(d, locale) : (stored?.label ?? null);
-  }, [timetable, locale, district]);
+  }, [timetable, locale, district, stored]);
   const days = timetable?.days ?? [];
-  const todayISO = useMemo(
-    () => (timetable ? todayISOInZone(new Date(), timetable.timezone) : ""),
-    [timetable],
-  );
+  // Live, so the marked row moves at the place's midnight.
+  const zone = timetable?.timezone ?? BD_TIME_ZONE;
+  const now = useClockWhen((d) => todayISOInZone(d, zone), seed ? new Date(seed.now) : undefined);
+  const todayISO = timetable ? todayISOInZone(now, zone) : "";
   const activeDecade = decade ?? (timetable ? defaultDecade(days, todayISO) : 0);
   const range = dateRange(days);
   const duringRamadan = timetable ? isRamadanNow(days, todayISO) : false;
-  const source = calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })!;
+  const source = calcSource(timetable?.calc, timetable?.source, false, timetable?.adjusted) ?? calcSource({ method: 1, school: 1 })!;
   // Shared links open the district's own page (its times show without choosing a place first).
   const path = useSyncExternalStore(
     subscribeStoredLocation,
@@ -132,7 +140,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   }
 
   return (
-    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 print:max-w-none print:text-black">
+    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 min-[1000px]:max-w-none print:max-w-none print:text-black">
       <div className="space-y-1">
         <h1 className="rp-large-title text-rp-ink print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
         {timetable && range ? (
@@ -145,13 +153,12 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
       </div>
 
       {status === "loading" ? (
-        <div role="status" aria-label={t("loading")} className="space-y-3">
-          <div className="flex gap-2">
-            {DECADES.map((d) => (
-              <Skeleton key={d.id} className="h-10 w-32 rounded-rp-full" />
-            ))}
+        <div role="status" aria-label={t("loading")} className={COLUMNS}>
+          <div className="space-y-4">
+            <Skeleton className="h-11 rounded-rp-input" />
+            <Skeleton className="h-[520px] rounded-rp-lg" />
           </div>
-          <Skeleton className="h-96 rounded-rp-lg" />
+          <Skeleton className="hidden h-60 rounded-rp-lg min-[1000px]:block" />
         </div>
       ) : null}
 
@@ -165,84 +172,107 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
       ) : null}
 
       {status === "ready" && timetable ? (
-        <>
-          {/* HIG segmented control (Figma page 12, D4): the visible label is the short name, the accessible name the
-              full one (it starts with the visible text). */}
-          <div role="group" aria-label={t("decades")} className="grid h-11 grid-cols-3 rounded-rp-input bg-rp-accent-tint p-0.5 print:hidden">
-            {DECADES.map((d, i) => (
-              <button
-                key={d.id}
-                type="button"
-                aria-pressed={activeDecade === i}
-                aria-label={t(d.id)}
-                onClick={() => setDecade(i)}
-                data-decade={d.id}
-                className={cn(
-                  "rp-small min-w-0 truncate rounded-[7px] px-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
-                  activeDecade === i ? "bg-rp-surface text-rp-ink shadow-sm" : "text-rp-muted hover:text-rp-ink",
-                )}
-              >
-                {t(`${d.id}Short`)}
-              </button>
-            ))}
-          </div>
-
-          <Card className="gap-0 overflow-hidden rounded-rp-lg py-0 print:rounded-none print:shadow-none">
-            <div
-              aria-hidden="true"
-              className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-3 border-b border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
-            >
-              <span>{t("rozaShort")}</span>
-              <span>{t("date")}</span>
-              <span className="text-end">{t("sehri")}</span>
-              <span className="text-end">{t("iftar")}</span>
+        <div className={COLUMNS}>
+          <div className="min-w-0 space-y-4">
+            {/* HIG segmented control (Figma page 12, D4): the visible label is the short name, the accessible name the
+                full one (it starts with the visible text). */}
+            <div role="group" aria-label={t("decades")} className="grid h-11 grid-cols-3 rounded-rp-input bg-rp-accent-tint p-0.5 print:hidden">
+              {DECADES.map((d, i) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={activeDecade === i}
+                  aria-label={t(d.id)}
+                  onClick={() => setDecade(i)}
+                  data-decade={d.id}
+                  className={cn(
+                    "rp-small min-w-0 truncate rounded-[7px] px-1 text-[min(0.9375rem,4.6vw)]! font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
+                    activeDecade === i ? "bg-rp-surface text-rp-ink shadow-sm" : "text-rp-muted hover:text-rp-ink",
+                  )}
+                >
+                  {t(`${d.id}Short`)}
+                </button>
+              ))}
             </div>
-            {DECADES.map((d, i) => (
-              <section
-                key={d.id}
-                aria-label={t(d.id)}
-                data-decade-panel={d.id}
-                className={activeDecade === i ? "block" : "hidden print:block"}
+
+            <Card className="gap-0 overflow-hidden rounded-rp-lg py-0 print:rounded-none print:shadow-none">
+              <div
+                aria-hidden="true"
+                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
               >
-                <h2 className="hidden px-4 pt-4 text-[16px] font-semibold print:block">{t(d.id)}</h2>
-                <ol className="divide-y divide-rp-rule print:divide-neutral-300">
-                  {decadeDays(days, i).map((day) => (
-                    <TimetableRow key={day.day} day={day} state={rowState(day, todayISO)} locale={locale} labels={rowLabels(day)} />
+                <span>{t("rozaShort")}</span>
+                <span>{t("date")}</span>
+                <span className="text-end">{t("sehri")}</span>
+                <span className="text-end">{t("iftar")}</span>
+              </div>
+              {DECADES.map((d, i) => (
+                <section
+                  key={d.id}
+                  aria-label={t(d.id)}
+                  data-decade-panel={d.id}
+                  className={activeDecade === i ? "block" : "hidden print:block"}
+                >
+                  <h2 className="hidden px-4 pt-4 text-[1rem] font-semibold print:block">{t(d.id)}</h2>
+                  <ol className="divide-y divide-rp-rule print:divide-neutral-300">
+                    {decadeDays(days, i).map((day) => (
+                      <TimetableRow key={day.day} day={day} state={rowState(day, todayISO)} locale={locale} labels={rowLabels(day)} />
+                    ))}
+                  </ol>
+                </section>
+              ))}
+            </Card>
+
+            <p className="rp-caption rp-measure text-rp-muted print:max-w-none print:text-black">
+              {t("tableNote")}{" "}
+              {t("source", { source })}
+              <span className="print:hidden"> · </span>
+              <ReportTimeLink source={source} />
+            </p>
+          </div>
+
+          <aside aria-label={card?.title} className="min-w-0 space-y-4 min-[1000px]:sticky min-[1000px]:top-8 print:hidden">
+            {/* Beside the table on wide screens only: on a phone the highlighted row already says this. */}
+            {card ? (
+              <Card className="hidden gap-4 px-5 min-[1000px]:flex" data-testid="timetable-day-card">
+                <div className="space-y-1">
+                  <h2 className="rp-h2 text-rp-ink">{card.title}</h2>
+                  <p className="rp-small text-rp-muted">{card.date}</p>
+                </div>
+                <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
+                  {[card.sehri, card.iftar].map((time) => (
+                    <div key={time.label} className="rounded-rp-md bg-rp-accent-tint px-4 py-3">
+                      <dt className="rp-caption text-rp-muted">{time.label}</dt>
+                      <dd className="rp-h2 tabular-nums text-rp-ink">{time.time}</dd>
+                    </div>
                   ))}
-                </ol>
-              </section>
-            ))}
-          </Card>
-
-          <p className="rp-caption text-rp-muted print:text-black">
-            {t("tableNote")}{" "}
-            {t("source", { source })}
-            <span className="print:hidden"> · </span>
-            <ReportTimeLink source={source} />
-          </p>
-
-          <div className="flex flex-wrap gap-3 print:hidden">
-            <ShareCardButton card={card ?? null} path={path} />
-            <Button variant="soft" onClick={share}>
-              <ShareIcon />
-              {t("share")}
-            </Button>
-            <Button variant="outline" onClick={() => window.print()}>
-              <Printer aria-hidden="true" />
-              {t("print")}
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-x-6 print:hidden">
-            {district ? (
-              <Link href="/today" onClick={() => writeStoredLocation(locationFromDistrict(district))} className={linkClass}>
-                {t("useDistrict", { district: placeLabel! })}
-              </Link>
+                </dl>
+                {card.note ? <p className="rp-caption text-rp-muted">{card.note}</p> : null}
+              </Card>
             ) : null}
-            <Link href="/sehri-iftar" className={linkClass}>
-              {t("allDistricts")}
-            </Link>
-          </div>
-        </>
+
+            <div className="flex flex-wrap gap-3 print:hidden">
+              <ShareCardButton card={card ?? null} path={path} />
+              <Button variant="soft" onClick={share}>
+                <ShareIcon />
+                {t("share")}
+              </Button>
+              <Button variant="outline" onClick={() => window.print()}>
+                <Printer aria-hidden="true" />
+                {t("print")}
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-x-6 print:hidden">
+              {district ? (
+                <Link href="/today" onClick={() => writeStoredLocation(locationFromDistrict(district))} className={linkClass}>
+                  {t("useDistrict", { district: placeLabel! })}
+                </Link>
+              ) : null}
+              <Link href="/sehri-iftar" className={linkClass}>
+                {t("allDistricts")}
+              </Link>
+            </div>
+          </aside>
+        </div>
       ) : null}
     </div>
   );

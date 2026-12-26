@@ -19,7 +19,7 @@ export function DistrictIndex() {
             {t("division", { name: districtName(town, locale) })}
           </h2>
           <Card className="rounded-rp-lg px-2 py-2">
-            <ul className="grid grid-cols-2 medium:grid-cols-3">
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] medium:grid-cols-3">
               {districts.map((d) => (
                 <li key={d.id}>
                   <Link

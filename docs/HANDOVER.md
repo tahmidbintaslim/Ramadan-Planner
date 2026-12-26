@@ -7,7 +7,7 @@ Everything below is in this repository; nothing lives only on a laptop except th
 
 A free, Bengali-first Ramadan companion: sehri, iftar and prayer times for every Bangladesh district and cities
 worldwide, a 30-day timetable, a daily amal planner with prayer and Quran tracking, the Quran with translations and
-recitation, sourced duas, tasbih and zakat, and reminders (web push, email, calendar feed). Works fully as a guest;
+recitation, sourced duas, Qibla, tasbih and zakat, and reminders (web push, email, calendar feed). Works fully as a guest;
 an optional account syncs across devices. No ads; donations on the website only.
 
 - Web: https://ramadan.tahmid.space (Vercel, deploys from `main`). The old host `ramadanplanner.tahmid.space` redirects (308)
@@ -66,12 +66,12 @@ values (see `.github/workflows`). Never commit real keys.
 4. **App Store**: Apple Developer team, App Store Connect app, re-check the app in the simulator, signed build from a
    Mac, TestFlight (`docs/apps.md`).
 5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
+   Also `docs/quran-duas.md`: 51 duas chosen by ayah reference, hidden until approved (`quranDuas` in `src/config/features.ts`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
 7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
    migration, before the old host is ever removed.
-8. Engineering follow-ups: per-user ±minute adjustment of prayer times (needs reminders and ICS changed too),
-   loading Clerk only when needed, a lighter Bengali font, the tasbih bead ring, a
-   two-column desktop timetable, server-side Sentry.
+8. Engineering follow-ups: the ±minute adjustment of prayer times in account reminders, email and ICS (screens have it; needs a profile column),
+   loading Clerk only when needed, a lighter Bengali font, server-side Sentry.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.
 9. Tag `v1.0.0` on `main` once the store builds are accepted.
@@ -87,9 +87,21 @@ left for after launch, because it needs sign-in tested by hand.
 - **Closed after checking:** #50, #51, #53, #57; and with the "faster and offline" release #30, #31, #48 and #49.
 - **Open:** #55 (page weight is down 13% and layout shift is under 0.1; slow-phone load of `/today` is not under 2.5 s yet).
 - **Founder to look:** #54 (tablet layout), #56 (Settings compared with Figma).
-- **Needs the founder or a scholar:** #33 (adds a column to the production database), #34 (review of the daily texts).
-- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. Quran text and the
-  planner still need a connection to open.
+- **Needs the founder or a scholar:** #33 (migrations 013 and 014 are live since 25 December 2026: review columns, and only approved rows readable from
+  outside; the texts themselves need review), #34 (review
+  of the daily texts at `/admin/daily-content`; then turn on `dailyContent` in `src/config/features.ts`).
+- **Hidden until a scholar answers:**
+  - The sehri niyyah (`niyyah` in `src/config/features.ts`).
+  - The Bengali meaning of 44 ayahs that are damaged in the publisher's own file (Tanzil `bn.bengali`); `shownBengali` in
+    `src/lib/quran-text.ts` shows a note instead, and the Arabic and English stay. They need a correct source: 2:230 3:33 3:97 3:125 5:9
+    5:64 6:83 6:151 9:28 9:86 10:83 11:40 12:76 13:4 16:5 16:7 16:44 17:59 17:111 18:95 20:59 20:96 22:3 22:41 23:68 23:71 23:88
+    24:55 24:60 26:211 27:19 27:64 28:40 28:46 28:71 30:18 40:3 46:15 47:4 51:34 52:48 59:23 65:6 82:19.
+  - The Quran duas (`docs/quran-duas.md`). Two of them are damaged ayahs too, so correct those before turning the group on.
+- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. `/quran` and
+  `/quran/N` open `public/offline-quran.html`, which reads the surahs kept by `src/lib/quran-offline.ts` (Cache Storage
+  `rp-quran-v1`: every opened surah, or all 114 from the Quran page). Neither page holds anything about an account, and page
+  HTML is never cached. After correcting Quran text in the database, bump `QURAN_CACHE` there and in `offline-quran.html` and
+  delete the old cache in `sw.js`. The planner still needs a connection to open.
 
 ## Secrets and where they live (names only)
 

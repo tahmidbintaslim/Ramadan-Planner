@@ -17,7 +17,7 @@ import {
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { IFTAR_WINDOW_MS, type PhaseTimings, type PrayerPhase } from "@/lib/prayer-phase";
 import { cn } from "@/lib/utils";
-import { isHiddenPath } from "@/config/features";
+import { featureOn, isHiddenPath } from "@/config/features";
 import { DuaCard } from "@/components/duas/dua-card";
 import { planDisplayOrder, type PlanWindow } from "@/components/plan/plan-logic";
 
@@ -39,7 +39,7 @@ export function phaseCardKind(
   ramadan: boolean,
 ): PhaseCardKind | null {
   if (!ramadan || !phase || !timings) return null;
-  if (phase === "sehri") return "niyyah";
+  if (phase === "sehri") return featureOn("niyyah") ? "niyyah" : null;
   const fromMaghrib = now.getTime() - timings.maghrib.getTime();
   if (fromMaghrib >= -IFTAR_WINDOW_MS && fromMaghrib < IFTAR_DUA_AFTER_MS) return "iftarDua";
   return null;

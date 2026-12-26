@@ -18,7 +18,7 @@ test.describe("mobile shell", () => {
     await nav.getByRole("button", { name: /আরও|More/ }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
-    for (const href of ["/duas", "/tasbih", "/zakat", "/reminders", "/support", "/settings"]) {
+    for (const href of ["/qibla", "/duas", "/tasbih", "/zakat", "/reminders", "/support", "/settings"]) {
       await expect(sheet.locator(`a[href="${href}"]`)).toBeVisible();
     }
     // Switched off (src/config/features.ts) or retired: never listed.

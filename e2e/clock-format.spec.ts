@@ -31,12 +31,13 @@ test.describe("English", () => {
     await expect(page.locator('li[data-prayer="fajr"]')).toContainText("5:02 AM");
 
     await visit(page, "/settings");
-    const group = page.getByTestId("clock-format");
-    await expect(page.getByText("Time format")).toBeVisible();
-    const h24 = group.getByRole("button", { name: "24-hour" });
-    await expect(group.getByRole("button", { name: "12-hour" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("link", { name: "Time format 12-hour" })).toBeVisible();
+    await page.getByRole("link", { name: "Time format 12-hour" }).click();
+    const group = page.getByRole("radiogroup", { name: "Time format" });
+    const h24 = group.getByRole("radio", { name: "24-hour" });
+    await expect(group.getByRole("radio", { name: "12-hour" })).toBeChecked();
     await h24.click();
-    await expect(h24).toHaveAttribute("aria-pressed", "true");
+    await expect(h24).toBeChecked();
     expect(await page.evaluate(() => localStorage.getItem("rp_clock_format"))).toBe("24h");
     const box = await h24.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -53,9 +54,9 @@ test.describe("Bengali", () => {
     await mockHome(page);
     await visit(page, "/today");
     await expect(page.getByTestId("pair-iftar")).toContainText("৫:৫৮");
-    await visit(page, "/settings");
-    await expect(page.getByText("সময়ের ফরম্যাট")).toBeVisible();
-    await expect(page.getByTestId("clock-format").getByRole("button", { name: "১২ ঘণ্টা" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("clock-format").getByRole("button", { name: "২৪ ঘণ্টা" })).toBeVisible();
+    await visit(page, "/settings/time-format");
+    await expect(page.getByRole("heading", { level: 1, name: "সময়ের ফরম্যাট" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "১২ ঘণ্টা" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "২৪ ঘণ্টা" })).toBeVisible();
   });
 });

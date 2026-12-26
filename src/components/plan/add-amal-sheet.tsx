@@ -167,7 +167,7 @@ function AmalForm({
           <span id={`${ids}-window`} className="sr-only">
             {t("amalWindow")}
           </span>
-          <div role="radiogroup" aria-labelledby={`${ids}-window`} className="grid h-9 grid-cols-3 rounded-rp-sm bg-rp-accent-tint p-0.5">
+          <div role="radiogroup" aria-labelledby={`${ids}-window`} className="grid min-h-12 grid-cols-3 rounded-rp-sm bg-rp-accent-tint p-0.5">
             {PLAN_WINDOWS.map((w) => (
               <button
                 key={w}
