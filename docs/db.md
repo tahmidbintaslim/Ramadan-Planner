@@ -14,6 +14,8 @@ Known schema gap: `supabase/migrations` and parts of `schema.prisma` still point
 - dua_ar, dua_bn, dua_en, dua_context
 - day_task_bn, day_task_en
 - checklist_template (jsonb)
+- review_status (pending / approved / retired, default pending), reviewed_by (app user id), reviewed_at, source_note
+  (migration 013). Only approved rows are served, by the app and by the RLS policy (migration 014)
 
 ### user_profiles (owner only, scoped in code)
 

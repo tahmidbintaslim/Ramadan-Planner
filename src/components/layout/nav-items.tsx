@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { BookOpenText, CalendarClock, LayoutGrid, ListChecks, Megaphone, Search, Settings, ShieldCheck, SunMedium } from "lucide-react";
+import { BookOpenText, CalendarClock, CalendarHeart, LayoutGrid, ListChecks, Megaphone, Search, Settings, ShieldCheck, SunMedium } from "lucide-react";
 import { isHiddenPath } from "@/config/features";
 import { BellIcon, DuaIcon, HadithIcon, HeartIcon, KaabaIcon, TasbihIcon, ZakatIcon } from "@/components/icons/islamic-icons";
 
@@ -33,6 +33,7 @@ export type NavLabelKey =
   | "support"
   | "announcements"
   | "settings"
+  | "progress"
   | "admin";
 
 export interface NavItem {
@@ -70,6 +71,7 @@ export const MORE_ICON: NavIcon = LayoutGrid;
  * Settings sits at the sidebar's foot. Features switched off in src/config/features.ts are left out.
  */
 export const SECONDARY_NAV: NavItem[] = ([] as NavItem[]).concat([
+  { href: "/progress", icon: CalendarHeart, labelKey: "progress" },
   { href: "/qibla", icon: KaabaIcon, labelKey: "qibla" },
   { href: "/duas", icon: DuaIcon, labelKey: "duas", shortKey: "duasShort" },
   { href: "/tasbih", icon: TasbihIcon, labelKey: "tasbih", shortKey: "tasbihShort" },

@@ -10,7 +10,7 @@ import {
   type AdminUsersResult,
 } from "@/actions/admin-users-schemas";
 
-async function requireAdmin(
+export async function requireAdmin(
   userId: string,
 ): Promise<AdminUsersResult<{ userId: string; email: string | null }>> {
   // The auth middleware does not look the email up; ADMIN_EMAILS needs it, so fetch it here.

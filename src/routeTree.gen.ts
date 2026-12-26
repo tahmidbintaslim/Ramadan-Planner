@@ -31,6 +31,7 @@ import { Route as AppAskRouteImport } from './routes/_app.ask'
 import { Route as AppBooksRouteImport } from './routes/_app.books'
 import { Route as AppDuasRouteImport } from './routes/_app.duas'
 import { Route as AppPlanRouteImport } from './routes/_app.plan'
+import { Route as AppProgressRouteImport } from './routes/_app.progress'
 import { Route as AppQiblaRouteImport } from './routes/_app.qibla'
 import { Route as AppQuizRouteImport } from './routes/_app.quiz'
 import { Route as AppRemindersRouteImport } from './routes/_app.reminders'
@@ -49,6 +50,7 @@ import { Route as ApiRamadanTimetableRouteImport } from './routes/api/ramadan-ti
 import { Route as ApiTimingsRouteImport } from './routes/api/timings'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppAdminAnnouncementsRouteImport } from './routes/_app.admin.announcements'
+import { Route as AppAdminDailyContentRouteImport } from './routes/_app.admin.daily-content'
 import { Route as AppHadithIndexRouteImport } from './routes/_app.hadith.index'
 import { Route as AppQuranIndexRouteImport } from './routes/_app.quran.index'
 import { Route as AppQuranSurahRouteImport } from './routes/_app.quran.$surah'
@@ -180,6 +182,11 @@ const AppPlanRoute = AppPlanRouteImport.update({
   path: '/plan',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProgressRoute = AppProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppQiblaRoute = AppQiblaRouteImport.update({
   id: '/qibla',
   path: '/qibla',
@@ -268,6 +275,11 @@ const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
 const AppAdminAnnouncementsRoute = AppAdminAnnouncementsRouteImport.update({
   id: '/admin/announcements',
   path: '/admin/announcements',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminDailyContentRoute = AppAdminDailyContentRouteImport.update({
+  id: '/admin/daily-content',
+  path: '/admin/daily-content',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHadithIndexRoute = AppHadithIndexRouteImport.update({
@@ -399,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/books': typeof AppBooksRoute
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
+  '/progress': typeof AppProgressRoute
   '/qibla': typeof AppQiblaRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
@@ -416,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/admin/daily-content': typeof AppAdminDailyContentRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
@@ -460,6 +474,7 @@ export interface FileRoutesByTo {
   '/books': typeof AppBooksRoute
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
+  '/progress': typeof AppProgressRoute
   '/qibla': typeof AppQiblaRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
@@ -477,6 +492,7 @@ export interface FileRoutesByTo {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/admin/daily-content': typeof AppAdminDailyContentRoute
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
@@ -524,6 +540,7 @@ export interface FileRoutesById {
   '/_app/books': typeof AppBooksRoute
   '/_app/duas': typeof AppDuasRoute
   '/_app/plan': typeof AppPlanRoute
+  '/_app/progress': typeof AppProgressRoute
   '/_app/qibla': typeof AppQiblaRoute
   '/_app/quiz': typeof AppQuizRoute
   '/_app/reminders': typeof AppRemindersRoute
@@ -541,6 +558,7 @@ export interface FileRoutesById {
   '/api/ramadan-timetable': typeof ApiRamadanTimetableRoute
   '/api/timings': typeof ApiTimingsRoute
   '/_app/admin/announcements': typeof AppAdminAnnouncementsRoute
+  '/_app/admin/daily-content': typeof AppAdminDailyContentRoute
   '/_app/quran/$surah': typeof AppQuranSurahRoute
   '/_app/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
@@ -587,6 +605,7 @@ export interface FileRouteTypes {
     | '/books'
     | '/duas'
     | '/plan'
+    | '/progress'
     | '/qibla'
     | '/quiz'
     | '/reminders'
@@ -604,6 +623,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/admin/announcements'
+    | '/admin/daily-content'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/sign-in/$'
@@ -648,6 +668,7 @@ export interface FileRouteTypes {
     | '/books'
     | '/duas'
     | '/plan'
+    | '/progress'
     | '/qibla'
     | '/quiz'
     | '/reminders'
@@ -665,6 +686,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/admin/announcements'
+    | '/admin/daily-content'
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/sign-in/$'
@@ -711,6 +733,7 @@ export interface FileRouteTypes {
     | '/_app/books'
     | '/_app/duas'
     | '/_app/plan'
+    | '/_app/progress'
     | '/_app/qibla'
     | '/_app/quiz'
     | '/_app/reminders'
@@ -728,6 +751,7 @@ export interface FileRouteTypes {
     | '/api/ramadan-timetable'
     | '/api/timings'
     | '/_app/admin/announcements'
+    | '/_app/admin/daily-content'
     | '/_app/quran/$surah'
     | '/_app/sehri-iftar/$district'
     | '/_auth/sign-in/$'
@@ -946,6 +970,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlanRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/progress': {
+      id: '/_app/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AppProgressRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/qibla': {
       id: '/_app/qibla'
       path: '/qibla'
@@ -1070,6 +1101,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/announcements'
       fullPath: '/admin/announcements'
       preLoaderRoute: typeof AppAdminAnnouncementsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/daily-content': {
+      id: '/_app/admin/daily-content'
+      path: '/admin/daily-content'
+      fullPath: '/admin/daily-content'
+      preLoaderRoute: typeof AppAdminDailyContentRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/hadith/': {
@@ -1228,6 +1266,7 @@ interface AppRouteChildren {
   AppBooksRoute: typeof AppBooksRoute
   AppDuasRoute: typeof AppDuasRoute
   AppPlanRoute: typeof AppPlanRoute
+  AppProgressRoute: typeof AppProgressRoute
   AppQiblaRoute: typeof AppQiblaRoute
   AppQuizRoute: typeof AppQuizRoute
   AppRemindersRoute: typeof AppRemindersRoute
@@ -1238,6 +1277,7 @@ interface AppRouteChildren {
   AppTodayRoute: typeof AppTodayRoute
   AppZakatRoute: typeof AppZakatRoute
   AppAdminAnnouncementsRoute: typeof AppAdminAnnouncementsRoute
+  AppAdminDailyContentRoute: typeof AppAdminDailyContentRoute
   AppQuranSurahRoute: typeof AppQuranSurahRoute
   AppSehriIftarDistrictRoute: typeof AppSehriIftarDistrictRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
@@ -1254,6 +1294,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBooksRoute: AppBooksRoute,
   AppDuasRoute: AppDuasRoute,
   AppPlanRoute: AppPlanRoute,
+  AppProgressRoute: AppProgressRoute,
   AppQiblaRoute: AppQiblaRoute,
   AppQuizRoute: AppQuizRoute,
   AppRemindersRoute: AppRemindersRoute,
@@ -1264,6 +1305,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTodayRoute: AppTodayRoute,
   AppZakatRoute: AppZakatRoute,
   AppAdminAnnouncementsRoute: AppAdminAnnouncementsRoute,
+  AppAdminDailyContentRoute: AppAdminDailyContentRoute,
   AppQuranSurahRoute: AppQuranSurahRoute,
   AppSehriIftarDistrictRoute: AppSehriIftarDistrictRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
