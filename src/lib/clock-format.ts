@@ -124,6 +124,7 @@ export function wallClock(at: Date, timeZone: string): { hour: number; minute: n
   let f = zoneFormats.get(timeZone);
   if (!f) {
     f = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    if (zoneFormats.size >= 600) zoneFormats.clear(); // zone names arrive from outside in any letter case
     zoneFormats.set(timeZone, f);
   }
   const parts = f.formatToParts(at);

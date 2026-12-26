@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useMatches } from "@tanstack/react-router";
 import { ChevronDown, MapPin, User } from "lucide-react";
-import { Show, UserButton } from "@clerk/tanstack-react-start";
+import { Show } from "@clerk/tanstack-react-start";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
@@ -14,6 +14,7 @@ import { districtById, districtName } from "@/lib/districts";
 import { cn } from "@/lib/utils";
 import { LUCIDE_STROKE, type NavLabelKey } from "./nav-items";
 import { RemindersButton, roundButtonClass } from "./shell-actions";
+import { UserMenu } from "./user-menu";
 
 // The app's bars (v4).
 // Compact / medium (below 835px), a 56 nav header: the date line (Footnote, secondary) over the location button
@@ -63,7 +64,7 @@ function AccountButton() {
     <>
       <Show when="signed-in">
         <span className="flex size-11 items-center justify-center">
-          <UserButton />
+          <UserMenu />
         </span>
       </Show>
       <Show when="signed-out">
@@ -122,7 +123,7 @@ export function AppHeader() {
         <RemindersButton />
         <Show when="signed-in">
           <span className="flex size-11 items-center justify-center">
-            <UserButton />
+            <UserMenu />
           </span>
         </Show>
       </div>

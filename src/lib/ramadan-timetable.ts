@@ -275,6 +275,7 @@ export async function fetchRamadanTimetable(
         calc: { ...resolveCalc({ ...calc, country }), ...(country ? { country } : {}) },
     };
 
+    if (cache.size >= 500) cache.clear();
     cache.set(cacheKey, { data: timetable, expiresAt: Date.now() + CACHE_TTL_MS });
     return timetable;
 }

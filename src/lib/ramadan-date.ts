@@ -224,6 +224,7 @@ export async function getRamadanStatus(
             };
         }
 
+        if (cache.size >= 500) cache.clear();
         cache.set(cacheKey, { data: status, expiresAt: Date.now() + CACHE_TTL_MS });
         return status;
     } catch (error) {
