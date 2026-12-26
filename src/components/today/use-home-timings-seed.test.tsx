@@ -44,6 +44,24 @@ it("shows the server's times while hydrating and after, without asking for them 
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("hydrates with the visitor's minute corrections already applied, and stores the answer as it came", async () => {
+  const place = { ...sylhet, adjust: { fajr: 2 } };
+  localStorage.setItem("rp_location", JSON.stringify(place));
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  const own = { ...seed, settings: { ...seed.settings, place } } as PlaceSeed;
+  const seen = new Set<string | undefined>();
+  const { rerender } = renderHook(({ enabled }) => seen.add(useHomeTimings(DAY, { enabled }).timings?.prayerTimes.fajr), {
+    wrapper: ({ children }: { children: ReactNode }) => <PlaceSeedProvider seed={own}>{children}</PlaceSeedProvider>,
+    hydrate: true,
+    initialProps: { enabled: false },
+  });
+  rerender({ enabled: true });
+  await waitFor(() => expect(localStorage.getItem("rp_data_cache_v2")).toContain("05:01"));
+  expect([...seen]).toEqual(["05:03"]);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 it("never shows the cookie's place once the device has another one", async () => {
   localStorage.setItem("rp_location", JSON.stringify(locationFromDistrict(districtById("khulna")!)));
   vi.stubGlobal("fetch", vi.fn(async () => Response.json(times("05:09"))));

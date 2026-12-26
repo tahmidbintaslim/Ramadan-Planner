@@ -9,7 +9,7 @@ import { applyOffset, baseTimeForRule, type RulePrayerTimes } from "@/lib/remind
 import { useCached } from "@/lib/data-cache";
 import { shellUrls } from "@/hooks/use-shell-day";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
-import { readStoredLocation } from "@/lib/user-location";
+import { readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
 import { deviceTimeZone } from "@/components/today/use-home-timings";
 import type { ReminderRuleDTO } from "@/actions/planner";
 
@@ -94,7 +94,9 @@ export function useGuestLocalReminders(): void {
   const today = useLocalTodayISO();
   const permission = useNotificationPermission();
   const active = !loading && isGuest && permission === "granted";
-  const { data: timings } = useCached<{ prayerTimes?: RulePrayerTimes }>(active ? shellUrls().today : null);
+  // Follows the place and the minute corrections: the shell does not render again when Settings changes them.
+  const url = useSyncExternalStore(subscribeStoredLocation, () => (active ? shellUrls().today : null), () => null);
+  const { data: timings } = useCached<{ prayerTimes?: RulePrayerTimes }>(url);
 
   useEffect(() => {
     const prayerTimes = timings?.prayerTimes;

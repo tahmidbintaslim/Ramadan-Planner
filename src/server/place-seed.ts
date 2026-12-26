@@ -38,7 +38,7 @@ export async function placeSeed(request: Request, pathname: string, now = new Da
   // The homepage shows Dhaka to a visitor with no place; /today then has nothing to show before onboarding.
   const day = path === "" ? (place ?? DHAKA_LOCATION) : path === "/today" ? place : null;
   if (day) urls.push(...Object.values(homeRequestUrls(day.tz, todayISOInZone(now, day.tz), day, calcRequestParams(day, settings?.hijriAdjust ?? 0))));
-  if (path === "/timetable") urls.push(timetableUrl(place?.tz ?? BD_TIME_ZONE, place, settings?.hijriAdjust ?? 0));
+  if (path === "/timetable") urls.push(timetableUrl(place?.tz ?? BD_TIME_ZONE, place, settings?.hijriAdjust ?? 0).split("#")[0]);
 
   const answers: PlaceSeed["answers"] = {};
   const all = Promise.all(

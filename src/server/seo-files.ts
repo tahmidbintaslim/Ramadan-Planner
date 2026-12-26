@@ -52,6 +52,7 @@ export function llmsTxt(baseUrl: string): string {
 - [District timetables](${baseUrl}/sehri-iftar?lang=en): all 64 districts of Bangladesh; one district is ${baseUrl}/sehri-iftar/{district}?lang=en, e.g. ${baseUrl}/sehri-iftar/sylhet?lang=en
 - [Quran](${baseUrl}/quran?lang=en): all 114 surahs; one surah is ${baseUrl}/quran/{1-114}?lang=en
 - [Duas](${baseUrl}/duas?lang=en): Ramadan duas with their references
+- [Qibla direction](${baseUrl}/qibla?lang=en): bearing and distance to the Kaaba for a chosen place, with a live compass on phones
 - [Zakat calculator](${baseUrl}/zakat?lang=en)
 - [Features](${baseUrl}/features?lang=en)
 - [Privacy](${baseUrl}/privacy?lang=en)
@@ -73,7 +74,7 @@ export function llmsTxt(baseUrl: string): string {
 // /settings; they were dropped deliberately (Task 10 fix round 1).
 // /duas joined in the Home design fixes (public, sourced duas). Features switched off in src/config/features.ts
 // (hadith today) are left out until they work.
-export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/terms", "/quran", "/hadith", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat"].filter((p) => !isHiddenPath(p));
+export const SITEMAP_STATIC_PAGES = ["/", "/features", "/pricing", "/contact", "/privacy", "/terms", "/quran", "/hadith", "/timetable", "/sehri-iftar", "/support", "/duas", "/zakat", "/qibla"].filter((p) => !isHiddenPath(p));
 export const SURAH_COUNT = 114;
 
 /** Every path the sitemap lists, in order (static pages, the district timetables, then /quran/1..114). */

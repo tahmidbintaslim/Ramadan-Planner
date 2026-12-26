@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { TimingData } from "@/types/database";
 import type { RamadanStatus } from "@/lib/ramadan-date";
 import { readKnownTimings, rememberTimings } from "@/lib/auto-night";
-import { fetchCached, peekCached } from "@/lib/data-cache";
+import { fetchCached, peekCached, peekSeed } from "@/lib/data-cache";
 import { usePlaceSeed, type PlaceSeed } from "@/lib/place-seed";
+import { timeAdjustHash, type TimeAdjust } from "@/lib/time-adjust";
 import { calcRequestParams, readStoredLocation, subscribeStoredLocation, type StoredLocation } from "@/lib/user-location";
 
 export type HomeTimingsStatus = "loading" | "ready" | "error";
@@ -36,6 +37,7 @@ export function homeRequestUrls(
   todayISO: string,
   coords?: { lat: number; lng: number },
   calc: Record<string, string> = {},
+  adjust?: TimeAdjust,
 ): { today: string; tomorrow: string; ramadan: string } {
   const base = new URLSearchParams({ tz });
   if (coords) {
@@ -50,8 +52,8 @@ export function homeRequestUrls(
     return p.toString();
   };
   return {
-    today: `/api/timings?${withParam("date", todayISO)}`,
-    tomorrow: `/api/timings?${withParam("date", nextDayISO(todayISO))}`,
+    today: `/api/timings?${withParam("date", todayISO)}${timeAdjustHash(adjust)}`,
+    tomorrow: `/api/timings?${withParam("date", nextDayISO(todayISO))}${timeAdjustHash(adjust)}`,
     ramadan: `/api/ramadan?${withParam("date", todayISO)}`,
   };
 }
@@ -111,7 +113,7 @@ function homeRequest(todayISO: string, fallback: StoredLocation | undefined, coo
   const stored = own ?? fallback ?? null;
   const tz = stored?.tz ?? deviceTimeZone();
   const at = stored ? { lat: stored.lat, lng: stored.lng } : coords;
-  return { own, stored, tz, urls: homeRequestUrls(tz, todayISO, at, calcRequestParams(stored)) };
+  return { own, stored, tz, urls: homeRequestUrls(tz, todayISO, at, calcRequestParams(stored), stored?.adjust) };
 }
 
 type Peek = <T>(url: string) => T | undefined;
@@ -134,8 +136,8 @@ function homeFromCache({ stored, urls }: Pick<ReturnType<typeof homeRequest>, "s
 function homeFromSeed(seed: PlaceSeed | null, todayISO: string, fallback: StoredLocation | undefined): HomeTimings | null {
   const stored = seed?.settings?.place ?? fallback;
   if (!seed || !stored) return null;
-  const urls = homeRequestUrls(stored.tz, todayISO, stored, calcRequestParams(stored, seed.settings?.hijriAdjust ?? 0));
-  return homeFromCache({ stored, urls }, <T,>(url: string) => seed.answers[url] as T | undefined);
+  const urls = homeRequestUrls(stored.tz, todayISO, stored, calcRequestParams(stored, seed.settings?.hijriAdjust ?? 0), stored.adjust);
+  return homeFromCache({ stored, urls }, <T,>(url: string) => peekSeed<T>(seed, url));
 }
 
 /**

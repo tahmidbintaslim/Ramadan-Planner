@@ -127,6 +127,21 @@ describe("v1 -> v2 migration and calculation params", () => {
   });
 });
 
+describe("minute corrections", () => {
+  const bd = locationFromDistrict(districtById("dhaka")!, "district", NOW);
+
+  it("are kept with the place, never sent to the server, and dropped when malformed", () => {
+    writeStoredLocation({ ...bd, adjust: { maghrib: 2 } });
+    expect(readStoredLocation()?.adjust).toEqual({ maghrib: 2 });
+    expect(calcRequestParams(readStoredLocation(), 0)).toEqual({ cc: "BD", method: "1", school: "1" });
+    expect(parseStoredLocation(JSON.stringify({ ...bd, adjust: { maghrib: 99, fajr: "2" } }))).not.toHaveProperty("adjust");
+  });
+
+  it("start from zero again at another place", () => {
+    expect(locationFromDistrict(districtById("sylhet")!)).not.toHaveProperty("adjust");
+  });
+});
+
 describe("time zones and request parameters", () => {
   it("validates IANA zones", () => {
     expect(isValidTimeZone("Asia/Dhaka")).toBe(true);

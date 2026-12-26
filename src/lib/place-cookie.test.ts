@@ -31,6 +31,12 @@ describe("the place cookie's value", () => {
     expect(parsePlaceCookie(placeCookieValue(london, 0, "12h"))?.place).toMatchObject({ kind: "city", label: "London", tz: "Europe/London", method: london.method });
   });
 
+  it("keeps the visitor's minute corrections, within their limits", () => {
+    const adjust = { fajr: 2, maghrib: -1 };
+    for (const place of [sylhet, london]) expect(parsePlaceCookie(placeCookieValue({ ...place, adjust }, 0, "12h"))?.place.adjust).toEqual(adjust);
+    expect(broken({ adjust: { fajr: 500, isha: "<b>" } })?.place.adjust).toBeUndefined();
+  });
+
   it("never holds a device position", () => {
     expect(gps.kind).toBe("geo");
     expect(placeCookieValue(gps, 0, "12h")).toBeNull();

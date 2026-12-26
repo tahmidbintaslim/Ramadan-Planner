@@ -36,6 +36,23 @@ test("a returning visitor's next page load carries their own times, unrequested 
   expect(consoleEntries.filter((e) => HYDRATION.test(e.text) || /Minified React error/.test(e.text))).toEqual([]);
 });
 
+test("the HTML already has the visitor's own minute corrections", async ({ page }) => {
+  await store(page, SYLHET);
+  await visit(page, "/today");
+  const iftar = page.getByTestId("pair-iftar");
+  await expect(iftar).toBeVisible();
+  const plain = await iftar.textContent();
+
+  await page.addInitScript((loc) => localStorage.setItem("rp_location", JSON.stringify(loc)), { ...SYLHET, adjust: { maghrib: 7 } });
+  await visit(page, "/today");
+  await expect(iftar).not.toHaveText(plain!);
+  await expect.poll(async () => decodeURIComponent((await placeCookie(page))?.value ?? "")).toContain('"maghrib":7');
+  const html = await (await visit(page, "/today"))!.text();
+  const sent = await page.evaluate((h) => new DOMParser().parseFromString(h, "text/html").querySelector("[data-testid=pair-iftar]")?.textContent, html);
+  await expect(iftar).toHaveText(sent!);
+  expect(sent).not.toBe(plain);
+});
+
 test("a page rendered before midnight and opened after it moves to the new day", async ({ page, consoleEntries }) => {
   await store(page, SYLHET);
   await visit(page, "/today");

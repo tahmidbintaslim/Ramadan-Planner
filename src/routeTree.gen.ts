@@ -32,6 +32,7 @@ import { Route as AppBooksRouteImport } from './routes/_app.books'
 import { Route as AppDuasRouteImport } from './routes/_app.duas'
 import { Route as AppPlanRouteImport } from './routes/_app.plan'
 import { Route as AppProgressRouteImport } from './routes/_app.progress'
+import { Route as AppQiblaRouteImport } from './routes/_app.qibla'
 import { Route as AppQuizRouteImport } from './routes/_app.quiz'
 import { Route as AppRemindersRouteImport } from './routes/_app.reminders'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
@@ -184,6 +185,11 @@ const AppPlanRoute = AppPlanRouteImport.update({
 const AppProgressRoute = AppProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQiblaRoute = AppQiblaRouteImport.update({
+  id: '/qibla',
+  path: '/qibla',
   getParentRoute: () => AppRoute,
 } as any)
 const AppQuizRoute = AppQuizRouteImport.update({
@@ -406,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
   '/progress': typeof AppProgressRoute
+  '/qibla': typeof AppQiblaRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
   '/settings': typeof AppSettingsRoute
@@ -468,6 +475,7 @@ export interface FileRoutesByTo {
   '/duas': typeof AppDuasRoute
   '/plan': typeof AppPlanRoute
   '/progress': typeof AppProgressRoute
+  '/qibla': typeof AppQiblaRoute
   '/quiz': typeof AppQuizRoute
   '/reminders': typeof AppRemindersRoute
   '/settings': typeof AppSettingsRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/_app/duas': typeof AppDuasRoute
   '/_app/plan': typeof AppPlanRoute
   '/_app/progress': typeof AppProgressRoute
+  '/_app/qibla': typeof AppQiblaRoute
   '/_app/quiz': typeof AppQuizRoute
   '/_app/reminders': typeof AppRemindersRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -597,6 +606,7 @@ export interface FileRouteTypes {
     | '/duas'
     | '/plan'
     | '/progress'
+    | '/qibla'
     | '/quiz'
     | '/reminders'
     | '/settings'
@@ -659,6 +669,7 @@ export interface FileRouteTypes {
     | '/duas'
     | '/plan'
     | '/progress'
+    | '/qibla'
     | '/quiz'
     | '/reminders'
     | '/settings'
@@ -723,6 +734,7 @@ export interface FileRouteTypes {
     | '/_app/duas'
     | '/_app/plan'
     | '/_app/progress'
+    | '/_app/qibla'
     | '/_app/quiz'
     | '/_app/reminders'
     | '/_app/settings'
@@ -963,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof AppProgressRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/qibla': {
+      id: '/_app/qibla'
+      path: '/qibla'
+      fullPath: '/qibla'
+      preLoaderRoute: typeof AppQiblaRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/quiz': {
@@ -1248,6 +1267,7 @@ interface AppRouteChildren {
   AppDuasRoute: typeof AppDuasRoute
   AppPlanRoute: typeof AppPlanRoute
   AppProgressRoute: typeof AppProgressRoute
+  AppQiblaRoute: typeof AppQiblaRoute
   AppQuizRoute: typeof AppQuizRoute
   AppRemindersRoute: typeof AppRemindersRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -1275,6 +1295,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDuasRoute: AppDuasRoute,
   AppPlanRoute: AppPlanRoute,
   AppProgressRoute: AppProgressRoute,
+  AppQiblaRoute: AppQiblaRoute,
   AppQuizRoute: AppQuizRoute,
   AppRemindersRoute: AppRemindersRoute,
   AppSettingsRoute: AppSettingsRoute,

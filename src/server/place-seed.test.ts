@@ -42,6 +42,14 @@ describe("placeSeed", () => {
     expect(Object.keys((await placeSeed(request(null), "/timetable")).answers)).toEqual([timetableUrl("Asia/Dhaka", null, 0)]);
   });
 
+  it("keeps the source's answers uncorrected under the plain URL when the place has minute corrections", async () => {
+    const adjusted = { ...sylhet, adjust: { maghrib: 3 } };
+    expect(Object.keys((await placeSeed(request(adjusted), "/timetable")).answers)).toEqual([timetableUrl("Asia/Dhaka", sylhet, 0)]);
+    const { answers, settings } = await placeSeed(request(adjusted), "/today");
+    expect(Object.keys(answers).filter((url) => url.includes("#"))).toEqual([]);
+    expect(settings?.place.adjust).toEqual({ maghrib: 3 });
+  });
+
   it("asks for nothing on the other pages", async () => {
     expect((await placeSeed(request(sylhet), "/quran")).answers).toEqual({});
   });

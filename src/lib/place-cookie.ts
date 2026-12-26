@@ -37,7 +37,7 @@ export function parsePlaceCookie(raw: string | null | undefined): PlaceSettings 
   return {
     // A district's coordinates and zone come from our own list.
     place: district
-      ? { ...locationFromDistrict(district, parsed.kind as "district" | "default"), method: parsed.method, school: parsed.school, savedAt: "" }
+      ? { ...locationFromDistrict(district, parsed.kind as "district" | "default"), method: parsed.method, school: parsed.school, ...(parsed.adjust ? { adjust: parsed.adjust } : {}), savedAt: "" }
       : { ...parsed, savedAt: "" },
     hijriAdjust: typeof hijriAdjust === "number" && Number.isInteger(hijriAdjust) && Math.abs(hijriAdjust) <= 2 ? hijriAdjust : 0,
     clock: parseClockFormat(clock),

@@ -84,7 +84,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   const activeDecade = decade ?? (timetable ? defaultDecade(days, todayISO) : 0);
   const range = dateRange(days);
   const duringRamadan = timetable ? isRamadanNow(days, todayISO) : false;
-  const source = calcSource(timetable?.calc, timetable?.source) ?? calcSource({ method: 1, school: 1 })!;
+  const source = calcSource(timetable?.calc, timetable?.source, false, timetable?.adjusted) ?? calcSource({ method: 1, school: 1 })!;
   // Shared links open the district's own page (its times show without choosing a place first).
   const path = useSyncExternalStore(
     subscribeStoredLocation,

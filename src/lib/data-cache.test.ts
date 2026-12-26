@@ -134,3 +134,32 @@ describe("staleness", () => {
     expect(timetableUrl("Asia/Dhaka", null)).toBe("/api/ramadan-timetable?tz=Asia%2FDhaka");
   });
 });
+
+describe("the user's minute corrections", () => {
+  const loc = { v: 2, kind: "district", lat: 24.9, lng: 91.87, tz: "Asia/Dhaka", savedAt: "", adjust: { fajr: 3 } } as StoredLocation;
+  const plain = homeRequestUrls("Asia/Dhaka", "2027-02-20").today;
+  const key = homeRequestUrls("Asia/Dhaka", "2027-02-20", undefined, {}, { fajr: 3 }).today;
+
+  it("are applied to the answer on this device; the server gets the ordinary request, once", async () => {
+    const fetchMock = vi.fn(async () => ok(TIMINGS));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchCached(key)).toEqual({ ...TIMINGS, prayerTimes: { fajr: "05:05" }, adjusted: true });
+    expect(await fetchCached(plain)).toEqual(TIMINGS);
+    expect(fetchMock.mock.calls).toEqual([[plain]]);
+    // One object for repeated reads (React external store), and the stored answer stays as published.
+    expect(peekCached(key)).toBe(peekCached(key));
+    expect(localStorage.getItem(DATA_CACHE_KEY)).not.toContain("05:05");
+  });
+
+  it("work offline on times that are already saved", () => {
+    setCached(plain, TIMINGS);
+    expect(peekCached(key)).toMatchObject({ prayerTimes: { fajr: "05:05" } });
+  });
+
+  it("reach the timetable too (timetable screen, plan, share picture, offline page)", () => {
+    const url = timetableUrl("Asia/Dhaka", loc);
+    expect(url).toMatch(/#fajr=3$/);
+    setCached(url.split("#")[0], { days: [{ gregorianDate: "08-02-2027", fajr: "05:18", sehri: "05:15" }] });
+    expect(peekCached(url)).toEqual({ days: [{ gregorianDate: "08-02-2027", fajr: "05:21", sehri: "05:15" }], adjusted: true });
+  });
+});
