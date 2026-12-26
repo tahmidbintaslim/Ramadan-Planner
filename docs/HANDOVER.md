@@ -11,7 +11,7 @@ recitation, sourced duas, Qibla, tasbih and zakat, and reminders (web push, emai
 an optional account syncs across devices. No ads; donations on the website only.
 
 - Web: https://ramadan.tahmid.space (Vercel, deploys from `main`). The old host `ramadanplanner.tahmid.space` redirects (308)
-  and must stay up: the Supabase reminder job still calls it (see Open items).
+  so that old links keep working; the Supabase reminder job calls the new host since migration 015 (26 December 2026).
 - Android: Trusted Web Activity in `android/` (Google Play, package `space.tahmid.ramadanplanner`)
 - iOS: Capacitor shell in `ios/` (App Store, same bundle id)
 - Desktop: Tauri 2 shell in `src-tauri/` (not released)
@@ -68,9 +68,7 @@ values (see `.github/workflows`). Never commit real keys.
 5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
    Also `docs/quran-duas.md`: 51 duas chosen by ayah reference, hidden until approved (`quranDuas` in `src/config/features.ts`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
-7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
-   migration, before the old host is ever removed.
-8. Engineering follow-ups: the ±minute adjustment of prayer times in account reminders, email and ICS (screens have it; needs a profile column),
+7. Engineering follow-ups: the ±minute adjustment of prayer times in account reminders, email and ICS (screens have it; needs a profile column),
    loading Clerk only when needed, a lighter Bengali font.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.

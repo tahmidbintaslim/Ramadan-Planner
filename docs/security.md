@@ -154,7 +154,7 @@ Also turn on the managed **Bot Protection** and **AI bots** rulesets (Log first)
 
 ## Canonical host
 
-`vercel.json` sends a 308 from `ramadan-planner-puce.vercel.app` and from the old canonical host `ramadanplanner.tahmid.space` to `https://ramadan.tahmid.space`, keeping the path (`has: [{ type: "host" }]`, so it only fires on those hosts). `/api/push/dispatch` is not redirected: Supabase pg_cron (migration 011) still calls it on the old host.
+`vercel.json` sends a 308 from `ramadan-planner-puce.vercel.app` and from the old canonical host `ramadanplanner.tahmid.space` to `https://ramadan.tahmid.space`, keeping the path (`has: [{ type: "host" }]`, so it only fires on those hosts). `/api/push/dispatch` is not redirected: Supabase pg_cron called it on the old host until migration 015 (26 December 2026).
 
 - Preview deployments (`ramadan-planner-<hash>-<team>.vercel.app`, `ramadan-planner-git-<branch>-<team>.vercel.app`) do not match and are not redirected.
 - `/api/push/dispatch` is excluded so the cron entry point is never redirected.

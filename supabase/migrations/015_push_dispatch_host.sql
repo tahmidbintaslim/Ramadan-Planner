@@ -1,5 +1,5 @@
--- NOT applied yet: needs the founder's go-ahead (production database).
--- The reminder job calls the site at its real address instead of through the old host's redirect. Same job name, so
+-- Applied to production on 26 December 2026.
+-- The reminder job calls the site at its real address instead of the old host. Same job name, so
 -- this replaces the schedule of 011; the secret still comes from the vault at run time.
 select cron.schedule(
   'push-dispatch-every-5-min',

@@ -49,7 +49,7 @@ phone, tablet and desktop, light and dark, bn and en; live site checked.
 - Sign-up, sign-in, sync and account deletion tested on the live site (needs the Clerk key).
 - Move a guest's earlier records into the account at first sign-in. **Done, in review.** To check with a real account.
 - Alerts when the site, the database or the reminder job fails; server error tracking that does not break the database. **Done, in review.**
-- Reminder job moved to the new address: migration 015 is written and **waits for the founder's OK**. Every reminder type tested on a
+- Reminder job moved to the new address: **Done 26 December** (migration 015). Every reminder type tested on a
   real phone (needs the Clerk key).
 - Sehri and iftar compared with the Islamic Foundation table for all 64 districts. **Done 26 December:** all 1,920 days match on the live site.
 - Backups: the database is on Supabase's free plan. **Founder decision** before real users arrive.
