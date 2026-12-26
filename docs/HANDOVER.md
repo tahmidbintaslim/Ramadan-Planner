@@ -70,8 +70,8 @@ values (see `.github/workflows`). Never commit real keys.
 7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
    migration, before the old host is ever removed.
 8. Engineering follow-ups: per-user ±minute adjustment of prayer times (needs reminders and ICS changed too),
-   loading Clerk only when needed, a lighter Bengali font, the tasbih bead ring, a
-   two-column desktop timetable, server-side Sentry.
+   loading Clerk only when needed, a lighter Bengali font, the tasbih bead ring,
+   server-side Sentry.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.
 9. Tag `v1.0.0` on `main` once the store builds are accepted.
