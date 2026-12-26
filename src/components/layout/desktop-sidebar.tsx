@@ -13,7 +13,7 @@ import { useIsAdmin } from "@/hooks/use-is-admin";
 // 12; icon 24 + Body 17; the selected row on fill/tonal in text/selected. AppShell offsets the content by
 // SIDEBAR_WIDTH_CLASS. Text & Theme and the language live in the toolbar.
 
-export const SIDEBAR_WIDTH_CLASS = "regular:pl-[264px]";
+export const SIDEBAR_WIDTH_CLASS = "regular:pl-[264px] print:pl-0!";
 
 function NavLink({ item, pathname, label }: { item: NavItem; pathname: string; label: string }) {
   const active = isNavActive(pathname, item.href);

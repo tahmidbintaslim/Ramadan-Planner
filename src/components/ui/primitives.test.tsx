@@ -19,7 +19,7 @@ describe("buttonVariants", () => {
       expect(c).toContain("bg-rp-primary")
       expect(c).toContain("text-rp-on-primary")
       expect(c).toContain("rounded-rp-sm")
-      expect(c).toContain("h-11")
+      expect(c).toContain("min-h-[44px]")
     }
     expect(buttonVariants({ size: "lg" })).toContain("rounded-rp-input")
   })
@@ -45,9 +45,9 @@ describe("buttonVariants", () => {
   })
   it("keeps destructive, sizes and focus/disabled styles", () => {
     expect(buttonVariants({ variant: "destructive" })).toContain("bg-destructive")
-    expect(buttonVariants({ size: "sm" })).toContain("h-11")
+    expect(buttonVariants({ size: "sm" })).toContain("min-h-[44px]")
     expect(buttonVariants({ size: "icon" })).toContain("size-11")
-    expect(buttonVariants({ size: "lg" })).toContain("h-14")
+    expect(buttonVariants({ size: "lg" })).toContain("min-h-[56px]")
     expect(buttonVariants()).toContain("focus-visible:ring-")
     // 44px pixel floors under the 80% font setting (rem-based 44px would be 35.2px).
     expect(buttonVariants()).toContain("min-h-[44px]")
