@@ -3,6 +3,9 @@ import { test, expect, visit } from "./fixtures";
 
 // /qibla: the direction for the stored place (Dhaka in the fixtures) on any device, and the live compass on phones.
 
+// Chrome allows the motion sensors by default, but answers "denied" in a test browser: allow them as on a real phone.
+test.use({ permissions: ["accelerometer", "gyroscope", "magnetometer"] });
+
 /** Keeps sending one compass reading, as a phone's sensor does. */
 async function point(page: Page, type: string, reading: Record<string, unknown>) {
   await page.evaluate(

@@ -1510,7 +1510,7 @@
         "turnHint": "Bring the Kaaba under the arrow at the top",
         "enable": "Turn on the compass",
         "none": "No compass was found on this device, so the dial is fixed with north at the top. Face north, then turn to where the needle points.",
-        "denied": "The compass is not allowed, so the dial is fixed with north at the top. To allow it, close the browser fully and open this page again.",
+        "denied": "The compass is not allowed, so the dial is fixed with north at the top. To allow it, turn on motion sensors for this site in your browser settings, or close the browser fully and open this page again.",
         "calibrate": "The compass is not ready yet. Move your phone through the air in a figure 8 a few times.",
         "poor": "The compass is less accurate right now. Step away from metal and move your phone in a figure 8.",
         "place": "Place",
