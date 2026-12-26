@@ -2,6 +2,7 @@
 // page had no auth. Only what head() needs is returned; the reader component fetches the ayahs itself.
 import "@tanstack/react-start/server-only";
 import { fetchSurah, type SurahDetail } from "@/lib/quran";
+import { textOnly } from "@/lib/quran-text";
 import { getSiteUrl } from "@/server/site-url";
 
 export interface SurahPageData {
@@ -33,19 +34,6 @@ export async function getSurahPageDataImpl(surahNumber: number): Promise<SurahPa
         }
       : null,
     siteUrl: getSiteUrl(),
-    text: surah
-      ? {
-          ...surah,
-          audio: {},
-          ayahs: surah.ayahs.map(({ ayahNo, textArabic, textArabicClean, textEnglish, textBengali }) => ({
-            ayahNo,
-            textArabic,
-            textArabicClean,
-            textEnglish,
-            textBengali,
-            audio: {},
-          })),
-        }
-      : null,
+    text: surah ? textOnly(surah) : null,
   };
 }

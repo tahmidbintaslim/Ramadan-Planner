@@ -1,94 +1,44 @@
 "use client";
 
 import { track } from "@/lib/track";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { RotateCcw, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Input, fieldClass } from "@/components/ui/input";
 import { Chip } from "@/components/ui/chip";
 import { formatLocalizedNumber, parseLocalizedNumber } from "@/lib/locale-number";
 import { cn } from "@/lib/utils";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DIVIDER } from "@/components/settings/location-prayer-card";
 import { pruneLocalHistory } from "@/lib/local-history";
 import { migrateUtcDayKey } from "@/lib/local-day";
+import {
+  EMPTY_TASBIH,
+  TASBIH_PREFIX,
+  TASBIH_VIBRATE_KEY,
+  addOne,
+  beads,
+  isRoundDone,
+  lastWeekTotal,
+  parseTasbih,
+  takeOneBack,
+  type TasbihState,
+} from "@/lib/tasbih";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
+import { useStoredChoice } from "@/hooks/use-stored-choice";
+import { BeadRing } from "./bead-ring";
 
 const TASBIH_PRESETS = [33, 99, 100];
 const subscribeNoop = () => () => {};
-const STORAGE_KEY_PREFIX = "rp_tasbih_state_v1_";
-
-type TasbihState = {
-  count: number;
-  target: number;
-  autoEnabled: boolean;
-  totalIncrements: number;
-  completedCycles: number;
-};
 
 function readTasbihState(key: string): TasbihState {
-  if (typeof window === "undefined") {
-    return {
-      count: 0,
-      target: 33,
-      autoEnabled: false,
-      totalIncrements: 0,
-      completedCycles: 0,
-    };
-  }
-
   try {
     // Today's count may still sit under the old UTC-date key (one-time copy).
     migrateUtcDayKey(key);
-    const raw = localStorage.getItem(key);
-    if (!raw) {
-      return {
-        count: 0,
-        target: 33,
-        autoEnabled: false,
-        totalIncrements: 0,
-        completedCycles: 0,
-      };
-    }
-    const parsed = JSON.parse(raw) as TasbihState;
-    if (!parsed || typeof parsed !== "object") {
-      return {
-        count: 0,
-        target: 33,
-        autoEnabled: false,
-        totalIncrements: 0,
-        completedCycles: 0,
-      };
-    }
-
-    return {
-      count:
-        Number.isFinite(parsed.count) && parsed.count >= 0
-          ? Math.floor(parsed.count)
-          : 0,
-      target:
-        Number.isFinite(parsed.target) && parsed.target > 0
-          ? Math.floor(parsed.target)
-          : 33,
-      autoEnabled: Boolean(parsed.autoEnabled),
-      totalIncrements:
-        Number.isFinite(parsed.totalIncrements) && parsed.totalIncrements >= 0
-          ? Math.floor(parsed.totalIncrements)
-          : 0,
-      completedCycles:
-        Number.isFinite(parsed.completedCycles) && parsed.completedCycles >= 0
-          ? Math.floor(parsed.completedCycles)
-          : 0,
-    };
+    return parseTasbih(localStorage.getItem(key));
   } catch {
-    return {
-      count: 0,
-      target: 33,
-      autoEnabled: false,
-      totalIncrements: 0,
-      completedCycles: 0,
-    };
+    return EMPTY_TASBIH;
   }
 }
 
@@ -98,88 +48,67 @@ export function TasbihContent() {
   const tTasbih = useTranslations("tasbih");
   const locale = useLocale();
   // The local day (live): at local midnight the counter switches to the new day's entry.
-  const todayKey = `${STORAGE_KEY_PREFIX}${useLocalTodayISO()}`;
+  const today = useLocalTodayISO();
+  const todayKey = `${TASBIH_PREFIX}_${today}`;
   // The stored count is read only after hydration (the server has none): reading it in the first render made the
   // server's 0 and the client's saved count differ (React #418).
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const storageKey = mounted ? todayKey : null;
-  const initialState = useMemo(
-    () => (storageKey ? readTasbihState(storageKey) : { count: 0, target: 33, autoEnabled: false, totalIncrements: 0, completedCycles: 0 }),
-    [storageKey],
-  );
-  /** The key the state below was loaded from: it is only ever written back under this key. */
+  /** The key the state was loaded from: it is only ever written back under this key. */
   const [loadedKey, setLoadedKey] = useState<string | null>(storageKey);
-  const [count, setCount] = useState(initialState.count);
-  const [target, setTarget] = useState(initialState.target);
-  const [targetInput, setTargetInput] = useState(() => formatLocalizedNumber(initialState.target, locale));
-  const [autoEnabled, setAutoEnabled] = useState(initialState.autoEnabled);
-  const [totalIncrements, setTotalIncrements] = useState(initialState.totalIncrements);
-  const [completedCycles, setCompletedCycles] = useState(initialState.completedCycles);
+  const [state, setState] = useState<TasbihState>(() => (storageKey ? readTasbihState(storageKey) : EMPTY_TASBIH));
+  const [targetInput, setTargetInput] = useState(() => formatLocalizedNumber(state.target, locale));
+  /** The state before the last reset, so Undo can bring it back; gone with the next count. */
+  const [beforeReset, setBeforeReset] = useState<TasbihState | null>(null);
+  const [vibrate, setVibrate] = useStoredChoice(TASBIH_VIBRATE_KEY, ["1", "0"], "1");
 
   // A new day: load its entry during this render (yesterday's count is never written under today's key).
   if (loadedKey !== storageKey) {
+    const next = storageKey ? readTasbihState(storageKey) : EMPTY_TASBIH;
     setLoadedKey(storageKey);
-    setCount(initialState.count);
-    setTarget(initialState.target);
-    setTargetInput(formatLocalizedNumber(initialState.target, locale));
-    setAutoEnabled(initialState.autoEnabled);
-    setTotalIncrements(initialState.totalIncrements);
-    setCompletedCycles(initialState.completedCycles);
+    setState(next);
+    setTargetInput(formatLocalizedNumber(next.target, locale));
+    setBeforeReset(null);
   }
 
   useEffect(() => {
-    pruneLocalHistory("rp_tasbih_state_v1");
+    pruneLocalHistory(TASBIH_PREFIX);
   }, [todayKey]);
-
-  const percent = useMemo(() => {
-    if (target <= 0) return 0;
-    return Math.min(100, Math.round((count / target) * 100));
-  }, [count, target]);
 
   useEffect(() => {
     if (!storageKey || loadedKey !== storageKey) return;
-    const payload: TasbihState = {
-      count,
-      target,
-      autoEnabled,
-      totalIncrements,
-      completedCycles,
-    };
     try {
-      localStorage.setItem(todayKey, JSON.stringify(payload));
+      localStorage.setItem(todayKey, JSON.stringify(state));
     } catch {
       // Best effort only
     }
-  }, [autoEnabled, completedCycles, count, loadedKey, storageKey, target, todayKey, totalIncrements]);
+  }, [loadedKey, state, storageKey, todayKey]);
 
-  const incrementCount = useCallback((options?: { stopAtTarget?: boolean }) => {
-    const stopAtTarget = options?.stopAtTarget ?? false;
-
-    setCount((prev) => {
-      if (stopAtTarget && target > 0 && prev >= target) {
-        setAutoEnabled(false);
-        return prev;
-      }
-
-      const next = prev + 1;
-      if (target > 0 && prev < target && next >= target) {
-        setCompletedCycles((c) => c + 1);
-        track("tasbih_round");
-      }
-      setTotalIncrements((n) => n + 1);
-      return next;
-    });
-  }, [target]);
+  const { count, target, autoEnabled } = state;
+  const reached = isRoundDone(state);
+  const weekTotal = useMemo(() => (storageKey ? lastWeekTotal(today) : 0), [storageKey, today]);
+  // iPhones have no vibration for web pages: no switch that does nothing.
+  const canVibrate = mounted && typeof navigator.vibrate === "function";
 
   useEffect(() => {
     if (!autoEnabled) return;
-
-    const timer = setInterval(() => {
-      incrementCount({ stopAtTarget: true });
-    }, 1000);
-
+    const timer = setInterval(() => setState((s) => (s.autoEnabled ? addOne(s) : s)), 1000);
     return () => clearInterval(timer);
-  }, [autoEnabled, incrementCount]);
+  }, [autoEnabled]);
+
+  const countOne = () => {
+    const next = addOne(state);
+    setState(next);
+    setBeforeReset(null);
+    if (isRoundDone(next)) track("tasbih_round");
+    // A longer buzz at the end of a round, to count without looking.
+    if (canVibrate && vibrate === "1") navigator.vibrate(isRoundDone(next) ? [60, 60, 120] : 12);
+  };
+
+  const setTarget = (next: number) => {
+    setState((s) => ({ ...s, target: next }));
+    setTargetInput(formatLocalizedNumber(next, locale));
+  };
 
   const applyTargetInput = () => {
     // Either digit set ("৩৩" or "33").
@@ -189,15 +118,20 @@ export function TasbihContent() {
     setTarget(Math.floor(parsed));
   };
 
-  const resetAll = () => {
-    setCount(0);
-    setAutoEnabled(initialState.autoEnabled);
-    setTotalIncrements(0);
-    setCompletedCycles(0);
+  const reset = () => {
+    setBeforeReset(state);
+    setState((s) => ({ ...s, count: 0, autoEnabled: false }));
+  };
+
+  const undo = () => {
+    // The target may have been changed since the reset: only the count comes back.
+    setState((s) => (beforeReset ? { ...s, count: beforeReset.count } : takeOneBack(s)));
+    setBeforeReset(null);
   };
 
   const num = (n: number) => formatLocalizedNumber(n, locale);
-  const reached = count >= target && target > 0;
+  const ring = beads(state);
+  const round = Math.floor((reached ? count - 1 : count) / target) + 1;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -213,10 +147,7 @@ export function TasbihContent() {
             key={preset}
             selected={target === preset}
             className="h-11 min-w-14"
-            onClick={() => {
-              setTarget(preset);
-              setTargetInput(num(preset));
-            }}
+            onClick={() => setTarget(preset)}
           >
             {num(preset)}
           </Chip>
@@ -226,28 +157,34 @@ export function TasbihContent() {
       {/* The whole card counts: one big target for the thumb, no aiming at a small button. */}
       <button
         type="button"
-        onClick={() => incrementCount()}
+        onClick={countOne}
         aria-label={tTasbih("tapToCount", { count: num(count), target: num(target) })}
         data-testid="tasbih-counter"
-        className="rp-pressable flex w-full select-none flex-col items-center gap-3 rounded-rp-xl bg-rp-surface px-6 py-8 text-center shadow-rp-soft outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+        className="rp-pressable flex w-full touch-manipulation select-none flex-col items-center gap-3 rounded-rp-xl bg-rp-surface px-4 py-6 text-center shadow-rp-soft outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
       >
-        <span className="rp-overline text-rp-muted">{tTasbih("currentCount")}</span>
-        <span className="rp-display-l tabular-nums text-rp-accent" aria-live="polite">
-          {num(count)}
+        <span className="relative flex aspect-square w-full max-w-[300px] flex-col items-center justify-center gap-1">
+          <BeadRing {...ring} />
+          <span className="rp-overline text-rp-muted">{tTasbih("currentCount")}</span>
+          <span className="rp-display-l tabular-nums text-rp-accent" aria-live="polite">
+            {num(count)}
+          </span>
+          <span className="rp-small max-w-[60%] text-rp-muted">
+            {tTasbih("targetLabel", { target: num(target) })} · {tTasbih("round", { n: num(round) })}
+          </span>
         </span>
-        <Progress value={percent} className="h-2 w-full" aria-hidden />
-        <span className="rp-small text-rp-muted">
-          {tTasbih("targetLabel", { target: num(target) })} · {tTasbih("percentComplete", { percent: num(percent) })}
+        {/* Keeps its line, so the card does not jump under the thumb when a round ends. */}
+        <span className={cn("rp-row", reached ? "text-rp-accent" : "font-normal text-rp-muted")}>
+          {reached ? tTasbih("targetReached") : tTasbih("tapHint")}
         </span>
-        {reached ? <span className="rp-row text-rp-accent">{tTasbih("targetReached")}</span> : null}
-        <span className="rp-caption text-rp-muted">{tTasbih("tapHint")}</span>
       </button>
 
-      <div className="flex justify-center gap-2">
-        <Button type="button" variant="quiet" onClick={() => setCount((c) => Math.max(0, c - 1))}>
-          -{num(1)}
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button type="button" variant="soft" disabled={count === 0 && !beforeReset} onClick={undo}>
+          <Undo2 aria-hidden />
+          {beforeReset ? tTasbih("undoReset") : tTasbih("undo")}
         </Button>
-        <Button type="button" variant="quiet" onClick={resetAll}>
+        <Button type="button" variant="quiet" disabled={count === 0} onClick={reset}>
+          <RotateCcw aria-hidden />
           {tTasbih("reset")}
         </Button>
       </div>
@@ -280,11 +217,22 @@ export function TasbihContent() {
             </span>
             <Switch
               checked={autoEnabled}
-              disabled={reached && !autoEnabled}
-              onCheckedChange={setAutoEnabled}
+              onCheckedChange={(on) => {
+                setState((s) => ({ ...s, autoEnabled: on }));
+                setBeforeReset(null);
+              }}
               aria-label={tTasbih("autoCount")}
             />
           </li>
+          {canVibrate ? (
+            <li className={cn(DIVIDER, "flex items-center gap-3 px-4 py-2")}>
+              <span className="min-w-0 flex-1">
+                <span className="rp-row block text-rp-ink">{tTasbih("vibrate")}</span>
+                <span className="rp-caption block text-rp-muted">{tTasbih("vibrateHint")}</span>
+              </span>
+              <Switch checked={vibrate === "1"} onCheckedChange={(on) => setVibrate(on ? "1" : "0")} aria-label={tTasbih("vibrate")} />
+            </li>
+          ) : null}
         </ul>
       </section>
 
@@ -295,13 +243,18 @@ export function TasbihContent() {
         <dl className="overflow-hidden rounded-rp-md bg-rp-surface">
           <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
             <dt className="rp-row text-rp-ink">{tTasbih("totalIncrements")}</dt>
-            <dd className="rp-row tabular-nums text-rp-ink">{num(totalIncrements)}</dd>
+            <dd className="rp-row tabular-nums text-rp-ink">{num(state.totalIncrements)}</dd>
           </div>
           <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
             <dt className="rp-row text-rp-ink">{tTasbih("cyclesCompleted")}</dt>
-            <dd className="rp-row tabular-nums text-rp-ink">{num(completedCycles)}</dd>
+            <dd className="rp-row tabular-nums text-rp-ink">{num(state.completedCycles)}</dd>
+          </div>
+          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
+            <dt className="rp-row text-rp-ink">{tTasbih("lastWeek")}</dt>
+            <dd className="rp-row tabular-nums text-rp-ink">{num(weekTotal)}</dd>
           </div>
         </dl>
+        <p className="rp-caption px-4 text-rp-muted">{tTasbih("totalNote")}</p>
       </section>
     </div>
   );

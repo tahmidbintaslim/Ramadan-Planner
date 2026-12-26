@@ -573,7 +573,6 @@
     "tasbih": {
         "currentCount": "Count",
         "targetLabel": "Target: {target}",
-        "percentComplete": "{percent}% complete",
         "targetReached": "Target reached. Alhamdulillah.",
         "setCustomTarget": "Set your own target",
         "applyTarget": "Set target",
@@ -585,7 +584,14 @@
         "tapHint": "Tap anywhere on the card",
         "totalIncrements": "Counted today",
         "cyclesCompleted": "Rounds completed",
-        "targetTitle": "Target"
+        "targetTitle": "Target",
+        "round": "Round {n}",
+        "undo": "Undo one",
+        "undoReset": "Undo reset",
+        "vibrate": "Vibrate while counting",
+        "vibrateHint": "Lightly on each tap, longer when a round ends",
+        "lastWeek": "Counted in the 7 days before",
+        "totalNote": "Reset clears only the count above; the day's totals stay."
     },
     "zakat": {
         "metaTitle": "Zakat calculator: work out zakat from your assets and nisab",
@@ -641,7 +647,7 @@
         "translationCredit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil.",
         "title": "Quran",
         "subtitle": "All 114 surahs with Arabic text, Bengali translation and audio recitation",
-        "searchPlaceholder": "Search by surah name or number…",
+        "searchPlaceholder": "Search surah, ayah (2:255) or words",
         "found": "{count} found",
         "ayahs": "Ayahs",
         "meccan": "Meccan",
@@ -683,7 +689,14 @@
         "surahFallback": "Surah {n}",
         "ayahOf": "Ayah {n} / {total}",
         "previousAyah": "Previous ayah",
-        "nextAyah": "Next ayah"
+        "nextAyah": "Next ayah",
+        "settings": "Text size and listening settings",
+        "audioSettings": "Listening settings",
+        "ayahActions": "Ayah {n}: copy or share",
+        "copyAyah": "Copy",
+        "shareAyah": "Share",
+        "reference": "Quran, {surah} {n}:{ayah}",
+        "audioError": "The recitation could not play. It needs a connection; check yours and try again."
     },
     "hadith": {
         "title": "Hadith",
@@ -846,7 +859,8 @@
         "cat": {
             "sehri": "Sehri & intention",
             "iftar": "Iftar",
-            "lastTen": "Last ten nights"
+            "lastTen": "Last ten nights",
+            "quran": "From the Quran"
         },
         "items": {
             "niyyah": {
@@ -870,6 +884,26 @@
                 "reference": "Source: Tirmidhi 3513",
                 "when": "In the last ten nights"
             }
+        },
+        "search": "Search duas",
+        "favourites": "Favourites",
+        "favourite": "{title}: add to favourites",
+        "copy": "{title}: copy",
+        "share": "{title}: share",
+        "noFavourites": "No favourites yet. Tap the star under a dua.",
+        "noResults": "No dua found. Try another word.",
+        "fromQuran": "Quran, {title}",
+        "readInQuran": "Read in the Quran",
+        "quranNote": "Each dua is from the Quran, with its surah and ayah number. The ayahs are shown whole, never shortened.",
+        "topics": "Topic",
+        "allTopics": "All",
+        "topic": {
+            "guidance": "Guidance and faith",
+            "forgiveness": "Forgiveness and mercy",
+            "goodness": "This life and the next",
+            "family": "Family and children",
+            "patience": "Patience and refuge",
+            "work": "Work and knowledge"
         }
     },
     "supportPage": {
@@ -1264,6 +1298,54 @@
         "moon": "The date depends on the moon sighting",
         "saved": "Image saved",
         "error": "Could not make the image"
+    },
+    "quranOffline": {
+        "title": "Keep the whole Quran on this device",
+        "body": "Read all 114 surahs in Arabic, Bengali and English without a connection. Uses about {device} MB of space and {download} MB of data.",
+        "download": "Download",
+        "downloadRest": "Download the rest",
+        "progress": "{done} of {total} surahs saved",
+        "stopped": "The download stopped. Check your connection and free space, then continue; saved surahs are not downloaded again.",
+        "savedTitle": "The whole Quran is on this device",
+        "savedBody": "Read and search it without a connection. Recitation still needs one.",
+        "remove": "Remove from device",
+        "removeTitle": "Remove the saved surahs?",
+        "removeBody": "You will then need a connection to read the Quran. Your bookmarks and last-read place stay."
+    },
+    "quranSearch": {
+        "ayahs": "Ayahs",
+        "searching": "Searching the ayahs…",
+        "found": "{count} ayahs found",
+        "foundOnDevice": "No connection, so only the surahs saved on this device were searched: {count} ayahs found",
+        "none": "“{query}” is not in the translations. Try another spelling or fewer words.",
+        "error": "Could not search the ayahs. Check your connection and try again.",
+        "more": "Show more",
+        "byMeaning": "Search by meaning",
+        "credit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil."
+    },
+    "quranSettings": {
+        "title": "Reading and listening",
+        "description": "Arabic text size, recitation speed, repeat and sleep timer",
+        "arabicSize": "Arabic text size",
+        "size": {
+            "24": "Small",
+            "28": "Medium",
+            "34": "Large",
+            "42": "Very large"
+        },
+        "speed": "Recitation speed",
+        "repeat": "Repeat each ayah",
+        "repeatHint": "For memorising: each ayah plays this many times before the next.",
+        "repeatOn": "Keep repeating",
+        "times": "{n} times",
+        "sleep": "Sleep timer",
+        "sleepHint": "The recitation pauses after this time.",
+        "minutes": "{n} min",
+        "off": "Off"
+    },
+    "shareText": {
+        "copied": "Copied",
+        "failed": "That did not work. Please try again."
     },
     "contentReview": {
         "tabs": {

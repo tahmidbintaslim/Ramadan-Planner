@@ -21,7 +21,11 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
-- Sourced duas, a tasbih counter and a zakat calculator.
+- Keep the whole Quran on the device, or only the surahs you open, and read them without a connection.
+- Search the Quran by surah name, reference (2:255) or words in either translation; copy or share an ayah with its
+  reference; Arabic text size, recitation speed, repeat and a sleep timer.
+- Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat
+  calculator.
 
 ### Reminders
 - Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar).
