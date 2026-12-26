@@ -326,7 +326,7 @@
         "profileSettings": "Profile Settings",
         "account": "Account",
         "signInToSync": "Sign in to sync",
-        "guestNote": "As a guest, everything stays on this device. Sign in and what you add from then on reaches your other devices too; earlier records are not moved.",
+        "guestNote": "As a guest, everything stays on this device. Sign in to add your records to an account and have them on your other devices too.",
         "displayName": "Your name",
         "latitude": "Latitude",
         "longitude": "Longitude",
@@ -831,6 +831,14 @@
         "division": "{name} division",
         "useDistrict": "Use {district} in the app"
     },
+    "guestImport": {
+        "title": "Add this device's records to your account?",
+        "body": "What you kept here before signing in: amal, prayers, Quran, journal and reminders. Nothing already in your account is removed.",
+        "add": "Add",
+        "adding": "Adding…",
+        "later": "Not now",
+        "failed": "Not everything was added. The rest is still on this device; please try again."
+    },
     "home": {
         "companions": "More for your Ramadan",
         "tileQuran": "Quran",
@@ -1168,7 +1176,7 @@
         "faq1Q": "Is it really free?",
         "faq1A": "Yes, and it always will be. Every feature is open to everyone, there are no ads, and no card details are needed.",
         "faq2Q": "What if I don't create an account?",
-        "faq2A": "You can use everything; your records stay on this device. With an account, what you add after signing in reaches your other devices too; earlier records are not moved.",
+        "faq2A": "You can use everything; your records stay on this device. Sign in to add them to an account and have them on your other devices too.",
         "faq3Q": "Do I have to donate?",
         "faq3A": "Donations, once open, are voluntary, and no feature depends on them. It's an open-source project; all the code is on GitHub.",
         "contactMetaTitle": "Contact",

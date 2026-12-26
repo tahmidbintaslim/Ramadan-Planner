@@ -22,6 +22,7 @@ import {
   pushPayload,
   reminderLocale,
 } from "@/server/reminder-email";
+import { reportCronRun } from "@/server/cron-checkin";
 import { guarded, json } from "./http";
 
 function isUniqueError(error: unknown): boolean {
@@ -220,6 +221,9 @@ export async function dispatchDueReminders(now: Date, options: { push?: boolean 
 
             if (statusCode === 404 || statusCode === 410) {
               await prisma.pushSubscription.delete({ where: { id: subscription.id } });
+            } else {
+              // E.g. 403: the VAPID keys do not match. Without this line a push nobody got looks like a quiet run.
+              console.error("[push/dispatch] push failed", statusCode);
             }
           }
         }
@@ -241,6 +245,12 @@ export async function dispatchDueReminders(now: Date, options: { push?: boolean 
 }
 
 async function runDispatch(): Promise<Response> {
+  const res = await dispatch();
+  await reportCronRun(res.ok);
+  return res;
+}
+
+async function dispatch(): Promise<Response> {
   if (process.env.PUSH_DISPATCH_DEBUG === "1") {
     const hasPublicKey = Boolean(vapidPublicKey());
     const hasPrivateKey = Boolean(process.env.VAPID_PRIVATE_KEY?.trim());

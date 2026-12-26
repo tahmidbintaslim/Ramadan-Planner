@@ -38,7 +38,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   and Quran verses (`docs/ai.md`), and `/llms.txt`.
 
 ### Everyone
-- Works fully as a guest, with data kept on the device; an optional account keeps it across devices.
+- Works fully as a guest, with data kept on the device; an optional account keeps it across devices, and offers to add
+  what the device already holds.
 - Usable by keyboard and screen reader, and with text at 150%.
 - Bengali first, with English; light and dark; installable, and without a connection the times saved
   for your place still show.

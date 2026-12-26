@@ -11,7 +11,7 @@ recitation, sourced duas, Qibla, tasbih and zakat, and reminders (web push, emai
 an optional account syncs across devices. No ads; donations on the website only.
 
 - Web: https://ramadan.tahmid.space (Vercel, deploys from `main`). The old host `ramadanplanner.tahmid.space` redirects (308)
-  and must stay up: the Supabase reminder job still calls it (see Open items).
+  so that old links keep working; the Supabase reminder job calls the new host since migration 015 (26 December 2026).
 - Android: Trusted Web Activity in `android/` (Google Play, package `space.tahmid.ramadanplanner`)
 - iOS: Capacitor shell in `ios/` (App Store, same bundle id)
 - Desktop: Tauri 2 shell in `src-tauri/` (not released)
@@ -46,7 +46,7 @@ values (see `.github/workflows`). Never commit real keys.
 | Web 1.0.0 | Live on `main`. Privacy page, data export and account deletion in Settings. |
 | Prayer times | AlAdhan with the Islamic Foundation Bangladesh tune; local calculation when AlAdhan is down (labelled "Our calculation"). |
 | Clerk | Live: production instance on `ramadan.tahmid.space`, DNS, SSL and mail verified, live publishable key served. A real sign-up and account deletion have not been recorded as tested. Phone sign-in is off (free plan). Google, Apple and Facebook each need production credentials in Clerk. |
-| Monitoring | Browser Sentry is on in production; Microsoft Clarity is on for the public pages, only after the visitor allows it. Server-side Sentry is off: its Vite plugin broke the database connection (#117). |
+| Monitoring | Browser Sentry is on in production; Microsoft Clarity is on for the public pages, only after the visitor allows it. Server errors go to Sentry without its Vite plugin, which broke the database connection (#117), and without personal text (`src/instrument.server.ts`). Every reminder run checks in with the Sentry cron monitor `reminders` (`src/server/cron-checkin.ts`): three missed or failed runs (15 minutes) mean the scheduler, the site or the database is down, and Sentry emails. |
 | Android | Upload key created; GitHub secrets set; `Android release` workflow builds the signed `.aab` (artifact `ramadan-planner-aab`). Not yet in Play Console. `/.well-known/assetlinks.json` is empty until `ANDROID_CERT_SHA256` is set. |
 | iOS | Builds in the simulator from a Mac. It opened on its offline page while the site used Clerk's development keys; not re-checked since the live keys went in. Not yet in App Store Connect. |
 | Donations | Off in production (no Stripe variables in Vercel); test mode only; never shown inside the store apps. |
@@ -68,10 +68,8 @@ values (see `.github/workflows`). Never commit real keys.
 5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
    Also `docs/quran-duas.md`: 51 duas chosen by ayah reference, hidden until approved (`quranDuas` in `src/config/features.ts`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
-7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
-   migration, before the old host is ever removed.
-8. Engineering follow-ups: the ±minute adjustment of prayer times in account reminders, email and ICS (screens have it; needs a profile column),
-   loading Clerk only when needed, a lighter Bengali font, server-side Sentry.
+7. Engineering follow-ups: the ±minute adjustment of prayer times in account reminders, email and ICS (screens have it; needs a profile column),
+   loading Clerk only when needed, a lighter Bengali font.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.
 9. Tag `v1.0.0` on `main` once the store builds are accepted.

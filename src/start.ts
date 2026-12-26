@@ -53,7 +53,7 @@ export const startInstance = createStart(() => ({
   requestMiddleware: [
     csrfMiddleware,
     cspMiddleware,
-    // Reports request errors to Sentry (a no-op unless SENTRY_DSN is set, see src/instrument.server.ts).
+    // Reports request errors to Sentry (a no-op outside production, see src/instrument.server.ts).
     // After the CSRF check, which must stay first; its 403s are not errors.
     sentryGlobalRequestMiddleware,
     // Falls back to the Next.js-era env name so deployments that have not renamed it keep working.
