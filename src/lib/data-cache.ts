@@ -3,7 +3,10 @@
 // the calculation (cc, method, school, hadj) and the date. Concurrent requests for one key share one fetch; entries
 // survive navigations (module memory) and reloads (localStorage, versioned and size-capped), so a cold or offline
 // start shows the last answer at once and then revalidates. Never put personal data here.
+// A key may end in the user's own minute corrections ("#fajr=2", src/lib/time-adjust.ts): the answer is stored as it
+// came, once, and corrected when read.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { timeAdjustHash, withTimeAdjust } from "@/lib/time-adjust";
 import { BD_TIME_ZONE, calcRequestParams, readStoredLocation, type StoredLocation } from "@/lib/user-location";
 
 export const DATA_CACHE_KEY = "rp_data_cache_v2";
@@ -100,6 +103,8 @@ function usable(key: string, data: unknown): boolean {
 /** The cached answer for `key`, fresh or stale (stale ones are revalidated by fetchCached/useCached). */
 export function peekCached<T>(key: string): T | undefined {
   load();
+  const hash = key.indexOf("#");
+  if (hash >= 0) return withTimeAdjust(peekCached<T>(key.slice(0, hash)), key.slice(hash));
   return mem.get(key)?.data as T | undefined;
 }
 
@@ -127,6 +132,8 @@ async function fetchJSON(url: string): Promise<unknown> {
  * Rejects when the request fails or the answer is not usable; a stale entry is kept in that case.
  */
 export function fetchCached<T>(key: string, fetcher: () => Promise<unknown> = () => fetchJSON(key)): Promise<T> {
+  const hash = key.indexOf("#");
+  if (hash >= 0) return fetchCached<T>(key.slice(0, hash)).then((data) => withTimeAdjust(data, key.slice(hash)));
   if (isFresh(key)) return Promise.resolve(mem.get(key)!.data as T);
   const running = inflight.get(key);
   if (running) return running as Promise<T>;
@@ -196,7 +203,7 @@ export function timetableUrl(tz: string, loc: StoredLocation | null): string {
     p.set("lng", loc.lng.toFixed(2));
   }
   for (const [k, v] of Object.entries(calcRequestParams(loc))) p.set(k, v);
-  return `/api/ramadan-timetable?${p}`;
+  return `/api/ramadan-timetable?${p}${timeAdjustHash(loc?.adjust)}`;
 }
 
 /**

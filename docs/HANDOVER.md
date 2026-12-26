@@ -7,7 +7,7 @@ Everything below is in this repository; nothing lives only on a laptop except th
 
 A free, Bengali-first Ramadan companion: sehri, iftar and prayer times for every Bangladesh district and cities
 worldwide, a 30-day timetable, a daily amal planner with prayer and Quran tracking, the Quran with translations and
-recitation, sourced duas, tasbih and zakat, and reminders (web push, email, calendar feed). Works fully as a guest;
+recitation, sourced duas, Qibla, tasbih and zakat, and reminders (web push, email, calendar feed). Works fully as a guest;
 an optional account syncs across devices. No ads; donations on the website only.
 
 - Web: https://ramadan.tahmid.space (Vercel, deploys from `main`). The old host `ramadanplanner.tahmid.space` redirects (308)

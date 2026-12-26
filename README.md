@@ -39,6 +39,7 @@ What this branch ships (the live demo may lag behind it; see [Status](#status)):
 - **আমল (Amal):** today's checklist by time of day, the salah tracker (five prayers), Quran khatm progress, your own goals and an optional Ramadan journal. In the last ten nights it switches to the night view with the odd nights and the Laylatul Qadr dua.
 - **কুরআন (Quran):** 114 surahs with Arabic (Amiri Quran), Bengali and English text and recitation audio, with "pick up from here". It reads from the database and falls back to [quranapi.pages.dev](https://quranapi.pages.dev).
 - **দোয়া ও যিকির (Duas & Adhkar):** the sehri niyyah, the iftar dua and the Laylatul Qadr dua with Arabic, transliteration, meaning and source.
+- **কিবলা (Qibla):** the bearing and distance to the Kaaba, worked out on the device, with a live compass on phones.
 - Digital tasbih, the zakat calculator (you enter the nisab at today's gold or silver price; the app assumes none), prayer and Sehri/Iftar reminders (private ICS feed, Google Calendar sync, web push), Sadaqah & Support, announcements under More with a notice on Today, and Quran and hadith search on /ask.
 - Bengali first, English second; light, night and auto themes; text size ("লেখা ও থিম").
 

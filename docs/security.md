@@ -16,7 +16,7 @@ This page covers the platform-level protections: HTTP headers, the CSP, rate lim
 | --- | --- | --- |
 | `X-Content-Type-Options` | `nosniff` | No MIME sniffing of API JSON or uploads into script/HTML. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Paths (for example the ICS secret URL) never leak to other sites in `Referer`. |
-| `Permissions-Policy` | `geolocation=(self), camera=(), microphone=()` | Location is used for prayer times; camera and microphone never. |
+| `Permissions-Policy` | `geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=()` | Location is used for prayer times, the motion sensors for the Qibla compass (/qibla); camera and microphone never. |
 | `X-Frame-Options` | `DENY` | No framing (clickjacking). `frame-ancestors 'none'` in the CSP does the same for modern browsers. |
 | `Content-Security-Policy` | see below | Enforced on every HTML page. Sent by the server, not `vercel.json`. |
 

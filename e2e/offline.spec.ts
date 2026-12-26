@@ -32,6 +32,8 @@ test("without a connection the saved times show, never another day's", async ({ 
   const today = page.locator("#today");
   await expect(today).toContainText("Dhaka");
   await expect(today).toContainText("4:57 AM");
+  // The Qibla needs no connection.
+  await expect(today).toContainText("West, slightly north · 278°");
   await expect(page.locator("#timetable tbody tr")).toHaveCount(2);
   await expect(page.locator("#timetable tr[aria-current='date']")).toContainText("5:58 PM");
 

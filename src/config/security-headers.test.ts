@@ -8,7 +8,7 @@ describe("security headers (vercel.json, copied into the Node build)", () => {
   it("sets the baseline headers", () => {
     expect(headers["X-Content-Type-Options"]).toBe("nosniff");
     expect(headers["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
-    expect(headers["Permissions-Policy"]).toBe("geolocation=(self), camera=(), microphone=()");
+    expect(headers["Permissions-Policy"]).toBe("geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=()");
     expect(headers["X-Frame-Options"]).toBe("DENY");
     expect(headers["Strict-Transport-Security"]).toContain("includeSubDomains");
     expect(headers["Cross-Origin-Opener-Policy"]).toBe("same-origin-allow-popups");
