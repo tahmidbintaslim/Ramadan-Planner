@@ -12,7 +12,6 @@ const ALADHAN_BASE = "https://api.aladhan.com/v1";
 
 import { cachedFetch } from "@/lib/ttl-cache";
 import {
-    getConfiguredHijriOffset,
     getCountryCodeForTimezone,
     getHijriOffsetForCoordinates,
     getHijriOffsetForLocation,
@@ -125,7 +124,6 @@ export async function getRamadanStatus(
     hijriAdjust = 0,
 ): Promise<RamadanStatus> {
     const resolvedCountry = (countryCode ?? getCountryCodeForTimezone(timezone))?.toUpperCase();
-    const configuredOffset = getConfiguredHijriOffset();
     // A known country (the stored location's) gives its offset; otherwise the coordinates, then the zone.
     const placeAdj = countryCode
         ? getHijriOffsetForLocation(countryCode)
@@ -136,57 +134,13 @@ export async function getRamadanStatus(
     const coordsKey = coordinates
         ? `${coordinates.latitude.toFixed(2)},${coordinates.longitude.toFixed(2)}`
         : "NA";
-    const cacheKey = `ramadan-${timezone}-${resolvedCountry ?? "NA"}-coords:${coordsKey}-adj:${adj}-cfg:${configuredOffset ?? "none"}-${todayKey(timezone)}`;
+    const cacheKey = `ramadan-${timezone}-${resolvedCountry ?? "NA"}-coords:${coordsKey}-adj:${adj}-${todayKey(timezone)}`;
     const cached = cache.get(cacheKey);
     if (cached && Date.now() < cached.expiresAt) {
         return cached.data;
     }
 
     try {
-        // Only use the global "official" endpoint for BD (or unknown country).
-        // Non-BD locations should prefer location-aware AlAdhan+adjustment logic.
-        const useOfficialForCountry =
-            configuredOffset === null && hijriAdjust === 0 && (!resolvedCountry || resolvedCountry === "BD");
-        if (useOfficialForCountry) {
-            try {
-                const base = (process.env.RAMADAN_OFFICIAL_API || "https://ramadan.munafio.com").replace(/\/$/, "");
-                const dateParam = getTodayDate(timezone); // DD-MM-YYYY in target timezone
-                const url = `${base}/api/check?date=${encodeURIComponent(dateParam)}`;
-                const r = await cachedFetch(url, 1800);
-                if (r.ok) {
-                    const j = await r.json();
-                    if (j?.status === "success" && j?.data) {
-                        const d = j.data;
-                        const isRamadan = !!d.isRamadan;
-                        const hijri = d.hijriDate;
-                        if (isRamadan && hijri) {
-                            const dayNo = Number(hijri.day?.number ?? parseInt((hijri.date || "1-09-1447").split("-")[0], 10));
-                            const totalDays = d.totalDays ?? null;
-                            const status: RamadanStatus = {
-                                phase: "ramadan",
-                                currentDay: isNaN(dayNo) ? null : Math.min(Math.max(dayNo, 1), totalDays ?? 30),
-                                daysUntil: null,
-                                ramadanStartGregorian: null,
-                                ramadanEndGregorian: null,
-                                hijriMonth: hijri.month?.number ?? 9,
-                                hijriMonthName: normalizeHijriMonthName(
-                                    hijri.month?.title,
-                                    hijri.month?.number ?? 9,
-                                ),
-                                hijriDay: String(hijri.day?.number ?? hijri.date?.split("-")[0] ?? "?"),
-                                hijriYear: hijri.year ?? "",
-                                ramadanTotalDays: totalDays,
-                            };
-                            cache.set(cacheKey, { data: status, expiresAt: Date.now() + CACHE_TTL_MS });
-                            return status;
-                        }
-                        // Not Ramadan there: AlAdhan below also gives the dates and the countdown.
-                    }
-                }
-            } catch (e) {
-                console.warn("Munafio Ramadan API check failed, falling back to AlAdhan:", e);
-            }
-        }
         // Step 1: Get today's Hijri date
         const today = getTodayDate(timezone);
         const gToHUrl = `${ALADHAN_BASE}/gToH/${today}?calendarMethod=MATHEMATICAL&adjustment=${adj}`;

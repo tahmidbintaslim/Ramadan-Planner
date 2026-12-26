@@ -43,6 +43,25 @@ describe("getRamadanStatus", () => {
     expect(status.ramadanEndGregorian).toBe("10-03-2027");
     expect(status.daysUntil).toBe(106);
   });
+
+  it("numbers the days in Bangladesh as the Islamic Foundation table does", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-02-09T06:00:00Z"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        // Live answers for this date: ramadan.munafio.com says day 2, AlAdhan with Bangladesh's -1 says day 1.
+        if (url.includes("/api/check")) {
+          return Response.json({ status: "success", data: { isRamadan: true, hijriDate: { day: { number: 2 }, month: { number: 9, title: "Ramaḍān" }, year: "1448" } } });
+        }
+        if (url.includes("/gToH/") && url.includes("adjustment=-1")) {
+          return Response.json({ code: 200, data: { hijri: { day: "1", month: { number: 9, en: "Ramaḍān" }, year: "1448" } } });
+        }
+        return new Response("", { status: 503 });
+      }),
+    );
+    expect((await getRamadanStatus("Asia/Dhaka", "BD")).currentDay).toBe(1);
+  });
 });
 
 describe("when the source is down", () => {
