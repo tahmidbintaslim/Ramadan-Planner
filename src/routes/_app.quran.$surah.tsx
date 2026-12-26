@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getSurahPageData } from "@/actions/quran-page";
 import { QuranReader } from "@/components/quran/quran-reader";
 import { pageHead, rootData } from "@/lib/seo";
+import { savedSurah } from "@/lib/quran-offline";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 
 // Port of src/app/(app)/quran/[surah]/page.tsx. `parseInt` as before (so "12abc" still means 12).
@@ -14,9 +15,18 @@ export const Route = createFileRoute("/_app/quran/$surah")({
   loader: async ({ params }) => {
     const n = parseSurah(params.surah);
     if (n === null) throw notFound();
-    const data = await getSurahPageData(n);
+    // Moving between surahs without a connection (or with the source down): the copy on this device.
+    const saved = async () => {
+      const text = typeof window === "undefined" ? null : await savedSurah(n);
+      return text && { surahNumber: n, surah: text, siteUrl: "", text };
+    };
+    const data = await getSurahPageData(n).catch(async (error) => {
+      const copy = await saved();
+      if (!copy) throw error;
+      return copy;
+    });
     if (!data) throw notFound();
-    return data;
+    return data.text ? data : ((await saved()) ?? data);
   },
   head: ({ loaderData, matches }) => {
     if (!loaderData) return {};

@@ -19,6 +19,7 @@ import {
   listPrayerGoalsImpl,
   listRamadanLogsImpl,
   listReminderRulesImpl,
+  noteAmalImpl,
   saveDailyLogImpl,
   updatePlanTaskImpl,
   updatePrayerGoalImpl,
@@ -31,6 +32,7 @@ import {
   createTaskSchema,
   daySchema,
   deleteSchema,
+  noteAmalSchema,
   ramadanLogsSchema,
   saveDailyLogSchema,
   updateGoalSchema,
@@ -70,6 +72,11 @@ const saveDailyLogFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(saveDailyLogSchema)
   .handler(({ data, context }) => saveDailyLogImpl(context.userId, data));
+
+const noteAmalFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(noteAmalSchema)
+  .handler(({ data, context }) => noteAmalImpl(context.userId, data));
 
 const listRamadanLogsFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
@@ -175,6 +182,14 @@ export async function saveDailyLogAction(
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => saveDailyLogFn({ data: input }));
+}
+
+/** Notes one amal tick in the day's checklist, for the account it was made in. */
+export async function noteAmalAction(input: z.infer<typeof noteAmalSchema>): Promise<ActionResult<DailyLogDTO>> {
+  if (await invalid("noteAmalSchema", input)) {
+    return { ok: false, error: "invalid_input" };
+  }
+  return callAuthed(() => noteAmalFn({ data: input }));
 }
 
 /** The signed-in user's daily logs of the Ramadan that `date` (YYYY-MM-DD) is in, by day. */

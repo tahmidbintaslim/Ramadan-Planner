@@ -6,8 +6,11 @@ import { LOCATION_EVENT, LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { DATA_CACHE_KEY } from "@/lib/data-cache";
 import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 
+/** Also read by public/offline-quran.html. */
+export const ARABIC_SIZE_KEY = "rp_quran_arabic_size";
+
 /**
- * Device settings that stay (place, clock, cached public data); every other rp_* key is personal
+ * Device settings that stay (place, clock, Arabic text size, cached public data); every other rp_* key is personal
  * and goes.
  */
 const KEEP = new Set([
@@ -17,6 +20,7 @@ const KEEP = new Set([
   LOCAL_DAY_MIGRATION_KEY,
   DATA_CACHE_KEY,
   OFFLINE_SNAPSHOT_KEY,
+  ARABIC_SIZE_KEY,
 ]);
 
 export function personalStorageKeys(keys: string[]): string[] {

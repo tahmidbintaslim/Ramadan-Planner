@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F7F6">
+<title>কুরআন - রমজান প্ল্যানার</title>
+<style>
+  :root{--page:#F4F7F6;--card:#fff;--ink:#10302B;--muted:#4F6662;--accent:#0B6E5F;--fill:#0E7C6B;--on:#fff;--rule:#E3EAE8;--tint:#E3F1EE;--strong:#7A8F8A;--gold:#7a5d1f;--gold-tint:#FBF3DF;--ar:28px}
+  :root.dark{--page:#0B1A17;--card:#12302A;--ink:#E8F1EF;--muted:#A5BAB4;--accent:#6BD3C0;--fill:#6BD3C0;--on:#06110F;--rule:#1D3F38;--tint:#17423A;--strong:#5F918B;--gold:#E9C46A;--gold-tint:#17423A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);font-family:"Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;line-height:1.6;padding:0 16px calc(32px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+  main{max-width:672px;margin:0 auto}
+  a{color:var(--accent);text-decoration:none}
+  :is(a,button,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  h1{font-size:1.75rem;line-height:1.3;margin:0} h2{font-size:1.125rem;margin:20px 0 8px} p{margin:4px 0} .muted{color:var(--muted);font-size:.9375rem}
+  #notice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:12px 0 16px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--tint)}
+  #notice p{flex:1 1 200px;font-size:.9375rem}
+  button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:var(--fill);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
+  .soft{background:var(--tint);color:var(--accent)} .back{display:inline-flex;align-items:center;min-height:44px}
+  input,select{width:100%;min-height:48px;border:1px solid var(--strong);border-radius:999px;background:var(--card);color:inherit;font:inherit;padding:0 20px;margin-top:12px}
+  select{width:auto;min-height:44px;margin:0;border-radius:10px;padding:0 12px}
+  ul{list-style:none;margin:12px 0;padding:0;border-radius:24px;background:var(--card);overflow:hidden} li+li{border-top:1px solid var(--rule)}
+  li a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;color:inherit} li a:hover{background:var(--tint)} li a>span:nth-child(2){flex:1;min-width:0}
+  li small{display:block;color:var(--muted);font-size:.875rem}
+  .n{display:inline-flex;flex:none;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--accent);font-weight:600;font-size:.875rem}
+  [lang=ar]{font-family:"Amiri Quran","Noto Naskh Arabic",serif} li [lang=ar]{font-size:20px;line-height:32px}
+  header{text-align:center} header [lang=ar]{font-size:24px;line-height:48px}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0}
+  .bismillah{text-align:center;font-size:var(--ar);line-height:2;color:var(--accent)}
+  article{margin:12px 0;padding:16px;border-radius:24px;background:var(--card);scroll-margin-top:16px}
+  article [lang=ar]{margin:4px 0 12px;font-size:var(--ar);line-height:2;text-align:right}
+  article p:not([lang=ar]){padding-top:12px;border-top:1px solid var(--rule);font-size:1.0625rem;line-height:1.75} article p+p+p{margin-top:12px;color:var(--muted)}
+  nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px}
+  .hit{display:block} mark{border-radius:4px;background:var(--gold-tint);color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div id="notice"><p id="offline">আপনি অফলাইনে আছেন। এই ডিভাইসে রাখা সূরাগুলো পড়তে পারবেন।</p><button id="retry">আবার চেষ্টা করুন</button></div>
+  <div id="view"></div>
+</main>
+<script>
+// Shown by public/sw.js for /quran and /quran/N when there is no connection. Reads only the public Quran text that
+// src/lib/quran-offline.ts keeps in Cache Storage (same cache name and keys there) and the reader's own settings;
+// nothing about an account is stored or shown here. The text is printed exactly as saved.
+(async function () {
+  "use strict";
+  var CACHE = "rp-quran-v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  var put = function (key, value) { try { localStorage.setItem(key, value); } catch (e) { /* storage blocked */ } };
+  var theme = get("theme");
+  if (theme === "dark" || ((!theme || theme === "system") && matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.classList.add("dark");
+    document.querySelector("meta[name=theme-color]").content = "#0B1A17";
+  }
+  $("retry").onclick = function () { location.reload(); };
+
+  var cache = null;
+  try { cache = await caches.open(CACHE); } catch (e) { /* no storage: the list below is empty */ }
+  var read = async function (key) { var hit = cache && (await cache.match(key)); return hit || null; };
+  var cookie = /(?:^|; )NEXT_LOCALE=(bn|en)/.exec(document.cookie);
+  var saved = await read("/offline/lang");
+  var en = (cookie ? cookie[1] : saved ? await saved.text() : "bn") === "en";
+  var T = en ? {
+    title: "Quran", offline: "You are offline. You can read the surahs saved on this device.", retry: "Try again", search: "Search surah, ayah (2:255) or words",
+    count: "{n} surahs saved on this device", none: "No surah is saved on this device yet. When you are online, open a surah or download the whole Quran from the Quran page.",
+    missing: "This surah is not saved on this device.", all: "Saved surahs", times: "Prayer times", ayahs: "Ayahs", go: "Continue reading", ayah: "Ayah {n}", size: "Arabic text size",
+    sizes: ["Small", "Medium", "Large", "Very large"], prev: "Previous surah", next: "Next surah", empty: "Nothing found in the saved surahs.", found: "{n} ayahs found",
+    credit: "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil."
+  } : {
+    title: "কুরআন", offline: "আপনি অফলাইনে আছেন। এই ডিভাইসে রাখা সূরাগুলো পড়তে পারবেন।", retry: "আবার চেষ্টা করুন", search: "সূরা, আয়াত (২:২৫৫) বা শব্দ খুঁজুন",
+    count: "এই ডিভাইসে {n}টি সূরা রাখা আছে", none: "এই ডিভাইসে এখনো কোনো সূরা রাখা নেই। ইন্টারনেট এলে কোনো সূরা খুলুন, অথবা কুরআন পাতা থেকে পুরো কুরআন ডাউনলোড করুন।",
+    missing: "এই সূরাটি এই ডিভাইসে রাখা নেই।", all: "রাখা সূরাগুলো", times: "নামাজের সময়", ayahs: "আয়াত", go: "যেখানে থেমেছিলেন", ayah: "আয়াত {n}", size: "আরবি লেখার আকার",
+    sizes: ["ছোট", "মাঝারি", "বড়", "খুব বড়"], prev: "আগের সূরা", next: "পরবর্তী সূরা", empty: "রাখা সূরাগুলোতে কিছু পাওয়া যায়নি।", found: "{n}টি আয়াত পাওয়া গেছে",
+    credit: "অনুবাদ: সহীহ ইন্টারন্যাশনাল (ইংরেজি) ও মুহিউদ্দীন খান (বাংলা), তানযিল থেকে।"
+  };
+  var num = function (n) { return en ? String(n) : String(n).replace(/\d/g, function (d) { return String.fromCharCode(0x9e6 + Number(d)); }); };
+  var fill = function (text, n) { return text.replace("{n}", num(n)); };
+  document.documentElement.lang = en ? "en" : "bn";
+  $("offline").textContent = T.offline;
+  $("retry").textContent = T.retry;
+
+  // el("p", {class: "muted"}, "text", child): text is always set as text, never parsed as HTML.
+  var el = function (tag, attrs) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] !== undefined) node.setAttribute(k, attrs[k]); });
+    Array.prototype.slice.call(arguments, 2).forEach(function (c) { if (c) node.append(c); });
+    return node;
+  };
+  var arabic = function (tag, text) { return el(tag, { lang: "ar", dir: "rtl" }, text); };
+  var nameOf = function (s) { return (!en && s.nameBengali) || s.nameEnglish; };
+  var view = $("view");
+
+  // The app's Quran font, saved with the text.
+  read("/offline/amiri-quran.woff2").then(async function (font) {
+    if (font) document.fonts.add(await new FontFace("Amiri Quran", await font.arrayBuffer()).load());
+  }).catch(function () {});
+
+  var numbers = cache ? (await cache.keys()).flatMap(function (r) {
+    var q = new URL(r.url).searchParams;
+    return q.get("text") === "1" ? [Number(q.get("surah"))] : [];
+  }).sort(function (a, b) { return a - b; }) : [];
+  var text = async function (n) { var hit = await read("/api/quran?surah=" + n + "&text=1"); return hit && hit.json(); };
+  var number = Number((/^\/quran\/(\d+)/.exec(location.pathname) || [])[1] || 0);
+
+  async function showSurah(s) {
+    document.title = nameOf(s) + " - " + (en ? "Ramadan Planner" : "রমজান প্ল্যানার");
+    var both = get("rp_quran_both_translations") === "1";
+    var sizes = [24, 28, 34, 42];
+    var select = el("select", { "aria-label": T.size });
+    sizes.forEach(function (px, i) { select.append(el("option", { value: px }, "Aa · " + T.sizes[i])); });
+    var size = function (px) { document.documentElement.style.setProperty("--ar", px + "px"); };
+    select.value = sizes.indexOf(Number(get("rp_quran_arabic_size"))) < 0 ? "28" : get("rp_quran_arabic_size");
+    size(select.value);
+    select.onchange = function () { put("rp_quran_arabic_size", select.value); size(select.value); };
+    view.append(
+      el("a", { href: "/quran", class: "back" }, "‹ " + T.all),
+      el("header", {}, el("h1", {}, nameOf(s)), arabic("p", s.nameArabicLong || s.nameArabic), el("p", { class: "muted" }, T.credit),
+        el("div", { class: "tools" }, el("span", { class: "n" }, num(s.totalAyah) + " " + T.ayahs), select))
+    );
+    if (s.surahNo !== 1 && s.surahNo !== 9) view.append(el("p", { lang: "ar", dir: "rtl", class: "bismillah" }, "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"));
+    s.ayahs.forEach(function (a) {
+      var tr = (en ? [["en", a.textEnglish], ["bn", a.textBengali]] : [["bn", a.textBengali], ["en", a.textEnglish]]).slice(0, both ? 2 : 1);
+      view.append(el("article", { id: "ayah-" + a.ayahNo }, el("span", { class: "n", "aria-label": fill(T.ayah, a.ayahNo) }, num(a.ayahNo)), arabic("p", a.textArabic),
+        el("p", { lang: tr[0][0] }, tr[0][1]), tr[1] && el("p", { lang: tr[1][0] }, tr[1][1])));
+    });
+    var step = function (n, label) { return numbers.indexOf(n) < 0 ? el("span") : el("a", { class: "button soft", href: "/quran/" + n }, label); };
+    view.append(el("nav", {}, step(s.surahNo - 1, "‹ " + T.prev), step(s.surahNo + 1, T.next + " ›")));
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView({ block: "center" });
+
+    // The same "continue reading" place as the online reader (src/lib/quran-last-read.ts), once the reader scrolls.
+    var scrolled = false;
+    addEventListener("scroll", function () { scrolled = true; }, { passive: true, once: true });
+    var seen = new IntersectionObserver(function (entries) {
+      var best = Math.max.apply(null, [0].concat(entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return Number(e.target.id.slice(5)); })));
+      if (scrolled && best) put("rp_quran_last_read", JSON.stringify({ surah: s.surahNo, ayah: best }));
+    }, { threshold: 0.6 });
+    document.querySelectorAll("article").forEach(function (a) { seen.observe(a); });
+  }
+
+  // Search: the same rules as src/lib/quran-search.ts, over the saved surahs.
+  var WORDS = /[\p{L}\p{M}\p{N}'’‘\u200c\u200d]+/gu;
+  var ascii = function (s) { return s.replace(/[০-৯]/g, function (d) { return String(d.charCodeAt(0) - 0x9e6); }); };
+  var fold = function (w) {
+    return ascii(w.toLowerCase().normalize("NFC")).replace(/['’‘\u200c\u200dঁ]/g, "").replace(/ী/g, "ি").replace(/ূ/g, "ু")
+      .replace(/(্?)য(?!়)/g, function (all, phala) { return phala ? all : "জ"; });
+  };
+  var words = function (s) { return (s.match(WORDS) || []).map(fold).filter(Boolean); };
+  var flat = function (s) {
+    return ascii(s.toLowerCase().normalize("NFC")).replace(/[\s\-'’`.]/g, "").replace(/ী/g, "ি").replace(/ূ/g, "ু").replace(/aa+/g, "a").replace(/ee+|ii+/g, "i").replace(/oo+|uu+/g, "u");
+  };
+  var index = null;
+  async function ayahIndex() {
+    if (!index) {
+      index = (await Promise.all(numbers.map(text))).filter(Boolean).flatMap(function (s) {
+        return s.ayahs.map(function (a) {
+          var one = function (lang, t) { return { lang: lang, text: t, words: " " + words(t).join(" ") }; };
+          var bn = one("bn", a.textBengali), eng = one("en", a.textEnglish);
+          return { s: s, n: a.ayahNo, texts: en ? [eng, bn] : [bn, eng] };
+        });
+      });
+    }
+    return index;
+  }
+  function marked(t, q) {
+    var out = el("span", { lang: t.lang, class: "hit" }), end = 0;
+    for (var m of t.text.matchAll(WORDS)) {
+      var f = fold(m[0]);
+      if (!q.some(function (w) { return f.startsWith(w); })) continue;
+      out.append(t.text.slice(end, m.index), el("mark", {}, m[0]));
+      end = m.index + m[0].length;
+    }
+    out.append(t.text.slice(end));
+    return out;
+  }
+
+  async function showList() {
+    var list = await read("/api/quran");
+    // Without the saved list the names come from the saved surahs themselves.
+    var surahs = (list ? await list.json() : (await Promise.all(numbers.map(text))).filter(Boolean)).filter(function (s) { return numbers.indexOf(s.surahNo) >= 0; });
+    document.title = T.title + " - " + (en ? "Ramadan Planner" : "রমজান প্ল্যানার");
+    view.append(el("h1", {}, T.title));
+    if (!surahs.length) {
+      view.append(el("p", {}, T.none), el("p", {}, el("a", { href: "/today", class: "back" }, T.times)));
+      return;
+    }
+    var input = el("input", { type: "search", "aria-label": T.search, placeholder: T.search, maxlength: 100 });
+    var status = el("p", { class: "muted", role: "status" }, fill(T.count, surahs.length));
+    var results = el("div");
+    view.append(input, status, results, el("p", {}, el("a", { href: "/today", class: "back" }, T.times)));
+    var link = function (href, badge, title, note, ar) {
+      return el("li", {}, el("a", { href: href }, el("span", { class: "n", "aria-hidden": "true" }, badge), el("span", {}, title, note && el("small", {}, note)), ar && arabic("span", ar)));
+    };
+    var rows = function (some) {
+      return el("ul", {}, ...some.map(function (s) { return link("/quran/" + s.surahNo, num(s.surahNo), nameOf(s), num(s.totalAyah) + " " + T.ayahs, s.nameArabic); }));
+    };
+    var home = function () {
+      var out = [], last = null;
+      try { last = JSON.parse(get("rp_quran_last_read")); } catch (e) { /* corrupt value */ }
+      var at = last && surahs.filter(function (s) { return s.surahNo === last.surah; })[0];
+      if (at && last.ayah >= 1 && last.ayah <= at.totalAyah) out.push(el("ul", {}, link("/quran/" + at.surahNo + "#ayah-" + last.ayah, "↩", T.go, nameOf(at) + " · " + fill(T.ayah, last.ayah))));
+      results.replaceChildren(...out, rows(surahs));
+      status.textContent = fill(T.count, surahs.length);
+    };
+    home();
+    var turn = 0;
+    input.oninput = async function () {
+      var mine = ++turn, q = ascii(input.value).trim();
+      if (!q) return home();
+      var ref = /^(.*?)[\s:ঃ./-]+(\d{1,3})$/.exec(q), out = [];
+      var at = ref && ref[1] && surahs.filter(function (s) {
+        return /^\d+$/.test(ref[1]) ? s.surahNo === Number(ref[1]) : flat(s.nameBengali).includes(flat(ref[1])) || flat(s.nameEnglish).includes(flat(ref[1]));
+      })[0];
+      if (at && ref[2] >= 1 && Number(ref[2]) <= at.totalAyah) out.push(el("ul", {}, link("/quran/" + at.surahNo + "#ayah-" + Number(ref[2]), num(Number(ref[2])), nameOf(at), fill(T.ayah, Number(ref[2])))));
+      var names = surahs.filter(function (s) { return [s.nameBengali, s.nameEnglish, s.nameArabic, String(s.surahNo)].some(function (n) { return flat(n).includes(flat(q)); }); });
+      if (names.length) out.push(rows(names));
+      var w = words(q), hits = [];
+      if (!out.length || !/^[\d\s:ঃ./-]+$/.test(q)) {
+        if (w.join("").length >= 2 && !(at && out.length)) {
+          hits = (await ayahIndex()).flatMap(function (a) {
+            var t = a.texts.filter(function (x) { return w.every(function (y) { return x.words.includes(" " + y); }); })[0];
+            return t ? [{ a: a, t: t }] : [];
+          });
+        }
+      }
+      if (mine !== turn) return;
+      // shortcut: the first 50 ayahs only; the online search pages through all of them.
+      if (hits.length) out.push(el("ul", {}, ...hits.slice(0, 50).map(function (h) {
+        return el("li", {}, el("a", { href: "/quran/" + h.a.s.surahNo + "#ayah-" + h.a.n }, el("span", {}, el("strong", {}, nameOf(h.a.s) + " " + num(h.a.s.surahNo) + ":" + num(h.a.n)), marked(h.t, w))));
+      })));
+      results.replaceChildren(...out);
+      status.textContent = out.length ? (hits.length ? fill(T.found, hits.length) : "") : T.empty;
+    };
+  }
+
+  var surah = number ? await text(number) : null;
+  if (surah) await showSurah(surah);
+  else {
+    if (number) view.append(el("p", { role: "status" }, T.missing));
+    await showList();
+  }
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,8 @@ Implemented endpoints:
 - `GET /api/ramadan`
 - `GET /api/ramadan-timetable`
 - `GET /api/quran`, `?surah=1..114`, `?reciters=true`: reads the database and falls back to quranapi.pages.dev when it is empty or unreachable; `503` only when both fail
+  - `?surah=N&text=1`: the text without audio links, for the copy kept on the device
+  - `?q=words&offset=N`: ayahs whose Bengali or English translation has every word, 20 at a time with the total (`60` requests a minute per IP)
 - `GET /api/daily-content?day=1..30`: `404 feature_disabled` with `Cache-Control: no-store` while the
   feature is off. When enabled it serves only rows a reviewer approved: `404` when the day has none, `503` when the
   database is unreachable. Home shows its own verified ayah in every such case

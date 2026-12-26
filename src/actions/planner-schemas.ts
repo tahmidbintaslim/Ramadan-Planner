@@ -123,6 +123,16 @@ export const saveDailyLogSchema = z.object({
   dayTaskDone: z.boolean().optional(),
 });
 
+/** One amal ticked or unticked, noted under its day. */
+export const noteAmalSchema = z.object({
+  /** The Clerk user the tick was made by. */
+  clerkId: z.string().min(1).max(100),
+  day: z.number().int().min(1).max(30),
+  logDate: z.string().regex(ISO_DATE),
+  title: z.string().min(1).max(CHECKLIST_ITEM_MAX),
+  done: z.boolean(),
+});
+
 export const createGoalSchema = z.object({
   title: z.string().trim().min(1).max(140),
   targetCount: z.number().int().min(1).max(1000),

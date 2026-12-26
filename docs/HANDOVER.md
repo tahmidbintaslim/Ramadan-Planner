@@ -66,11 +66,12 @@ values (see `.github/workflows`). Never commit real keys.
 4. **App Store**: Apple Developer team, App Store Connect app, re-check the app in the simulator, signed build from a
    Mac, TestFlight (`docs/apps.md`).
 5. **Scholar review** of religious content (`docs/content.md`, #33, #34, draft in `content/daily-content.plan.json`).
+   Also `docs/quran-duas.md`: 51 duas chosen by ayah reference, hidden until approved (`quranDuas` in `src/config/features.ts`).
 6. **Social logins**: production credentials for Google, Apple and Facebook in Clerk.
 7. **Reminder job**: point the Supabase cron job `push-dispatch-every-5-min` at `ramadan.tahmid.space` with a new
    migration, before the old host is ever removed.
 8. Engineering follow-ups: per-user ±minute adjustment of prayer times (needs reminders and ICS changed too),
-   loading Clerk only when needed, a lighter Bengali font, the tasbih bead ring, a
+   loading Clerk only when needed, a lighter Bengali font, a
    two-column desktop timetable, server-side Sentry.
    Every year: when the Islamic Foundation publishes the next timetable, replace `src/lib/ifb-1448.ts` (its header says
    where the figures come from). Without it the app falls back to the calculated times.
@@ -90,8 +91,11 @@ left for after launch, because it needs sign-in tested by hand.
 - **Needs the founder or a scholar:** #33 (migrations 013 and 014 are live since 25 December 2026: review columns, and only approved rows readable from
   outside; the texts themselves need review), #34 (review
   of the daily texts at `/admin/daily-content`; then turn on `dailyContent` in `src/config/features.ts`).
-- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. Quran text and the
-  planner still need a connection to open.
+- **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. `/quran` and
+  `/quran/N` open `public/offline-quran.html`, which reads the surahs kept by `src/lib/quran-offline.ts` (Cache Storage
+  `rp-quran-v1`: every opened surah, or all 114 from the Quran page). Neither page holds anything about an account, and page
+  HTML is never cached. After correcting Quran text in the database, bump `QURAN_CACHE` there and in `offline-quran.html` and
+  delete the old cache in `sw.js`. The planner still needs a connection to open.
 
 ## Secrets and where they live (names only)
 

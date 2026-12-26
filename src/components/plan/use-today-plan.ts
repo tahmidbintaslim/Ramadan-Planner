@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useRamadanDay } from "@/hooks/use-shell-day";
 import { daysBetween } from "@/lib/ramadan-month";
 import { noteAmal } from "./amal-history";
@@ -33,6 +34,7 @@ export function useTodayPlan(todayISO: string, eveningISO: string | null = null)
   const t = useTranslations("plan");
   const locale = useLocale();
   const plan = usePlanItems();
+  const { user } = useAuth();
   const liveIds = useMemo(
     () => (plan.ready ? new Set([...plan.tasks.map((x) => x.id), ...plan.goals.map((x) => x.id)]) : null),
     [plan.ready, plan.tasks, plan.goals],
@@ -69,7 +71,7 @@ export function useTodayPlan(todayISO: string, eveningISO: string | null = null)
   /** Notes a tick under its day for "My Ramadan" (a night tick can belong to yesterday's evening). */
   const noteTick = (title: string, scopeISO: string, isDone: boolean) =>
     noteAmal({
-      guest: plan.isGuest,
+      clerkId: user?.id ?? null,
       title,
       dateISO: scopeISO,
       day: ramadanDay === null ? null : ramadanDay + daysBetween(todayISO, scopeISO),

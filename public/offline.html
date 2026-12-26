@@ -18,7 +18,9 @@
   th:last-child,td:last-child{text-align:end} #timetable :is(th,td):nth-child(3){text-align:end}
   #today td:last-child,tr[aria-current] td{font-weight:600} tr[aria-current]{background:var(--tint)}
   small{display:block;margin-top:8px;color:var(--muted);font-size:.8125rem}
-  button{margin-top:16px;min-height:44px;padding:10px 20px;border:0;border-radius:12px;background:var(--accent);color:var(--on);font:600 1rem system-ui,sans-serif}
+  #quran{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;padding:8px 20px;border-radius:12px;background:var(--tint);color:var(--ink);font-weight:600;text-decoration:none}
+  #quran[hidden]{display:none} :is(#quran,button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button{display:block;margin:16px auto 0;min-height:44px;padding:10px 20px;border:0;border-radius:12px;background:var(--accent);color:var(--on);font:600 1rem system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -28,6 +30,7 @@
   <h1 data-offline id="title">রমজান প্ল্যানার</h1>
   <p id="message">আপনি অফলাইনে আছেন। চালিয়ে যেতে ইন্টারনেটে সংযুক্ত হোন।<br><span lang="en">You are offline. Please reconnect to continue.</span></p>
   <section id="today" hidden><h2></h2><p></p><table><tbody></tbody></table><small></small></section>
+  <a id="quran" href="/quran" hidden></a>
   <section id="timetable" hidden><h2></h2><p></p><table><thead><tr></tr></thead><tbody></tbody></table><small></small></section>
   <button id="retry" onclick="location.reload()">আবার চেষ্টা করুন · Retry</button>
 </main>
@@ -40,6 +43,13 @@
     var theme = localStorage.getItem("theme");
     if (theme === "dark" || ((!theme || theme === "system") && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
     var s = JSON.parse(localStorage.getItem("rp_offline"));
+    // The surahs kept by src/lib/quran-offline.ts open without a connection too (offline-quran.html).
+    if (window.caches) caches.open("rp-quran-v1").then(function (c) { return c.keys(); }).then(function (keys) {
+      var n = keys.filter(function (k) { return k.url.indexOf("text=1") > 0; }).length;
+      var english = s ? s.lang === "en" : /NEXT_LOCALE=en/.test(document.cookie);
+      $("#quran").textContent = english ? "Read the Quran (" + n + (n === 1 ? " surah saved)" : " surahs saved)") : "কুরআন পড়ুন (" + new Intl.NumberFormat("bn-BD").format(n) + "টি সূরা রাখা আছে)";
+      $("#quran").hidden = !n;
+    }).catch(function () {});
     if (!s) return;
     var today = new Intl.DateTimeFormat("en-CA", { timeZone: s.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     var row = function (parent, tag, cells) {
