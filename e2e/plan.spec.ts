@@ -252,6 +252,8 @@ test.describe("amal row swipe (touch)", () => {
     await page.getByRole("button", { name: "প্রস্তাবিত আমল যোগ করুন" }).click();
     await expect(page.getByText("সারি বাঁ দিকে টানলে সম্পাদনা ও মুছে ফেলার অপশন আসে।")).toBeVisible();
     const row = page.getByRole("checkbox", { name: /^তারাবি/ });
+    // The raw mouse moves below need the row on screen and clear of the tab bar.
+    await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await row.boundingBox())!;
     await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
     await page.mouse.down();

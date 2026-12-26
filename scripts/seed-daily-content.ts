@@ -11,8 +11,10 @@
  * and the sourced duas (src/lib/duas.ts and the messages files).
  *
  * --review writes a Markdown sheet with every text, for the scholar (#34). It reads the database and writes nothing
- * to it. --write needs the plan's reviewStatus to be "approved" and a reviewedBy name, and writes all 30 rows in one
- * transaction only after every row passes validateDailyContent. The dailyContent feature flag stays off until then.
+ * to it. --write puts the rows in as 'pending' (migration 013), in one transaction and only after every row passes
+ * validateDailyContent. It never approves anything: a pending row is not served, and approval happens in the app at
+ * /admin/daily-content after the scholar's review. It fills missing days and replaces rows without a source note (the
+ * old placeholders); a day someone has edited or seeded with a source is left alone.
  */
 
 import fs from "node:fs";
@@ -42,7 +44,6 @@ interface PlanDay {
 
 interface Plan {
   reviewStatus: "draft" | "approved";
-  reviewedBy?: string;
   days: PlanDay[];
 }
 
@@ -115,7 +116,7 @@ async function buildRows(client: Client, plan: Plan): Promise<DailyContentRow[]>
       sourceNote:
         `Ayah ${d.ayah}: Tanzil (Saheeh International; Muhiuddin Khan). ` +
         `Hadith: ${names.en}${book ? ` book ${book}` : ""}, hadith ${number}, from the app's hadith table (in-book number). ` +
-        `Dua: ${enDuas[d.dua].reference}.`,
+        `Dua: ${enDuas[d.dua].reference.replace(/^Source:\s*/, "")}.`,
     });
   }
   return rows;
@@ -170,10 +171,6 @@ async function main() {
     process.exit(1);
   }
   const plan = JSON.parse(fs.readFileSync(path.resolve(file), "utf8")) as Plan;
-  if (mode === "--write" && (plan.reviewStatus !== "approved" || !plan.reviewedBy?.trim())) {
-    console.error('❌ The plan is not approved: set "reviewStatus": "approved" and "reviewedBy" after the scholar review.');
-    process.exit(1);
-  }
 
   const DB_URL = process.env.DIRECT_URL || process.env.DATABASE_URL;
   if (!DB_URL) {
@@ -197,37 +194,42 @@ async function main() {
       for (const p of problems) console.error(`  - ${p}`);
       process.exit(1);
     }
+    const skipped: number[] = [];
     await client.query("BEGIN");
     try {
       for (const r of rows) {
-        await client.query(
+        const res = await client.query(
           `INSERT INTO daily_content (
             day, ayah_ar, ayah_bn, ayah_en, ayah_ref,
             hadith_ar, hadith_bn, hadith_en, hadith_ref,
             dua_ar, dua_bn, dua_en, dua_context,
-            day_task_bn, day_task_en, checklist_template, updated_at
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, NOW())
+            day_task_bn, day_task_en, checklist_template, source_note, review_status, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, $17, 'pending', NOW())
           ON CONFLICT (day) DO UPDATE SET
             ayah_ar = EXCLUDED.ayah_ar, ayah_bn = EXCLUDED.ayah_bn, ayah_en = EXCLUDED.ayah_en,
             ayah_ref = EXCLUDED.ayah_ref, hadith_ar = EXCLUDED.hadith_ar, hadith_bn = EXCLUDED.hadith_bn,
             hadith_en = EXCLUDED.hadith_en, hadith_ref = EXCLUDED.hadith_ref, dua_ar = EXCLUDED.dua_ar,
             dua_bn = EXCLUDED.dua_bn, dua_en = EXCLUDED.dua_en, dua_context = EXCLUDED.dua_context,
             day_task_bn = EXCLUDED.day_task_bn, day_task_en = EXCLUDED.day_task_en,
-            checklist_template = EXCLUDED.checklist_template, updated_at = NOW()`,
+            checklist_template = EXCLUDED.checklist_template, source_note = EXCLUDED.source_note,
+            review_status = 'pending', reviewed_by = NULL, reviewed_at = NULL, updated_at = NOW()
+          WHERE daily_content.source_note IS NULL AND daily_content.review_status <> 'approved'`,
           [
             r.day, r.ayahAr, r.ayahBn, r.ayahEn, r.ayahRef,
             r.hadithAr ?? null, r.hadithBn, r.hadithEn, r.hadithRef,
             r.duaAr, r.duaBn, r.duaEn, r.duaContext ?? null,
-            r.dayTaskBn, r.dayTaskEn, JSON.stringify(CHECKLIST_TEMPLATE),
+            r.dayTaskBn, r.dayTaskEn, JSON.stringify(CHECKLIST_TEMPLATE), r.sourceNote,
           ],
         );
+        if (res.rowCount === 0) skipped.push(r.day);
       }
       await client.query("COMMIT");
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;
     }
-    console.log(`✅ daily_content: wrote ${rows.length} rows (reviewed by ${plan.reviewedBy}).`);
+    console.log(`✅ daily_content: wrote ${rows.length - skipped.length} pending rows. Review them at /admin/daily-content.`);
+    if (skipped.length) console.log(`   Left alone (already edited or sourced): day ${skipped.join(", ")}.`);
   } finally {
     await client.end();
   }

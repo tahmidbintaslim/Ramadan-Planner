@@ -132,13 +132,20 @@ function prevISO(iso: string): string {
 
 /**
  * Consecutive days with a Quran entry, counting back from today (or from yesterday while today is still empty,
- * so the streak does not read as broken in the morning). `hasEntry` gets YYYY-MM-DD dates.
+ * so the streak does not read as broken in the morning). `hasEntry` gets YYYY-MM-DD dates. A rest day (pause mode)
+ * neither counts nor breaks it.
  */
-export function quranStreak(todayISO: string, hasEntry: (iso: string) => boolean, maxDays = 30): number {
+export function quranStreak(
+  todayISO: string,
+  hasEntry: (iso: string) => boolean,
+  maxDays = 30,
+  isPaused: (iso: string) => boolean = () => false,
+): number {
   let day = hasEntry(todayISO) ? todayISO : prevISO(todayISO);
   let n = 0;
-  while (n < maxDays && hasEntry(day)) {
-    n += 1;
+  for (let looked = 0; n < maxDays && looked < 150; looked += 1) {
+    if (hasEntry(day)) n += 1;
+    else if (!isPaused(day)) break;
     day = prevISO(day);
   }
   return n;

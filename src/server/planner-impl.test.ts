@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Prisma is mocked (no database): each test queues the model method results it needs and checks the calls.
 const m = vi.hoisted(() => ({
   prisma: {
-    dailyLog: { findUnique: vi.fn(), upsert: vi.fn() },
+    dailyLog: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() },
     prayerGoal: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
     planTask: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
     reminderRule: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
@@ -25,6 +25,7 @@ import {
   getUserProfileImpl,
   listPlanTasksImpl,
   listPrayerGoalsImpl,
+  listRamadanLogsImpl,
   listReminderRulesImpl,
   saveDailyLogImpl,
   updatePlanTaskImpl,
@@ -61,6 +62,8 @@ afterEach(() => {
     const where = args.where as Record<string, unknown> | undefined;
     if (model === "userProfile") {
       expect(where?.id, `${model}.${name} where.id`).toBe(USER);
+    } else if (model === "dailyLog" && name === "findMany") {
+      expect(where?.userId, `${model}.${name} where.userId`).toBe(USER);
     } else if (model === "dailyLog") {
       const key = where?.userId_ramadanYear_day as Record<string, unknown> | undefined;
       expect(key?.userId, `${model}.${name} where key`).toBe(USER);
@@ -110,6 +113,42 @@ describe("daily logs", () => {
     await getDailyLogImpl(USER, 3, "2028-02-10");
     expect(m.prisma.dailyLog.findUnique.mock.calls[1][0].where.userId_ramadanYear_day.ramadanYear).toBe(1449);
     expect(m.prisma.userProfile.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("listRamadanLogs: only this user's rows of that Ramadan, without rows written outside it", async () => {
+    m.prisma.dailyLog.findMany.mockResolvedValue([
+      { ...row, day: 1, logDate: new Date("2026-12-25T00:00:00Z") }, // the off-season day 1
+      { ...row, logDate: new Date("2027-02-11T00:00:00Z") },
+      { ...row, id: "log-30", day: 30, logDate: new Date("2027-03-10T00:00:00Z") },
+    ]);
+    const res = await listRamadanLogsImpl(USER, "2027-02-23");
+    expect(res).toEqual({ ok: true, data: [dto, { ...dto, id: "log-30", day: 30 }] });
+    expect(m.prisma.dailyLog.findMany.mock.calls[0][0].where).toEqual({ userId: USER, ramadanYear: 1448 });
+    // Last year's Ramadan is another set of rows.
+    await listRamadanLogsImpl(USER, "2026-03-05");
+    expect(m.prisma.dailyLog.findMany.mock.calls[1][0].where).toEqual({ userId: USER, ramadanYear: 1447 });
+  });
+
+  it("listRamadanLogs: invalid_input without a query; load_failed", async () => {
+    for (const bad of ["", "23-02-2027", "2027-02-23' OR 1=1"]) {
+      await expect(listRamadanLogsImpl(USER, bad)).resolves.toEqual({ ok: false, error: "invalid_input" });
+    }
+    expect(allCalls()).toHaveLength(0);
+    m.prisma.dailyLog.findMany.mockRejectedValue(DB_ERROR);
+    await expect(listRamadanLogsImpl(USER, "2027-02-23")).resolves.toEqual({ ok: false, error: "load_failed" });
+  });
+
+  it("a day-1 save after Ramadan goes to the next Ramadan's row, never over this one's roza 1", async () => {
+    m.prisma.dailyLog.findUnique.mockResolvedValue(null);
+    m.prisma.dailyLog.upsert.mockResolvedValue(row);
+    const yearOf = (i: number) => m.prisma.dailyLog.upsert.mock.calls[i][0].where.userId_ramadanYear_day.ramadanYear;
+    await saveDailyLogImpl(USER, { day: 1, logDate: "2027-03-20", prayers: { fajr: true } });
+    expect(yearOf(0)).toBe(1449);
+    // Before and in Ramadan, and a late last day by local moon sighting, nothing changes.
+    await saveDailyLogImpl(USER, { day: 1, logDate: "2026-12-25", prayers: { fajr: true } });
+    await saveDailyLogImpl(USER, { day: 1, logDate: "2027-02-09", prayers: { fajr: true } });
+    await saveDailyLogImpl(USER, { day: 30, logDate: "2027-03-12", prayers: { fajr: true } });
+    expect([yearOf(1), yearOf(2), yearOf(3)]).toEqual([1448, 1448, 1448]);
   });
 
   it("getDailyLog: without a date, uses today in the profile's time zone", async () => {

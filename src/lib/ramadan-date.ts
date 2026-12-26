@@ -428,6 +428,13 @@ const CIVIL_HIJRI = new Intl.DateTimeFormat("en-u-ca-islamic-civil-nu-latn", {
     year: "numeric",
 });
 
+/** The civil Hijri date of a calendar date, moved by `shift` days. */
+export function civilHijri(dateISO: string, shift: number): { day: number; month: number; year: number } {
+    const parts = CIVIL_HIJRI.formatToParts(Date.parse(`${dateISO}T12:00:00Z`) + shift * 86_400_000);
+    const value = (type: string) => Number.parseInt(parts.find((p) => p.type === type)?.value ?? "", 10);
+    return { day: value("day"), month: value("month"), year: value("year") };
+}
+
 /**
  * The status without the network, for when AlAdhan cannot answer. The civil Islamic calendar is the one AlAdhan's
  * MATHEMATICAL method uses (the two agreed on all 243 days compared, 2026 to 2030), so the answer does not change
@@ -436,11 +443,7 @@ const CIVIL_HIJRI = new Intl.DateTimeFormat("en-u-ca-islamic-civil-nu-latn", {
 export function localRamadanStatus(todayISO: string, adjustment: number): RamadanStatus {
     const DAY = 86_400_000;
     const today = Date.parse(`${todayISO}T12:00:00Z`);
-    const hijriOf = (offset: number) => {
-        const parts = CIVIL_HIJRI.formatToParts(today + (offset + adjustment) * DAY);
-        const value = (type: string) => Number.parseInt(parts.find((p) => p.type === type)?.value ?? "", 10);
-        return { day: value("day"), month: value("month"), year: value("year") };
-    };
+    const hijriOf = (offset: number) => civilHijri(todayISO, offset + adjustment);
     const gregorian = (offset: number) => new Date(today + offset * DAY).toISOString().slice(0, 10).split("-").reverse().join("-");
 
     const { day, month, year } = hijriOf(0);
@@ -476,11 +479,14 @@ export function localRamadanStatus(todayISO: string, adjustment: number): Ramada
 /** Used when the Umm al-Qura calendar is unavailable in this runtime. */
 export const FALLBACK_RAMADAN_YEAR = 1448;
 
-/**
- * The Hijri year of a calendar date (YYYY-MM-DD, the user's local date), on the Umm al-Qura calendar. The planner
- * keys daily logs by this year so each Ramadan keeps its own day 1-30. Local moon-sighting offsets move dates by a
- * day or two, which never changes the year around Ramadan (the year turns at Muharram, months later).
- */
+const UMALQURA_MONTH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric" });
+const umalquraMonth = (at: Date) => Number(UMALQURA_MONTH.formatToParts(at).find((p) => p.type === "month")?.value);
+
+/** Whether a YYYY-MM-DD date is after this Hijri year's Ramadan (Shawwal to Dhul Hijjah). */
+export function afterRamadan(dateISO: string): boolean {
+    return !inRamadanWindow(dateISO) && umalquraMonth(new Date(`${dateISO}T12:00:00Z`)) > 9;
+}
+
 /**
  * Whether a YYYY-MM-DD date is in Ramadan (Umm al-Qura month 9), widened by a day each side because local moon
  * sighting (e.g. Bangladesh) often starts and ends a day later.
@@ -488,13 +494,17 @@ export const FALLBACK_RAMADAN_YEAR = 1448;
 export function inRamadanWindow(dateISO: string): boolean {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateISO);
     if (!m) return false;
-    const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric" });
     return [-1, 0, 1].some((shift) => {
         const at = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + shift, 12));
-        return fmt.formatToParts(at).find((p) => p.type === "month")?.value === "9";
+        return umalquraMonth(at) === 9;
     });
 }
 
+/**
+ * The Hijri year of a calendar date (YYYY-MM-DD, the user's local date), on the Umm al-Qura calendar. The planner
+ * keys daily logs by this year so each Ramadan keeps its own day 1-30. Local moon-sighting offsets move dates by a
+ * day or two, which never changes the year around Ramadan (the year turns at Muharram, months later).
+ */
 export function hijriYearForDate(dateISO: string): number {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateISO);
     if (!m) return FALLBACK_RAMADAN_YEAR;

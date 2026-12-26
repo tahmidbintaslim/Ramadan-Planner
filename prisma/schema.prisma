@@ -26,6 +26,13 @@ model DailyContent {
   dayTaskBn         String?  @map("day_task_bn")
   dayTaskEn         String?  @map("day_task_en")
   checklistTemplate Json     @default("[]") @map("checklist_template")
+  /// pending | approved | retired (check constraint, migration 013). The app serves only approved rows.
+  reviewStatus      String   @default("pending") @map("review_status")
+  /// App user id of the admin who approved or retired the row.
+  reviewedBy        String?  @map("reviewed_by") @db.Uuid
+  reviewedAt        DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  /// Where the texts and translations were taken from.
+  sourceNote        String?  @map("source_note")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 

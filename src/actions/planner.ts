@@ -17,6 +17,7 @@ import {
   getUserProfileImpl,
   listPlanTasksImpl,
   listPrayerGoalsImpl,
+  listRamadanLogsImpl,
   listReminderRulesImpl,
   saveDailyLogImpl,
   updatePlanTaskImpl,
@@ -30,6 +31,7 @@ import {
   createTaskSchema,
   daySchema,
   deleteSchema,
+  ramadanLogsSchema,
   saveDailyLogSchema,
   updateGoalSchema,
   updateProfileSchema,
@@ -68,6 +70,11 @@ const saveDailyLogFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(saveDailyLogSchema)
   .handler(({ data, context }) => saveDailyLogImpl(context.userId, data));
+
+const listRamadanLogsFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(ramadanLogsSchema)
+  .handler(({ data, context }) => listRamadanLogsImpl(context.userId, data.date));
 
 const listPrayerGoalsFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
@@ -168,6 +175,14 @@ export async function saveDailyLogAction(
     return { ok: false, error: "invalid_input" };
   }
   return callAuthed(() => saveDailyLogFn({ data: input }));
+}
+
+/** The signed-in user's daily logs of the Ramadan that `date` (YYYY-MM-DD) is in, by day. */
+export async function listRamadanLogsAction(date: string): Promise<ActionResult<DailyLogDTO[]>> {
+  if (await invalid("ramadanLogsSchema", { date })) {
+    return { ok: false, error: "invalid_input" };
+  }
+  return callAuthed(() => listRamadanLogsFn({ data: { date } }));
 }
 
 export async function listPrayerGoalsAction(): Promise<ActionResult<PrayerGoalDTO[]>> {

@@ -7,9 +7,10 @@ import type { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayISOInZone } from "@/lib/prayer-phase";
-import { hijriYearForDate, inRamadanWindow } from "@/lib/ramadan-date";
+import { afterRamadan, hijriYearForDate, inRamadanWindow } from "@/lib/ramadan-date";
 import {
   daySchema,
+  ramadanLogsSchema,
   saveDailyLogSchema,
   createGoalSchema,
   updateGoalSchema,
@@ -100,8 +101,11 @@ function normalizeDailyLog(row: DailyLogRow): DailyLogDTO {
 /**
  * The user's local calendar date and the Ramadan (Hijri year) it belongs to. The client sends its local date;
  * without one, today in the profile's time zone is used (never the server's UTC date).
+ *
+ * Outside Ramadan the trackers use day 1 every day. After Ramadan that day 1 is the next Ramadan's row, so ticking a
+ * prayer in Shawwal never replaces roza 1 of the month that has just ended.
  */
-async function resolveLogDate(userId: string, todayISO: string | undefined): Promise<{ logDate: string; ramadanYear: number }> {
+async function resolveLogDate(userId: string, day: number, todayISO: string | undefined): Promise<{ logDate: string; ramadanYear: number }> {
   let logDate = todayISO;
   if (!logDate) {
     const profile = await prisma.userProfile.findUnique({ where: { id: userId }, select: { timezone: true } });
@@ -111,7 +115,7 @@ async function resolveLogDate(userId: string, todayISO: string | undefined): Pro
       logDate = todayISOInZone(new Date(), DEFAULT_TIMEZONE);
     }
   }
-  return { logDate, ramadanYear: hijriYearForDate(logDate) };
+  return { logDate, ramadanYear: hijriYearForDate(logDate) + (day === 1 && afterRamadan(logDate) ? 1 : 0) };
 }
 
 const parseCount = (s: string) => Math.max(0, Number.parseInt(s || "0", 10) || 0);
@@ -145,7 +149,7 @@ async function upsertDailyLog(
   payload: z.infer<typeof saveDailyLogSchema>,
 ): Promise<ActionResult<DailyLogDTO>> {
   try {
-    const { logDate, ramadanYear } = await resolveLogDate(userId, payload.logDate);
+    const { logDate, ramadanYear } = await resolveLogDate(userId, payload.day, payload.logDate);
     const where = { userId_ramadanYear_day: { userId, ramadanYear, day: payload.day } };
     const existing = await prisma.dailyLog.findUnique({ where, select: { logDate: true } });
 
@@ -192,7 +196,7 @@ export async function getDailyLogImpl(
   }
 
   try {
-    const { logDate, ramadanYear } = await resolveLogDate(userId, parsed.data.date);
+    const { logDate, ramadanYear } = await resolveLogDate(userId, parsed.data.day, parsed.data.date);
     const row = await prisma.dailyLog.findUnique({
       where: { userId_ramadanYear_day: { userId, ramadanYear, day: parsed.data.day } },
       select: { ...dailyLogSelect, logDate: true },
@@ -200,6 +204,28 @@ export async function getDailyLogImpl(
     return { ok: true, data: row && !isStaleLog(row.logDate, logDate) ? normalizeDailyLog(row) : null };
   } catch (error) {
     return fail("getDailyLog", error, "load_failed");
+  }
+}
+
+/**
+ * Every daily log of the Ramadan that `date` is in, by day (at most 30 rows: the key is user, year, day). A day-1 row
+ * written outside Ramadan is left out: the trackers use day 1 then, and other days only ever come from Ramadan.
+ */
+export async function listRamadanLogsImpl(userId: string, date: string): Promise<ActionResult<DailyLogDTO[]>> {
+  const parsed = ramadanLogsSchema.safeParse({ date });
+  if (!parsed.success) {
+    return { ok: false, error: "invalid_input" };
+  }
+
+  try {
+    const rows = await prisma.dailyLog.findMany({
+      where: { userId, ramadanYear: hijriYearForDate(parsed.data.date) },
+      orderBy: { day: "asc" },
+      select: { ...dailyLogSelect, logDate: true },
+    });
+    return { ok: true, data: rows.filter((row) => row.day !== 1 || inRamadanWindow(isoDay(row.logDate) ?? "")).map(normalizeDailyLog) };
+  } catch (error) {
+    return fail("listRamadanLogs", error, "load_failed");
   }
 }
 
