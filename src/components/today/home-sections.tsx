@@ -71,9 +71,10 @@ export const FEATURE_TILES: ReadonlyArray<FeatureTile> = ([
 export function FeatureTiles({ className }: { className?: string }) {
   const t = useTranslations("home");
   return (
-    <section aria-labelledby="home-companions" className={cn("flex flex-col gap-3", className)}>
+    <section aria-labelledby="home-companions" className={cn("@container flex flex-col gap-3", className)}>
       <SectionHeader title={<span id="home-companions">{t("companions")}</span>} />
-      <ul className="grid grid-cols-4 gap-3">
+      {/* Four across at the normal text size; two by two when enlarged text would not fit a tile. */}
+      <ul className="grid grid-cols-2 gap-3 @min-[17rem]:grid-cols-4">
         {FEATURE_TILES.map(({ key, href, Icon }) => (
           <li key={key}>
             <Link

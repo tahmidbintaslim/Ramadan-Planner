@@ -12,11 +12,11 @@ import uiFontLatin from "@fontsource-variable/figtree/files/figtree-latin-wght-n
 import { getLocaleAndMessages } from "@/i18n/load";
 import { needsClerk } from "@/lib/needs-clerk";
 import { watchPlaceCookie } from "@/lib/place-cookie";
-import { signedInFromCookie } from "@/lib/user-location";
+import { LOCATION_STORAGE_KEY, signedInFromCookie } from "@/lib/user-location";
 import { AppIntlProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { AccessibilitySidebar } from "@/components/shared/accessibility-sidebar";
+import { AccessibilitySidebar, FONT_SIZE_KEY, MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/components/shared/accessibility-sidebar";
 import { NotFound } from "@/components/shared/not-found";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -24,7 +24,13 @@ import { Toaster } from "@/components/ui/sonner";
 // donation links and cards (.rp-web-only, links to /support and /pricing) never show there: store rules require
 // in-app purchase for tips to a developer. The Android app opens /today?app=android (remembered for the session);
 // the iOS shell adds "RamadanPlannerApp/ios" to its user agent.
-const THEME_COLOR_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1A17":"#F4F7F6")}catch(e){}try{var q=new URLSearchParams(location.search).get("app");var a=q==="android"||q==="ios"?q:sessionStorage.getItem("rp_app")||((/RamadanPlannerApp.(ios|android)/.exec(navigator.userAgent)||[])[1])||(document.referrer.indexOf("android-app://")===0?"android":"");if(a){sessionStorage.setItem("rp_app",a);document.documentElement.setAttribute("data-app",a)}}catch(e){}`;
+// The saved text size is set here too: applied after hydration, it made every page jump for people who enlarge the text.
+const THEME_COLOR_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1A17":"#F4F7F6")}catch(e){}try{var q=new URLSearchParams(location.search).get("app");var a=q==="android"||q==="ios"?q:sessionStorage.getItem("rp_app")||((/RamadanPlannerApp.(ios|android)/.exec(navigator.userAgent)||[])[1])||(document.referrer.indexOf("android-app://")===0?"android":"");if(a){sessionStorage.setItem("rp_app",a);document.documentElement.setAttribute("data-app",a)}}catch(e){}try{var f=parseInt(localStorage.getItem("${FONT_SIZE_KEY}"),10);if(f>=${MIN_FONT_SIZE}&&f<=${MAX_FONT_SIZE})document.documentElement.style.fontSize=f+"%"}catch(e){}`;
+
+// First in <head>, so before the stylesheet and the app's JavaScript: a first visit to /today goes to onboarding at
+// once instead of showing the skeleton until hydration. The same rule as useOnboardingGate, which still decides
+// everything else (a malformed place, client navigations). Blocked storage throws: no redirect.
+const ONBOARDING_SCRIPT = `try{if(/^\\/today\\/?$/.test(location.pathname)&&!localStorage.getItem("${LOCATION_STORAGE_KEY}")&&!document.documentElement.hasAttribute("data-clerk")&&!/(^|;\\s*)__client_uat=[1-9]/.test(document.cookie))location.replace("/welcome"+location.search)}catch(e){}`;
 
 /**
  * Clerk's Bengali strings (73 KB), loaded only where Clerk shows its own text: the sign-in and sign-up pages, and the
@@ -168,6 +174,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
     <html lang={locale} data-clerk={clerk ? "" : undefined} suppressHydrationWarning>
       <head>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ONBOARDING_SCRIPT }} />
         <HeadContent />
         {/* Before hydration: next-themes' own script sets the .dark class; this sets the matching theme-color. */}
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT }} />

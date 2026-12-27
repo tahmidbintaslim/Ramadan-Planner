@@ -9,10 +9,12 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useTranslations } from "@/i18n/use-intl"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   // Auto mode resolves to Light or Night through forcedTheme (see ThemeProvider).
   const { forcedTheme, resolvedTheme } = useTheme()
+  const t = useTranslations("settings")
   const theme = forcedTheme ?? resolvedTheme ?? "light"
 
   return (
@@ -22,6 +24,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       offset={{ bottom: "var(--rp-toast-bottom)" }}
       mobileOffset={{ bottom: "var(--rp-toast-bottom)" }}
       className="toaster group"
+      containerAriaLabel={t("notifications")}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

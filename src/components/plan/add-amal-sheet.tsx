@@ -187,7 +187,7 @@ function AmalForm({
           </div>
         </div>
         {showTarget ? (
-          <div className="flex min-h-[52px] items-center gap-3 border-t border-rp-rule px-4">
+          <div className="flex min-h-[52px] items-center gap-3 border-t border-rp-rule px-4 py-2">
             <Label htmlFor={`${ids}-target`} className="sr-only">
               {t("amalTarget")}
             </Label>

@@ -78,6 +78,14 @@ test.describe("first run", () => {
     expect(consoleEntries.filter((e) => HYDRATION.test(e.text))).toEqual([]);
   });
 
+  test("a first visit to /today reaches the welcome before the app's JavaScript has loaded", async ({ page }) => {
+    // The app's files never arrive: only the document's own inline script can send the visitor on.
+    await page.route("**/assets/*.js", (r) => r.abort());
+    await page.goto("/today?app=android", { waitUntil: "commit" });
+    await expect(page).toHaveURL(/\/welcome\?app=android$/);
+    await expect(page.getByRole("button", { name: "বাংলায় শুরু করুন" })).toBeVisible();
+  });
+
   test("welcome: the server sends the two language buttons; the English one switches and continues", async ({ page, appErrors }) => {
     await mockApis(page);
     const res = await visit(page, "/welcome");
@@ -248,6 +256,12 @@ test("a returning guest goes straight to /today, and the landing CTA points ther
   await expect(hero(page)).toBeVisible();
   await visit(page, "/");
   await expect(page.getByTestId("landing-start")).toHaveAttribute("href", "/today");
+});
+
+test("without the app's JavaScript a returning guest stays on /today", async ({ page }) => {
+  await page.route("**/assets/*.js", (r) => r.abort());
+  await page.goto("/today");
+  await expect(page).toHaveURL(/\/today$/);
 });
 
 test.describe("signed in, no stored location", () => {

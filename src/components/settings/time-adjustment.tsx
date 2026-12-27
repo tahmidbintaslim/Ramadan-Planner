@@ -40,7 +40,7 @@ export function TimeAdjustment() {
     >
       <SlidersHorizontal size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
       <span className="min-w-0 flex-1">{t("title")}</span>
-      <span className="rp-small shrink-0 text-rp-muted">{count ? t("changed", { n: formatLocalizedNumber(count, locale) }) : t("off")}</span>
+      <span className="rp-small max-w-2/5 text-end text-rp-muted">{count ? t("changed", { n: formatLocalizedNumber(count, locale) }) : t("off")}</span>
       <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
     </button>
   );

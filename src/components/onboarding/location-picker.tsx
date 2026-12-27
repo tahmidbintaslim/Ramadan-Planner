@@ -361,7 +361,7 @@ export function LocationPickerFields({ picker, className }: { picker: LocationPi
           onClick={picker.locate}
           disabled={geo === "locating"}
           aria-describedby={geo !== "idle" ? statusId : undefined}
-          className="rp-row flex min-h-[52px] items-center gap-4 rounded-rp-md bg-rp-surface px-4 text-left font-medium text-rp-accent transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus disabled:opacity-60"
+          className="rp-row flex min-h-[52px] items-center gap-4 rounded-rp-md bg-rp-surface px-4 py-2 text-left font-medium text-rp-accent transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus disabled:opacity-60"
         >
           <LocateFixed size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
           <span className="min-w-0 flex-1">{t("useLocation")}</span>
@@ -386,7 +386,7 @@ export function LocationPickerFields({ picker, className }: { picker: LocationPi
                   type="button"
                   aria-pressed={selected}
                   onClick={() => picker.pick(d, true)}
-                  className="rp-row flex min-h-[52px] w-full items-center gap-4 px-4 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
+                  className="rp-row flex min-h-[52px] w-full items-center gap-4 px-4 py-2 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
                 >
                   <span className="min-w-0 flex-1">{nameOf(d)}</span>
                   {selected ? <Check size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" /> : null}

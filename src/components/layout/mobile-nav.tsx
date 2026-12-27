@@ -75,7 +75,7 @@ function MoreSheetBody({ onNavigate }: { onNavigate: () => void }) {
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "rp-row flex min-h-[52px] items-center gap-4 px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus",
+                        "rp-row flex min-h-[52px] items-center gap-4 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus",
                         active ? "bg-rp-accent-tint font-semibold text-rp-selected" : "text-rp-ink hover:bg-rp-accent-tint/60",
                       )}
                     >
