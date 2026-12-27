@@ -267,7 +267,7 @@ test("without the app's JavaScript a returning guest stays on /today", async ({ 
 test.describe("signed in, no stored location", () => {
   test.use({ onboarded: false });
 
-  test("a signed-in session is never sent to onboarding and the Home loads", async ({ page }) => {
+  test("a new device is asked for the place too: a default city's times could be hours off", async ({ page }) => {
     const timingUrls = await mockApis(page);
     // A non-zero __client_uat is Clerk's "a session exists" marker. Set on the client only: the server keeps the
     // signed-out cookie (a non-zero one would start a handshake with the fake Clerk instance).
@@ -275,11 +275,8 @@ test.describe("signed in, no stored location", () => {
       document.cookie = "__client_uat=1730600000; path=/";
     });
     await visit(page, "/today");
-    await expect(hero(page)).toBeVisible();
-    await page.waitForTimeout(3500); // past the gate's auth timeout
-    await expect(page).toHaveURL(/\/today$/);
-    expect(await page.evaluate(() => localStorage.getItem("rp_location"))).toBeNull();
-    expect(timingUrls.length).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/\/welcome$/);
+    expect(timingUrls).toEqual([]);
   });
 });
 

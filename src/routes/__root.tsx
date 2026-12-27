@@ -30,7 +30,7 @@ const THEME_COLOR_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="d
 // First in <head>, so before the stylesheet and the app's JavaScript: a first visit to /today goes to onboarding at
 // once instead of showing the skeleton until hydration. The same rule as useOnboardingGate, which still decides
 // everything else (a malformed place, client navigations). Blocked storage throws: no redirect.
-const ONBOARDING_SCRIPT = `try{if(/^\\/today\\/?$/.test(location.pathname)&&!localStorage.getItem("${LOCATION_STORAGE_KEY}")&&!document.documentElement.hasAttribute("data-clerk")&&!/(^|;\\s*)__client_uat=[1-9]/.test(document.cookie))location.replace("/welcome"+location.search)}catch(e){}`;
+const ONBOARDING_SCRIPT = `try{if(/^\\/today\\/?$/.test(location.pathname)&&!localStorage.getItem("${LOCATION_STORAGE_KEY}"))location.replace("/welcome"+location.search)}catch(e){}`;
 
 /**
  * Clerk's Bengali strings (73 KB), loaded only where Clerk shows its own text: the sign-in and sign-up pages, and the

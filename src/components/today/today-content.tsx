@@ -38,8 +38,8 @@ function safeTodayISO(now: Date, timeZone: string): string | null {
 export function TodayContent({ initialNow }: { initialNow?: Date }) {
   const locale = useLocale();
 
-  // First-run gate (resolved after hydration, so the server and client renders agree): a guest without a chosen
-  // location goes to onboarding; signed-in users never do. Until it clears, the Home shows the server's times
+  // First-run gate (resolved after hydration, so the server and client renders agree): a device without a
+  // chosen location goes to onboarding. Until it clears, the Home shows the server's times
   // for the place cookie, else its skeleton, and fetches nothing. Client navigations are gated earlier, in the
   // route's beforeLoad.
   const gate = useOnboardingGate();

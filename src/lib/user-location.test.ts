@@ -9,14 +9,13 @@ import {
   readHijriAdjust,
   writeHijriAdjust,
   defaultLocation,
-  gateDecision,
   isValidTimeZone,
   storedRequestLocation,
   locationFromCoords,
   locationFromDistrict,
   parseStoredLocation,
   readStoredLocation,
-  shouldOnboard,
+  needsOnboarding,
   signedInFromCookie,
   writeStoredLocation,
 } from "./user-location";
@@ -159,31 +158,15 @@ describe("time zones and request parameters", () => {
 });
 
 describe("onboarding gate", () => {
-  const base = { hasLocation: false, cookieSignedIn: false, authLoading: false, signedIn: false, authTimedOut: false };
-
-  it("gateDecision clears at once on a location or a signed-in cookie", () => {
-    expect(gateDecision({ ...base, hasLocation: true, authLoading: true })).toBe("clear");
-    expect(gateDecision({ ...base, cookieSignedIn: true, authLoading: true })).toBe("clear");
-  });
-
-  it("gateDecision waits for auth, then onboards a guest or clears a user", () => {
-    expect(gateDecision({ ...base, authLoading: true })).toBe("wait");
-    expect(gateDecision({ ...base, authLoading: true, authTimedOut: true })).toBe("onboard");
-    expect(gateDecision({ ...base })).toBe("onboard");
-    expect(gateDecision({ ...base, signedIn: true })).toBe("clear");
-  });
-
-  it("gateDecision onboards a first visit at once when there is no session cookie at all", () => {
-    expect(gateDecision({ ...base, authLoading: true, cookieMissing: true })).toBe("onboard");
-    // A cookie that says signed out ("0") still waits for the auth client to confirm.
-    expect(gateDecision({ ...base, authLoading: true, cookieMissing: false })).toBe("wait");
-  });
-
-  it("only a guest without a location is onboarded", () => {
-    expect(shouldOnboard({ hasLocation: false, signedIn: false })).toBe(true);
-    expect(shouldOnboard({ hasLocation: true, signedIn: false })).toBe(false);
-    expect(shouldOnboard({ hasLocation: false, signedIn: true })).toBe(false);
-    expect(shouldOnboard({ hasLocation: true, signedIn: true })).toBe(false);
+  it("anyone without a place is asked for it, signed in or not: a default city's times can be hours off", () => {
+    localStorage.clear();
+    document.cookie = "__client_uat=1730600000; path=/";
+    expect(needsOnboarding()).toBe(true);
+    document.cookie = "__client_uat=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    expect(needsOnboarding()).toBe(true);
+    writeStoredLocation(defaultLocation());
+    expect(needsOnboarding()).toBe(false);
+    localStorage.clear();
   });
 
   it("reads Clerk's __client_uat cookie", () => {

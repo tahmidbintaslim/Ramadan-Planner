@@ -4,7 +4,7 @@ import { msg, pageHead, rootData } from "@/lib/seo";
 import { WelcomeScreen } from "@/components/onboarding/welcome-screen";
 
 // First-run onboarding (district picker, no sign-up). Outside the app shell; a per-device step, so noindex and
-// not in the sitemap. /today sends first-time guests here (see needsOnboarding).
+// not in the sitemap. /today sends devices without a chosen place here (see needsOnboarding).
 export type WelcomeStep = "location";
 
 export const Route = createFileRoute("/welcome")({
