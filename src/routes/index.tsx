@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "@/components/landing/landing-page";
+import { NativeReminders } from "@/components/reminders/native-reminders-loader";
 import { PlaceSeedProvider } from "@/components/providers/place-seed-provider";
 import { loadPlaceSeed } from "@/lib/load-place-seed";
 import { msg, pageHead, rootData, safeJsonLd, webApplicationJsonLd } from "@/lib/seo";
@@ -30,6 +31,8 @@ function LandingRoute() {
   const { serverYear, now, seed } = Route.useLoaderData();
   return (
     <PlaceSeedProvider seed={seed}>
+      {/* The iPhone app opens here, outside the app shell. */}
+      <NativeReminders />
       <LandingPage serverYear={serverYear} initialNow={new Date(now)} />
     </PlaceSeedProvider>
   );

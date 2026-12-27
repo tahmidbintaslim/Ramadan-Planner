@@ -18,6 +18,7 @@ import { useClockFormat } from "@/hooks/use-clock-format";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { formatDateTime } from "@/lib/clock-format";
 import { formatLocalizedNumber } from "@/lib/locale-number";
+import { useNativeNotifications } from "@/lib/native-notifications";
 import { subscribeToPush } from "@/lib/push-subscribe";
 import { StatusNote } from "./settings-ui";
 
@@ -30,6 +31,7 @@ export function ConnectionsScreen() {
   // Only the `google` result param is read (set by the Google OAuth callback redirect).
   const search = useSearch({ strict: false }) as { google?: unknown };
   const { isGuest, loading } = useAuth();
+  const native = useNativeNotifications();
   const [isPending, startTransition] = useTransition();
   // The sign-in note waits for auth, so a signed-in user never sees it while Clerk loads.
   const showSignInNote = !loading && isGuest;
@@ -175,17 +177,20 @@ export function ConnectionsScreen() {
         </p>
       ) : null}
 
-      <section aria-labelledby="settings-notifications" className="space-y-2">
-        <h2 id="settings-notifications" className="rp-caption px-4 text-rp-muted">
-          {t("notifications")}
-        </h2>
-        <div className="space-y-3 rounded-rp-md bg-rp-surface p-4">
-          <p className="rp-small text-rp-muted">{t("pushSubscriptions", { count: formatLocalizedNumber(pushCount, locale) })}</p>
-          <Button variant="outline" onClick={enablePush} disabled={isGuest} aria-describedby={reason}>
-            {t("enablePush")}
-          </Button>
-        </div>
-      </section>
+      {/* Web push. In the iPhone app the phone schedules the reminders: the Reminders screen turns them on. */}
+      {native ? null : (
+        <section aria-labelledby="settings-notifications" className="space-y-2">
+          <h2 id="settings-notifications" className="rp-caption px-4 text-rp-muted">
+            {t("notifications")}
+          </h2>
+          <div className="space-y-3 rounded-rp-md bg-rp-surface p-4">
+            <p className="rp-small text-rp-muted">{t("pushSubscriptions", { count: formatLocalizedNumber(pushCount, locale) })}</p>
+            <Button variant="outline" onClick={enablePush} disabled={isGuest} aria-describedby={reason}>
+              {t("enablePush")}
+            </Button>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="settings-calendar" className="space-y-2">
         <h2 id="settings-calendar" className="rp-caption px-4 text-rp-muted">

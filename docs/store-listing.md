@@ -30,6 +30,9 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/li
 **App Store keywords** (100 max, comma separated, no spaces)
 `ramadan,sehri,iftar,prayer times,namaz,salah,quran,dua,tasbih,zakat,bangladesh,muslim,fasting,roza`
 
+The reminders line is true on iPhone from the first build that has the reminders plugin (`docs/apps.md`, Known limits).
+Submit no older build with it.
+
 **Full description** (en)
 
 > Your Ramadan companion, in Bengali and English. Free, with no ads.
