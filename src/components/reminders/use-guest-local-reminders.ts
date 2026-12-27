@@ -11,6 +11,7 @@ import { shellUrls } from "@/hooks/use-shell-day";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
 import { deviceTimeZone } from "@/components/today/use-home-timings";
+import { nativeNotifications } from "@/lib/native-notifications";
 import type { ReminderRuleDTO } from "@/actions/planner";
 
 export interface GuestOccurrence {
@@ -42,25 +43,54 @@ export function upcomingGuestReminders(
 const SHOWN_PREFIX = "rp_guest_notified_";
 /** Dispatched after asking for notification permission, so open screens re-read it. */
 export const PERMISSION_EVENT = "rp-notification-permission";
+/** Dispatched after a signed-in person's rules changed on the server (guests' rules are a store of their own). */
+export const REMINDER_RULES_EVENT = "rp-reminder-rules";
+
+/** The iPhone app's permission, which only an async call can read (native-reminders.tsx); null until then. */
+let nativePermission: string | null = null;
+export function setNativePermission(display: string | null): void {
+  nativePermission = display;
+  window.dispatchEvent(new Event(PERMISSION_EVENT));
+}
 
 function subscribePermission(onChange: () => void): () => void {
   window.addEventListener(PERMISSION_EVENT, onChange);
   return () => window.removeEventListener(PERMISSION_EVENT, onChange);
 }
-const readPermission = (): NotificationPermission | "unsupported" =>
-  typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+function readPermission(): NotificationPermission | "unsupported" {
+  if (nativeNotifications()) {
+    if (nativePermission === null) return "unsupported";
+    return nativePermission === "granted" || nativePermission === "denied" ? nativePermission : "default";
+  }
+  return typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+}
 
-/** This browser's notification permission, live after requestNotificationPermission(). Server: "unsupported". */
+/** This browser's (or the iPhone app's) notification permission, live after requestNotificationPermission(). Server: "unsupported". */
 export function useNotificationPermission(): NotificationPermission | "unsupported" {
   return useSyncExternalStore(subscribePermission, readPermission, () => "unsupported");
 }
 
 /** Ask once (a user gesture must call this) and tell open screens. */
 export async function requestNotificationPermission(): Promise<NotificationPermission | "unsupported"> {
+  const native = nativeNotifications();
+  if (native) {
+    setNativePermission((await native.requestPermissions()).display);
+    return readPermission();
+  }
   if (typeof Notification === "undefined") return "unsupported";
   const result = await Notification.requestPermission();
   window.dispatchEvent(new Event(PERMISSION_EVENT));
   return result;
+}
+
+type Translate = ReturnType<typeof useTranslations<"reminders">>;
+type TranslateSalah = ReturnType<typeof useTranslations<"salah">>;
+
+/** A rule type's name in the UI language. */
+export function reminderName(type: string, t: Translate, tSalah: TranslateSalah): string {
+  return type === "sehri" || type === "iftar" || type === "custom"
+    ? t(type)
+    : tSalah(type as "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "taraweeh" | "tahajjud");
 }
 
 async function show(title: string, body: string, tag: string): Promise<void> {
@@ -93,7 +123,8 @@ export function useGuestLocalReminders(): void {
   const { data: rules } = useGuestReminderRules();
   const today = useLocalTodayISO();
   const permission = useNotificationPermission();
-  const active = !loading && isGuest && permission === "granted";
+  // In the iPhone app the phone itself shows them (native-reminders.tsx).
+  const active = !loading && isGuest && permission === "granted" && !nativeNotifications();
   // Follows the place and the minute corrections: the shell does not render again when Settings changes them.
   const url = useSyncExternalStore(subscribeStoredLocation, () => (active ? shellUrls().today : null), () => null);
   const { data: timings } = useCached<{ prayerTimes?: RulePrayerTimes }>(url);
@@ -102,10 +133,7 @@ export function useGuestLocalReminders(): void {
     const prayerTimes = timings?.prayerTimes;
     if (!active || !prayerTimes || rules.length === 0) return;
     const timeZone = readStoredLocation()?.tz ?? deviceTimeZone();
-    const name = (type: string) =>
-      type === "sehri" || type === "iftar" || type === "custom"
-        ? t(type)
-        : tSalah(type as "fajr" | "dhuhr" | "asr" | "maghrib" | "isha" | "taraweeh" | "tahajjud");
+    const name = (type: string) => reminderName(type, t, tSalah);
     const timers = upcomingGuestReminders(rules, prayerTimes, today, timeZone, new Date()).map(({ rule, at }) =>
       window.setTimeout(
         () => void show(rule.label || name(rule.type), t("localNotificationBody", { name: name(rule.type) }), `${rule.id}_${today}`),

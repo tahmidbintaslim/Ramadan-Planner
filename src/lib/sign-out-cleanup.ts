@@ -5,6 +5,7 @@ import { LOCAL_DAY_MIGRATION_KEY } from "@/lib/local-day";
 import { LOCATION_EVENT, LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { DATA_CACHE_KEY } from "@/lib/data-cache";
 import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
+import { nativeNotifications } from "@/lib/native-notifications";
 
 /** Also read by public/offline-quran.html. */
 export const ARABIC_SIZE_KEY = "rp_quran_arabic_size";
@@ -36,6 +37,8 @@ export async function clearPersonalDeviceData(): Promise<void> {
   } catch {
     // Storage blocked: nothing stored either.
   }
+  // The iPhone app's scheduled reminders.
+  await nativeNotifications()?.cancelAll().catch(() => {});
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     await (await reg?.pushManager.getSubscription())?.unsubscribe();

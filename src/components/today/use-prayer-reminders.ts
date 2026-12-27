@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { requestNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
+import { REMINDER_RULES_EVENT, requestNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
 import {
   createReminderRuleAction,
@@ -52,6 +52,7 @@ function applyChange(rules: ReminderRuleDTO[], change: ReminderChange, created?:
 
 function notifyTrackerUpdate() {
   window.dispatchEvent(new Event("rp-tracker-updated"));
+  window.dispatchEvent(new Event(REMINDER_RULES_EVENT));
 }
 
 /**

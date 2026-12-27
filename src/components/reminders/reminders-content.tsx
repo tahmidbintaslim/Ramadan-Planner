@@ -4,7 +4,9 @@ import { track } from "@/lib/track";
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Bell, BellOff, Plus } from "lucide-react";
-import { requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
+import { REMINDER_RULES_EVENT, requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
+import { NativeReminders } from "./native-reminders-loader";
+import { useNativeNotifications } from "@/lib/native-notifications";
 import { Link } from "@/components/shared/link";
 import { hasPushSubscription, pushSupported, subscribeToPush } from "@/lib/push-subscribe";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -63,6 +65,7 @@ export function RemindersContent() {
   const [isPending, startTransition] = useTransition();
   // This browser's push state for the banner: unknown until checked; "denied" means only the browser can undo it.
   const permission = useNotificationPermission();
+  const native = useNativeNotifications();
   const [pushState, setPushState] = useState<"unknown" | "on" | "off" | "denied" | "unsupported">("unknown");
   useEffect(() => {
     if (loading || isGuest) return;
@@ -81,6 +84,7 @@ export function RemindersContent() {
   const notifyTrackerUpdate = () => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("rp-tracker-updated"));
+      window.dispatchEvent(new Event(REMINDER_RULES_EVENT));
     }
   };
 
@@ -253,8 +257,10 @@ export function RemindersContent() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <h1 className="rp-large-title text-rp-ink">{tNav("remindersShort")}</h1>
 
+      <NativeReminders card />
+
       {/* Guests: browser notifications while the app is open (after permission); an account adds server push. */}
-      {!loading && isGuest ? (
+      {!native && !loading && isGuest ? (
         <div className="space-y-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-guest-note">
           <div className="flex flex-wrap items-center gap-3">
             {permission === "granted" ? (
@@ -284,7 +290,7 @@ export function RemindersContent() {
       ) : null}
 
       {/* Figma D7: signed in but this browser is not subscribed, so nothing would arrive. */}
-      {!loading && !isGuest && pushState !== "on" && pushState !== "unknown" ? (
+      {!native && !loading && !isGuest && pushState !== "on" && pushState !== "unknown" ? (
         <div className="flex flex-wrap items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-push-banner">
           <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
           <div className="min-w-0 flex-[1_1_9rem]">

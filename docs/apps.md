@@ -50,8 +50,10 @@ Google sign-in and offline caching work as on the website, and Chrome's reminder
 ### iOS (macOS only)
 
 1. Install Xcode. Swift Package Manager handles the dependencies, so CocoaPods is not needed.
-2. Run `npx cap sync ios && npx cap open ios`. In Xcode, pick your team under Signing & Capabilities, then build,
-   or archive for App Store Connect.
+2. Run `npm ci && npx cap sync ios && npx cap open ios`. In Xcode, pick your team under Signing & Capabilities, then
+   build, or archive for App Store Connect. The reminders need no capability or Info.plist entry.
+3. Check reminders on a real iPhone: Reminders → Turn on → Allow, set a rule a few minutes ahead, close the app and
+   wait for it. Then refuse the permission in iOS Settings and see that the screen says so.
 
 ### Desktop (build on each OS for that OS)
 
@@ -95,12 +97,16 @@ The icons come from the PWA icons in `public/icons/`.
 - The apps load the live site. On Android, Chrome's service worker serves cached pages offline, as on the website.
   On iOS, the offline fallback page shows when the site cannot be reached.
 - The desktop window shows the system webview's own error page when offline. It has no custom fallback yet.
-- Web push works on Android (Chrome, delegated to the app). iOS WKWebView does not support the Push API, so
-  reminders in the iOS app need native push (below).
+- Web push works on Android (Chrome, delegated to the app). iOS WKWebView does not support the Push API, so the iOS
+  app schedules reminders on the phone itself (`@capacitor/local-notifications`,
+  `src/components/reminders/native-reminders.tsx`), for guests too: the nearest 64 (iOS keeps no more) within 14 days,
+  set again on every open and return. Someone who does not open the app for longer than that gets no more reminders.
+  An app build from before this plugin shows the website's guest note instead.
 
 ## Follow-ups (not built)
 
-- iOS native push through `@capacitor/push-notifications` (APNs), wired into the reminder dispatch.
+- iOS native push through `@capacitor/push-notifications` (APNs), wired into the reminder dispatch, for reminders
+  that do not depend on opening the app.
 - Deep links and universal links (`assetlinks.json`, `apple-app-site-association`), also needed for native OAuth.
 - Home-screen widgets (prayer and iftar times).
 - Native adhan audio and alarms.

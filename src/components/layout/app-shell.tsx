@@ -10,6 +10,7 @@ import { useTranslations } from "@/i18n/use-intl";
 import { prefetchAppData } from "@/lib/prefetch-app-data";
 import { track } from "@/lib/track";
 import { useRouter } from "@tanstack/react-router";
+import { NativeReminders } from "@/components/reminders/native-reminders-loader";
 import { useGuestLocalReminders } from "@/components/reminders/use-guest-local-reminders";
 
 /** Renders nothing: guest reminders as browser notifications while the app is open (own component, so rule
@@ -66,6 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <MobileNav />
       <GuestLocalReminders />
+      <NativeReminders />
       <PageViews />
       <OfflineSnapshot />
     </div>
