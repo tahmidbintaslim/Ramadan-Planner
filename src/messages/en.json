@@ -311,6 +311,8 @@
         "nativeOnBody": "Reminders come even when the app is closed. Open the app every few days so it can set the next ones.",
         "nativeAsk": "Allow notifications and this phone reminds you, even when the app is closed.",
         "nativeDenied": "To allow them, open the Settings app, then Notifications, choose this app, and turn on Allow Notifications.",
+        "nativeNoPlace": "Choose your place so the reminders come at the right times.",
+        "nativeChoosePlace": "Choose a place",
         "genericError": "Something went wrong. Please try again.",
         "typeLabel": "Remind me about",
         "labelPlaceholder": "e.g. Wake up before Fajr",
@@ -1608,7 +1610,7 @@
         "later": "{name} 1 minute later",
         "value": "{name}: {n} minutes",
         "caution": "You have moved the end of sehri later or iftar earlier. This changes when the fast starts or ends, so check it against your local mosque's timetable.",
-        "limits": "Every screen, the countdown and reminders shown while the app is open follow these times. Push and email reminders for accounts, the calendar feed, Google Calendar and the separate district pages keep the published times."
+        "limits": "Every screen, the countdown and reminders shown while the app is open follow these times. In the iPhone app its reminders follow them too. Elsewhere, push and email reminders for accounts, the calendar feed, Google Calendar and the separate district pages keep the published times."
     },
     "moon": {
         "title": "Waiting for the moon",

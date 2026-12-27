@@ -194,6 +194,52 @@ describe("NativeReminderSync", () => {
     expect(isFresh(shellUrls("2027-02-22").today)).toBe(false);
   });
 
+  it("without a chosen place nothing is set (the zone's default city can be on another continent), and it asks for one", async () => {
+    const { pending, plugin } = fakePlugin("granted");
+    pending.set(1, { id: 1, title: "", body: "", schedule: { at: new Date() } });
+    localStorage.removeItem("rp_location");
+    auth.value = { user: { id: "u" }, loading: false, isGuest: false };
+    actions.listReminderRulesAction.mockResolvedValue({ ok: true, data: [rule()] });
+    show();
+    await screen.findByRole("button", { name: "Choose a place" });
+    await waitFor(() => expect(pending.size).toBe(0));
+    expect(plugin.schedule).not.toHaveBeenCalled();
+    act(() => void writeStoredLocation(place()));
+    await waitFor(() => expect(pending.size).toBe(14));
+    screen.getByText("Notifications are on");
+  });
+
+  it("a rule turned off is cancelled at once, also while the network hangs", async () => {
+    const { pending } = fakePlugin("granted");
+    writeGuestReminderRules([rule(), rule({ id: "i", type: "isha" })]);
+    show();
+    await waitFor(() => expect(pending.size).toBe(28));
+    vi.setSystemTime(new Date("2027-02-20T14:30:00Z")); // The loaded times are old enough to be asked for again.
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    act(() => writeGuestReminderRules([rule({ type: "isha" })]));
+    await waitFor(() => expect(new Set([...pending.values()].map((n) => n.title))).toEqual(new Set(["Isha"])));
+    act(() => writeGuestReminderRules([rule({ enabled: false })]));
+    await waitFor(() => expect(pending.size).toBe(0));
+  });
+
+  it("asks for the days ahead once in a few hours, and for nothing without an enabled reminder", async () => {
+    const { pending, plugin } = fakePlugin("granted");
+    writeGuestReminderRules([rule({ enabled: false }), rule({ id: "m", channels: ["email"] })]);
+    show();
+    await waitFor(() => expect(plugin.getPending).toHaveBeenCalled());
+    expect(fetch).not.toHaveBeenCalled();
+    act(() => writeGuestReminderRules([rule()]));
+    await waitFor(() => expect(pending.size).toBe(14));
+    expect(fetch).toHaveBeenCalledTimes(14);
+    plugin.getPending.mockClear();
+    await wake();
+    await waitFor(() => expect(plugin.getPending).toHaveBeenCalled());
+    expect(fetch).toHaveBeenCalledTimes(14);
+    vi.setSystemTime(new Date("2027-02-20T14:30:00Z"));
+    await wake();
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(26));
+  });
+
   it("signing out leaves no reminders of this person on the phone", async () => {
     const { pending } = fakePlugin("granted");
     writeGuestReminderRules([rule()]);
