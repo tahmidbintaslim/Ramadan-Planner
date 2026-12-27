@@ -102,7 +102,7 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
                         href={href}
                         onClick={() => setMenuOpen(false)}
                         aria-current={pathname === href ? "page" : undefined}
-                        className="rp-row flex min-h-[52px] items-center border-b border-rp-rule px-4 text-rp-ink last:border-b-0 aria-[current=page]:font-semibold aria-[current=page]:text-rp-accent"
+                        className="rp-row flex min-h-[52px] items-center border-b border-rp-rule px-4 py-2 text-rp-ink last:border-b-0 aria-[current=page]:font-semibold aria-[current=page]:text-rp-accent"
                       >
                         {key === "login" ? tAuth("login") : tM(key)}
                       </Link>

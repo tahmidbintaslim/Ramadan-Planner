@@ -261,15 +261,15 @@ export function TasbihContent() {
           {tTasbih("todayTracking")}
         </h2>
         <dl className="overflow-hidden rounded-rp-md bg-rp-surface">
-          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
+          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4 py-2")}>
             <dt className="rp-row text-rp-ink">{tTasbih("totalIncrements")}</dt>
             <dd className="rp-row tabular-nums text-rp-ink">{num(state.totalIncrements)}</dd>
           </div>
-          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
+          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4 py-2")}>
             <dt className="rp-row text-rp-ink">{tTasbih("cyclesCompleted")}</dt>
             <dd className="rp-row tabular-nums text-rp-ink">{num(state.completedCycles)}</dd>
           </div>
-          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4")}>
+          <div className={cn(DIVIDER, "flex min-h-[52px] items-center justify-between gap-4 px-4 py-2")}>
             <dt className="rp-row text-rp-ink">{tTasbih("lastWeek")}</dt>
             <dd className="rp-row tabular-nums text-rp-ink">{num(weekTotal)}</dd>
           </div>

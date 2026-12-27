@@ -172,7 +172,7 @@ export function QiblaContent() {
                 </li>
               ))}
               {canVibrate && reading ? (
-                <li className={cn(DIVIDER, "rp-row flex min-h-[52px] items-center justify-between gap-4 px-4 text-rp-ink")}>
+                <li className={cn(DIVIDER, "rp-row flex min-h-[52px] items-center justify-between gap-4 px-4 py-2 text-rp-ink")}>
                   <span id="qibla-vibrate" className="min-w-0">
                     {t("vibrate")}
                   </span>

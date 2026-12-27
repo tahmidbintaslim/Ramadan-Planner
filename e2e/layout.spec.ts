@@ -103,3 +103,24 @@ test("the text size setting changes the text, and 150% fits a 320 px phone", asy
     expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });
+
+test("a saved text size is there before the app has loaded, so nothing jumps", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ramadan-planner-font-size", "150"));
+  await page.route("**/assets/*.js", (r) => r.abort());
+  await page.goto("/settings");
+  await expect(page.locator("html")).toHaveCSS("font-size", "24px");
+  await expect(page.getByLabel(/^Notifications/)).toHaveCount(0); // the toast region is named in the page's language
+});
+
+test.describe("English", () => {
+  test.use({ appLocale: "en" });
+
+  test("the tiles on Today hold their labels at 150% text on a 320 px phone", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("ramadan-planner-font-size", "150"));
+    await page.setViewportSize({ width: 320, height: 700 });
+    await visit(page, "/today");
+    const tiles = page.locator("section[aria-labelledby=home-companions] li a");
+    await expect(tiles).toHaveCount(4);
+    for (const tile of await tiles.all()) expect(await tile.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});

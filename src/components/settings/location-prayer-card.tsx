@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Check, ChevronRight, MapPin } from "lucide-react";
+import { Calculator, Check, ChevronRight, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Chip } from "@/components/ui/chip";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
@@ -71,16 +71,18 @@ export function LocationPrayerCard() {
               <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
             </button>
           </li>
-          <li className={DIVIDER}>
+          {/* Enlarged text on a small phone needs the icon's room, or "Calculation" breaks mid-word. */}
+          <li className={cn(DIVIDER, "@container")}>
             <button
               type="button"
               aria-expanded={methodsOpen}
               aria-controls="calc-method-list"
               onClick={() => setMethodsOpen((v) => !v)}
-              className={cn(ROW, "gap-2 sm:gap-4")}
+              className={cn(ROW, "gap-2 @min-[13rem]:gap-4")}
             >
+              <Calculator size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="hidden shrink-0 @min-[13rem]:block text-rp-icon" />
               <span className="min-w-0 flex-1 break-words text-[1.0625rem]/[1.5]">{t("method")}</span>
-              <span className="min-w-0 flex-1 break-words text-end text-[0.9375rem]/[1.5] text-rp-muted" data-testid="calc-method-value">
+              <span className="min-w-0 max-w-1/2 break-words text-end text-[0.9375rem]/[1.5] text-rp-muted" data-testid="calc-method-value">
                 {method === 1 ? t("karachiShort") : methodName(method)}
               </span>
               <ChevronRight
