@@ -2,7 +2,7 @@
 // Authenticated by a shared secret only (no cookies), so it is exempt from the CSRF check in src/start.ts.
 // The secret is never logged or echoed.
 import "@tanstack/react-start/server-only";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { fetchPrayerTimes } from "@/lib/prayer-times";

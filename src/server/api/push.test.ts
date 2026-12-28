@@ -19,7 +19,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("@clerk/tanstack-react-start/server", () => ({ clerkClient: () => ({ users: { getUserList: m.getUserList } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: m.prisma }));
-vi.mock("web-push", () => ({ default: m.webpush }));
+vi.mock("web-push", () => m.webpush);
 vi.mock("@/lib/prayer-times", () => ({ fetchPrayerTimes: m.fetchPrayerTimes }));
 vi.mock("@/lib/auth/server", () => ({ getAppAuthUser: m.getAppAuthUser }));
 

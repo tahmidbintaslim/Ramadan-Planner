@@ -17,7 +17,10 @@ vi.mock("@/components/shared/link", () => ({
   Link: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const TZ = "Asia/Dhaka";
 const DAYS: TimetableDay[] = Array.from({ length: 30 }, (_, i) => {
@@ -97,6 +100,8 @@ describe("ChecklistCards", () => {
   });
 
   it("locks a row while its request is in flight and offers edit and delete row actions", () => {
+    // A touch screen: jsdom has matchMedia since 31 and reports a mouse.
+    vi.stubGlobal("matchMedia", undefined);
     const onEdit = vi.fn();
     const onDelete = vi.fn();
     render(

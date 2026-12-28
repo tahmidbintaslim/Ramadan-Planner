@@ -18,7 +18,7 @@ const ROW_DIVIDER =
   "relative after:absolute after:right-0 after:bottom-0 after:left-[60px] after:h-px after:bg-rp-rule last:after:hidden";
 
 const FINE_HOVER = "(hover: hover) and (pointer: fine)";
-// Old webviews (and jsdom) have no matchMedia: treat them as touch.
+// Old webviews have no matchMedia: treat them as touch.
 const hoverQuery = () => (typeof window.matchMedia === "function" ? window.matchMedia(FINE_HOVER) : null);
 const subscribeHover = (cb: () => void) => {
   const mq = hoverQuery();
