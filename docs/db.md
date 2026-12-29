@@ -2,7 +2,7 @@
 
 PostgreSQL hosted on Supabase. `prisma/schema.prisma` was introspected from the live database. User-owned tables are protected by application code, not RLS: the app connects with full access (Prisma, and supabase-js with the service role key), and every query filters by the signed-in user's ID.
 
-Known schema gap: `supabase/migrations` and parts of `schema.prisma` still point `user_id` foreign keys at Supabase's `auth.users`, which Clerk users are never added to. On the live schema this affects `admin_users.user_id` and `push_delivery_logs.user_id`; on a fresh database built from `supabase/migrations` it affects every user table. These keys should reference `user_profiles(id)`.
+Known schema gap: `supabase/migrations` 001 and 003 still point `user_id` foreign keys at Supabase's `auth.users`, which Clerk users are never added to. A fresh database built from them needs those keys pointed at `user_profiles(id)`. On the live database only `admin_users` and `push_delivery_logs` had this problem; migration 017 fixes both.
 
 ## Tables
 

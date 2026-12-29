@@ -9,32 +9,32 @@ datasource db {
 }
 
 model DailyContent {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  day               Int      @unique
-  ayahAr            String   @default("") @map("ayah_ar")
-  ayahBn            String   @default("") @map("ayah_bn")
-  ayahEn            String?  @map("ayah_en")
-  ayahRef           String   @default("") @map("ayah_ref")
-  hadithAr          String?  @map("hadith_ar")
-  hadithBn          String   @default("") @map("hadith_bn")
-  hadithEn          String?  @map("hadith_en")
-  hadithRef         String   @default("") @map("hadith_ref")
-  duaAr             String   @default("") @map("dua_ar")
-  duaBn             String   @default("") @map("dua_bn")
-  duaEn             String?  @map("dua_en")
-  duaContext        String?  @map("dua_context")
-  dayTaskBn         String?  @map("day_task_bn")
-  dayTaskEn         String?  @map("day_task_en")
-  checklistTemplate Json     @default("[]") @map("checklist_template")
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  day               Int       @unique
+  ayahAr            String    @default("") @map("ayah_ar")
+  ayahBn            String    @default("") @map("ayah_bn")
+  ayahEn            String?   @map("ayah_en")
+  ayahRef           String    @default("") @map("ayah_ref")
+  hadithAr          String?   @map("hadith_ar")
+  hadithBn          String    @default("") @map("hadith_bn")
+  hadithEn          String?   @map("hadith_en")
+  hadithRef         String    @default("") @map("hadith_ref")
+  duaAr             String    @default("") @map("dua_ar")
+  duaBn             String    @default("") @map("dua_bn")
+  duaEn             String?   @map("dua_en")
+  duaContext        String?   @map("dua_context")
+  dayTaskBn         String?   @map("day_task_bn")
+  dayTaskEn         String?   @map("day_task_en")
+  checklistTemplate Json      @default("[]") @map("checklist_template")
   /// pending | approved | retired (check constraint, migration 013). The app serves only approved rows.
-  reviewStatus      String   @default("pending") @map("review_status")
+  reviewStatus      String    @default("pending") @map("review_status")
   /// App user id of the admin who approved or retired the row.
-  reviewedBy        String?  @map("reviewed_by") @db.Uuid
+  reviewedBy        String?   @map("reviewed_by") @db.Uuid
   reviewedAt        DateTime? @map("reviewed_at") @db.Timestamptz(6)
   /// Where the texts and translations were taken from.
-  sourceNote        String?  @map("source_note")
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sourceNote        String?   @map("source_note")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("daily_content")
   @@schema("public")
@@ -69,10 +69,12 @@ model UserProfile {
   locationLabel     String             @default("ঢাকা, বাংলাদেশ") @map("location_label")
   createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  adminUser         AdminUser?
   calendarLink      CalendarLink?
   dailyLogs         DailyLog[]
   planTasks         PlanTask[]
   prayerGoals       PrayerGoal[]
+  pushDeliveryLogs  PushDeliveryLog[]
   pushSubscriptions PushSubscription[]
   reminderRules     ReminderRule[]
 
@@ -81,9 +83,9 @@ model UserProfile {
 }
 
 model AdminUser {
-  userId    String    @id @map("user_id") @db.Uuid
-  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
-  user      users     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  userId    String      @id @map("user_id") @db.Uuid
+  createdAt DateTime?   @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("admin_users")
   @@schema("public")
@@ -193,7 +195,7 @@ model PushDeliveryLog {
   sentAt         DateTime         @default(now()) @map("sent_at") @db.Timestamptz(6)
   rule           ReminderRule     @relation(fields: [ruleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user           users            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user           UserProfile      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([subscriptionId, ruleId, scheduledFor])
   @@index([userId, scheduledFor], map: "idx_push_delivery_logs_user_schedule")
@@ -202,16 +204,16 @@ model PushDeliveryLog {
 }
 
 model CalendarLink {
-  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId       String      @unique @map("user_id") @db.Uuid
-  googleTokens Json?       @map("google_tokens")
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String      @unique @map("user_id") @db.Uuid
+  googleTokens  Json?       @map("google_tokens")
   /// DEPRECATED legacy plaintext ICS secret; the app never writes it (see supabase/migrations/008_ics_secret_hash.sql).
   icsSecret     String?     @map("ics_secret")
   /// Lowercase hex SHA-256 of the ICS feed secret (src/lib/ics-secret.ts).
   icsSecretHash String?     @unique(map: "calendar_links_ics_secret_hash_key") @map("ics_secret_hash")
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  user         UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("calendar_links")
   @@schema("public")
@@ -713,8 +715,6 @@ model users {
   oauth_consents              oauth_consents[]
   one_time_tokens             one_time_tokens[]
   sessions                    sessions[]
-  adminUser                   AdminUser?
-  pushDeliveryLogs            PushDeliveryLog[]
 
   @@index([instance_id])
   @@index([is_anonymous])
