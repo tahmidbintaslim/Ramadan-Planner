@@ -16,6 +16,7 @@ it("fills every cell, links each app's listing, and shows the picked app on a ph
   const rows = screen.getAllByRole("row");
   const [head, ...body] = rows;
   expect(within(head).getAllByRole("link").map((a) => a.getAttribute("href"))).toHaveLength(5);
+  expect(head.querySelectorAll("img")).toHaveLength(5);
   for (const row of body) {
     const cells = within(row).getAllByRole("cell");
     expect(cells).toHaveLength(6);

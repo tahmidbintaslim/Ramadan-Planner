@@ -38,7 +38,7 @@ export function useFooterYear(serverYear: number): number {
   return useSyncExternalStore(noSubscribe, () => new Date().getFullYear(), () => serverYear);
 }
 
-/** The header (regular) and the menu sheet (compact, medium). */
+/** The header (from 1024px, where the Bengali labels fit) and the menu sheet below that. */
 const SITE_NAV = [
   ["/features", "navFeatures"],
   ["/support", "navSupport"],
@@ -56,7 +56,7 @@ export const marketingSection = "mx-auto w-full max-w-[1296px] px-4 py-16 medium
 
 /**
  * The frame of every public site page (home, features, pricing, contact): skip link, the header with the site
- * nav, sign in and the start button (a menu sheet below the regular width), the page, and the footer.
+ * nav, sign in and the start button (a menu sheet below 1024px), the page, and the footer.
  */
 export function MarketingShell({ serverYear, children }: { serverYear: number; children: ReactNode }) {
   const t = useTranslations("landing");
@@ -85,7 +85,7 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
         actions={
           <>
             {user ? null : (
-              <Link href="/sign-in" className={cn(navLink, "hidden text-rp-ink regular:inline-flex")}>
+              <Link href="/sign-in" className={cn(navLink, "hidden whitespace-nowrap text-rp-ink min-[1024px]:inline-flex")}>
                 {tAuth("login")}
               </Link>
             )}
@@ -93,7 +93,7 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
               {user ? tM("openApp") : t("getStarted")}
             </Link>
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger aria-label={tM("menu")} className={cn(roundButtonClass, "regular:hidden")}>
+              <SheetTrigger aria-label={tM("menu")} className={cn(roundButtonClass, "min-[1024px]:hidden")}>
                 <MenuIcon size={24} />
               </SheetTrigger>
               <SheetContent side="bottom" className="mx-auto max-h-[90dvh] w-full max-w-2xl gap-0 overflow-y-auto rounded-t-rp-xl border-0 bg-rp-page text-rp-ink">
@@ -125,7 +125,7 @@ export function MarketingShell({ serverYear, children }: { serverYear: number; c
           </>
         }
       >
-        <nav aria-label={tM("siteNav")} className="me-2 hidden regular:flex">
+        <nav aria-label={tM("siteNav")} className="me-2 hidden min-[1024px]:flex">
           {SITE_NAV.map(([href, key]) => (
             <Link
               key={href}

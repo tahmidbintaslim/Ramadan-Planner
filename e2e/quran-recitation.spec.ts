@@ -17,7 +17,7 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   const ayahs = [1, 2].map((ayahNo) => ({
     ayahNo, textArabic: "بِسْمِ ٱللَّهِ", textArabicClean: "بسم الله",
     textEnglish: "English translation", textBengali: "বাংলা অনুবাদ",
-    audio: { "1": { reciter: "R", url: "data:,spare", originalUrl: "data:,first" } },
+    audio: { "1": { reciter: "R", url: "/spare.mp3", originalUrl: "data:,first" } },
   }));
   await page.route(/\/api\/quran\?surah=1$/, (route) => route.fulfill({ json: {
     surahNo: 1, nameArabic: "الفاتحة", nameArabicLong: "سورة الفاتحة",
@@ -29,6 +29,8 @@ test("Quran advances when a recitation ends", async ({ page }) => {
     route.fulfill({ json: { 1: ayahs[0].audio["1"], 2: ayahs[1].audio["1"] } }),
   );
   await page.route(/\/api\/quran\?reciters=true$/, (route) => route.fulfill({ json: [{ id: 1, name: "Mishary Rashid Al Afasy" }] }));
+  // The spare copy never answers, so only the events sent below reach the player.
+  await page.route("**/spare.mp3", () => {});
   await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, "/quran/1");
   const bar = page.locator("[data-quran-audio-bar]");
@@ -56,7 +58,7 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
   // The first host fails: the same ayah goes on from the second one, without an error message.
   await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("error")));
-  expect(await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.getAttribute("src"))).toBe("data:,spare");
+  expect(await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.getAttribute("src"))).toBe("/spare.mp3");
   await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
   await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("ended")));
   await expect(bar.getByText(/^Ayah 2 /)).toBeVisible();
