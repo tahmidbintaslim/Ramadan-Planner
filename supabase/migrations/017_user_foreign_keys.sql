@@ -1,7 +1,8 @@
+-- Applied to production on 29 December 2026.
 -- Push delivery log and admin list: link user_id to user_profiles. Both pointed at auth.users, where Clerk users never
 -- are, so every insert failed: no push reminder was ever sent, and no admin could be added.
 --
--- NOT applied yet: needs the founder's OK. After 016. Safe to run again. Both live tables were empty on 29 December 2026.
+-- After 016. Safe to run again. Both live tables were empty.
 -- To undo: the same statements with auth.users(id).
 
 begin;

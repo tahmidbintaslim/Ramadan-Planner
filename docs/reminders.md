@@ -42,10 +42,6 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/push/dispat
 # {"ok":true,"checked":0,"delivered":0,"skippedUsers":0}
 ```
 
-## Needs migration 017
-
-Until `017_user_foreign_keys.sql` is applied, `push_delivery_logs.user_id` points at `auth.users`, where Clerk users never are: the delivery log insert fails, that user is skipped, and no push is sent.
-
 ## Timezone
 
 All schedules are computed in the user's time zone and are DST-safe (`date-fns-tz`).
