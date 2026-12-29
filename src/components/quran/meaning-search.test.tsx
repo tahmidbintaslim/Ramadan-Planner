@@ -70,4 +70,28 @@ describe("MeaningSearch", () => {
     fireEvent.click(screen.getByRole("button", { name: "Search by meaning" }));
     expect(await screen.findByText(/Nothing found by meaning/)).toBeInTheDocument();
   });
+
+  it("says it is searching, and gives up with an error instead of waiting forever", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => AbortSignal.abort());
+    let give!: () => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: RequestInit) => new Promise((_, reject) => {
+        give = () => init.signal?.aborted && reject(init.signal.reason);
+      })),
+    );
+    search();
+    fireEvent.click(screen.getByRole("button", { name: "অর্থ দিয়ে খুঁজুন" }));
+    expect(screen.getByText(/খোঁজা হচ্ছে/)).toBeInTheDocument();
+    give();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    timeout.mockRestore();
+  });
+
+  it("writes a Bengali reference with Bengali digits, whatever the API sends", async () => {
+    stubFetch({ matches: [{ ...AYAH, referenceBengali: "সূরা আল-বাকারা 2:153" }] });
+    search();
+    fireEvent.click(screen.getByRole("button", { name: "অর্থ দিয়ে খুঁজুন" }));
+    expect(await screen.findByText("সূরা আল-বাকারা ২:১৫৩")).toBeInTheDocument();
+  });
 });

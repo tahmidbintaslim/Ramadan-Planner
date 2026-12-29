@@ -300,6 +300,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
 
       // Prefer originalUrl, fall back to url
       const audioUrl = audioEntry.originalUrl || audioEntry.url;
+      let spareUrl = audioEntry.url === audioUrl ? "" : audioEntry.url;
       const audio = new Audio(audioUrl);
       audio.playbackRate = speed;
       audioRef.current = audio;
@@ -344,6 +345,14 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       };
 
       audio.onerror = () => {
+        // The first host is down: try the other copy of the same recitation once.
+        if (spareUrl) {
+          audio.src = spareUrl;
+          spareUrl = "";
+          audio.playbackRate = speed;
+          audio.play().catch(() => {});
+          return;
+        }
         setIsPlayingAudio(false);
         setIsAudioPaused(false);
         setAudioAyah(null);

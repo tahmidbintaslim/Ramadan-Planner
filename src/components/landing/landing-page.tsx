@@ -14,6 +14,7 @@ import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { scrollBehavior } from "@/lib/smooth-scroll";
 import { ArchLines, FeatureTour } from "./feature-tour";
+import { CompareTable } from "./compare-table";
 import { IconTile } from "./icon-tile";
 import { HeroShowcase } from "./hero-art";
 import { MarketingShell, marketingSection, useStartHref } from "./marketing-shell";
@@ -72,7 +73,7 @@ function NextPrayerRow({ timings, timeZone, now }: { timings: PhaseTimings; time
 /**
  * The web homepage (Figma page 11, "Homepage v2", founder approved): hero with today's live times and other
  * real screens in a phone over the vector arch art, then the five features told by one phone (FeatureTour), a
- * 30-second screen recording, trust and install, support and the footer. Every time is live from /api/timings.
+ * 30-second screen recording, a comparison with other apps, trust and install, support and the footer. Every time is live from /api/timings.
  */
 export { useFooterYear } from "./marketing-shell";
 
@@ -222,24 +223,33 @@ export function LandingPage({
                 <span className="size-3 rounded-rp-full bg-rp-rule" />
                 <span className="size-3 rounded-rp-full bg-rp-rule" />
               </div>
-              <video
-                controls
-                muted
-                playsInline
-                preload="none"
-                poster={`/home/demo-${lang}.webp`}
-                aria-label={t("videoLabel")}
-                width={1280}
-                height={720}
-                className="block aspect-video h-auto w-full bg-rp-page"
-              >
-                <source src={`/home/demo-${lang}.mp4`} type="video/mp4" />
-              </video>
+              {(["light", "dark"] as const).map((theme) => (
+                <video
+                  key={theme}
+                  controls
+                  muted
+                  playsInline
+                  preload="none"
+                  poster={`/home/demo-${lang}-${theme}.webp`}
+                  aria-label={t("videoLabel")}
+                  width={1280}
+                  height={720}
+                  className={cn("aspect-video h-auto w-full bg-rp-page", theme === "light" ? "block dark:hidden" : "hidden dark:block")}
+                >
+                  <source src={`/home/demo-${lang}-${theme}.mp4`} type="video/mp4" />
+                </video>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 04 Trust and install. No store badges until the apps are listed. */}
+        {/* 04 Beside other apps */}
+        <section aria-labelledby="compare-title" className={section}>
+          <SectionHead id="compare-title" title={t("cmpTitle")} sub={t("cmpSub")} />
+          <CompareTable />
+        </section>
+
+        {/* 05 Trust and install. No store badges until the apps are listed. */}
         <section aria-labelledby="trust-title" className={section}>
           <SectionHead id="trust-title" title={t("trustTitle")} />
           <BentoGrid>
@@ -267,7 +277,7 @@ export function LandingPage({
           </BentoGrid>
         </section>
 
-        {/* 05 Support & contribute */}
+        {/* 06 Support & contribute */}
         <section id="support" aria-labelledby="support-title" className={cn("rp-web-only", section)}>
           <div className="relative flex flex-col gap-6 overflow-hidden rounded-[32px] bg-rp-live p-8 text-rp-on-live regular:flex-row regular:items-center regular:p-12">
             <ArchLines className="pointer-events-none absolute -right-16 bottom-0 hidden h-[110%] text-rp-on-live/50 regular:block" />

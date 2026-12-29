@@ -17,7 +17,7 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   const ayahs = [1, 2].map((ayahNo) => ({
     ayahNo, textArabic: "بِسْمِ ٱللَّهِ", textArabicClean: "بسم الله",
     textEnglish: "English translation", textBengali: "বাংলা অনুবাদ",
-    audio: { "1": { reciter: "R", url: "data:,", originalUrl: "data:," } },
+    audio: { "1": { reciter: "R", url: "data:,spare", originalUrl: "data:,first" } },
   }));
   await page.route(/\/api\/quran\?surah=1$/, (route) => route.fulfill({ json: {
     surahNo: 1, nameArabic: "الفاتحة", nameArabicLong: "سورة الفاتحة",
@@ -53,6 +53,10 @@ test("Quran advances when a recitation ends", async ({ page }) => {
     return dock!.y - last!.y - last!.height;
   }).toBeGreaterThanOrEqual(0);
   await bar.getByRole("button", { name: "Listen to recitation" }).click();
+  await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
+  // The first host fails: the same ayah goes on from the second one, without an error message.
+  await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("error")));
+  expect(await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.getAttribute("src"))).toBe("data:,spare");
   await expect(bar.getByText(/^Ayah 1 /)).toBeVisible();
   await page.evaluate(() => (window as Window & { activeRecitation?: HTMLMediaElement }).activeRecitation!.dispatchEvent(new Event("ended")));
   await expect(bar.getByText(/^Ayah 2 /)).toBeVisible();
