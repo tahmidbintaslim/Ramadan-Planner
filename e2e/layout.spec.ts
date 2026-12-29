@@ -69,7 +69,7 @@ test("desktop: the side menu fits the 1280x800 desktop app window, and Settings 
     await page.setViewportSize({ width: 1280, height });
     await visit(page, "/today");
     await expect(nav.getByRole("link", { name: "সেটিংস" })).toBeInViewport({ ratio: 1 });
-    if (height === 800) await expect(nav.getByRole("link", { name: "সাপোর্ট ও অবদান" })).toBeInViewport({ ratio: 1 });
+    if (height === 800) await expect(nav.getByRole("link", { name: "যাকাত ও ফিতরা" })).toBeInViewport({ ratio: 1 });
   }
 });
 
