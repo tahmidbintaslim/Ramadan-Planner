@@ -69,8 +69,6 @@ import { Route as ApiPushDispatchRouteImport } from './routes/api/push.dispatch'
 import { Route as ApiPushSubscribeRouteImport } from './routes/api/push.subscribe'
 import { Route as ApiRemindersUnsubscribeRouteImport } from './routes/api/reminders.unsubscribe'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe.webhook'
-import { Route as AppHadithEditionIndexRouteImport } from './routes/_app.hadith.$edition.index'
-import { Route as AppHadithEditionChapterRouteImport } from './routes/_app.hadith.$edition.$chapter'
 import { Route as ApiCalendarGoogleCallbackRouteImport } from './routes/api/calendar.google.callback'
 import { Route as ApiCalendarGoogleConnectRouteImport } from './routes/api/calendar.google.connect'
 import { Route as ApiCalendarIcsSecretRouteImport } from './routes/api/calendar.ics.$secret'
@@ -374,16 +372,6 @@ const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppHadithEditionIndexRoute = AppHadithEditionIndexRouteImport.update({
-  id: '/hadith/$edition/',
-  path: '/hadith/$edition/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHadithEditionChapterRoute = AppHadithEditionChapterRouteImport.update({
-  id: '/hadith/$edition/$chapter',
-  path: '/hadith/$edition/$chapter',
-  getParentRoute: () => AppRoute,
-} as any)
 const ApiCalendarGoogleCallbackRoute =
   ApiCalendarGoogleCallbackRouteImport.update({
     id: '/api/calendar/google/callback',
@@ -461,11 +449,9 @@ export interface FileRoutesByFullPath {
   '/sehri-iftar/': typeof AppSehriIftarIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
-  '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
   '/api/calendar/google/connect': typeof ApiCalendarGoogleConnectRoute
   '/api/calendar/ics/$secret': typeof ApiCalendarIcsSecretRoute
-  '/hadith/$edition/': typeof AppHadithEditionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -526,11 +512,9 @@ export interface FileRoutesByTo {
   '/sehri-iftar': typeof AppSehriIftarIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/api/announcements': typeof ApiAnnouncementsIndexRoute
-  '/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
   '/api/calendar/google/connect': typeof ApiCalendarGoogleConnectRoute
   '/api/calendar/ics/$secret': typeof ApiCalendarIcsSecretRoute
-  '/hadith/$edition': typeof AppHadithEditionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -594,11 +578,9 @@ export interface FileRoutesById {
   '/_app/sehri-iftar/': typeof AppSehriIftarIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/api/announcements/': typeof ApiAnnouncementsIndexRoute
-  '/_app/hadith/$edition/$chapter': typeof AppHadithEditionChapterRoute
   '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
   '/api/calendar/google/connect': typeof ApiCalendarGoogleConnectRoute
   '/api/calendar/ics/$secret': typeof ApiCalendarIcsSecretRoute
-  '/_app/hadith/$edition/': typeof AppHadithEditionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -661,11 +643,9 @@ export interface FileRouteTypes {
     | '/sehri-iftar/'
     | '/settings/'
     | '/api/announcements/'
-    | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
     | '/api/calendar/google/connect'
     | '/api/calendar/ics/$secret'
-    | '/hadith/$edition/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -726,11 +706,9 @@ export interface FileRouteTypes {
     | '/sehri-iftar'
     | '/settings'
     | '/api/announcements'
-    | '/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
     | '/api/calendar/google/connect'
     | '/api/calendar/ics/$secret'
-    | '/hadith/$edition'
   id:
     | '__root__'
     | '/'
@@ -793,11 +771,9 @@ export interface FileRouteTypes {
     | '/_app/sehri-iftar/'
     | '/_app/settings/'
     | '/api/announcements/'
-    | '/_app/hadith/$edition/$chapter'
     | '/api/calendar/google/callback'
     | '/api/calendar/google/connect'
     | '/api/calendar/ics/$secret'
-    | '/_app/hadith/$edition/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1260,20 +1236,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/hadith/$edition/': {
-      id: '/_app/hadith/$edition/'
-      path: '/hadith/$edition'
-      fullPath: '/hadith/$edition/'
-      preLoaderRoute: typeof AppHadithEditionIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/hadith/$edition/$chapter': {
-      id: '/_app/hadith/$edition/$chapter'
-      path: '/hadith/$edition/$chapter'
-      fullPath: '/hadith/$edition/$chapter'
-      preLoaderRoute: typeof AppHadithEditionChapterRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/api/calendar/google/callback': {
       id: '/api/calendar/google/callback'
       path: '/api/calendar/google/callback'
@@ -1324,8 +1286,6 @@ interface AppRouteChildren {
   AppQuranIndexRoute: typeof AppQuranIndexRoute
   AppSehriIftarIndexRoute: typeof AppSehriIftarIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
-  AppHadithEditionChapterRoute: typeof AppHadithEditionChapterRoute
-  AppHadithEditionIndexRoute: typeof AppHadithEditionIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -1354,8 +1314,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppQuranIndexRoute: AppQuranIndexRoute,
   AppSehriIftarIndexRoute: AppSehriIftarIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
-  AppHadithEditionChapterRoute: AppHadithEditionChapterRoute,
-  AppHadithEditionIndexRoute: AppHadithEditionIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -19,7 +19,6 @@
         "metaDescription": "Local Sehri, Iftar and prayer times, daily planning, the Quran, Duas and Tasbihs, all in one place.",
         "metaOgDescription": "Every day of Ramadan, on time: sehri, iftar, prayers and your daily deeds in one place. Free and ad-free.",
         "unknown": "unknown",
-        "chapter": "Chapter",
         "to": "to",
         "pageNotFoundTitle": "Page not found",
         "pageNotFoundDesc": "We couldn't find that page. It may have moved; start again from Today.",
@@ -682,11 +681,8 @@
         "listenRecitation": "Listen to recitation",
         "reciter": "Reciter",
         "bothTranslations": "Show both translations",
-        "stopAudio": "Stop",
         "resume": "Resume",
         "pause": "Pause",
-        "mute": "Mute",
-        "unmute": "Unmute",
         "stop": "Stop",
         "bismillah": "In the name of Allah, the Most Gracious, the Most Merciful",
         "playAyah": "Play this ayah",
@@ -724,36 +720,17 @@
     },
     "hadith": {
         "title": "Hadith",
-        "empty": "No hadiths found.",
-        "edition": "{edition} · #{no}",
-        "loadError": "Hadith couldn't load right now.",
-        "arabicLabel": "Arabic",
-        "englishLabel": "English",
-        "bengaliLabel": "Bengali",
-        "moreInEdition": "+ {count} more hadiths in this edition",
-        "unknownLanguage": "Unknown language",
-        "backToList": "Back to hadith list",
-        "noNumber": "No number",
-        "viewChapter": "View chapter",
-        "unknownBook": "Unknown book",
-        "unknownChapter": "Unknown chapter",
-        "backToHome": "Back to home",
-        "viewEdition": "View edition",
-        "editionSummary": "{count} hadiths",
-        "bookNumber": "Book {value}",
-        "noEnglishMeaning": "English meaning is not available for this hadith.",
-        "noBengaliMeaning": "Bengali meaning is not available for this hadith.",
-        "listenHadith": "Listen to the hadith",
-        "pause": "Pause",
-        "resume": "Resume",
-        "stopAudio": "Stop",
-        "mute": "Mute",
-        "unmute": "Unmute",
-        "loadErrorTitle": "Hadith couldn't load right now",
-        "loadErrorBody": "We can't reach the hadith collection at the moment. Please try again in a little while; the rest of the app still works.",
-        "emptyTitle": "No hadith collections yet",
-        "emptyBody": "Collections will appear here once they are added.",
-        "tryAgain": "Try again"
+        "intro": "Hadiths on fasting and Ramadan, with Arabic, meaning, grade and source.",
+        "search": "Search hadith",
+        "topics": "Topics",
+        "allTopics": "All",
+        "count": "{count} {count, plural, one {hadith} other {hadiths}}",
+        "noResults": "No hadith found. Try another word.",
+        "grade": "Grade: {grade}",
+        "source": "Source: {source}",
+        "credit": "Hadith text and translation: HadeethEnc.com",
+        "copy": "{title}: copy",
+        "share": "{title}: share"
     },
     "accessibility": {
         "title": "Text & Theme",
@@ -1626,13 +1603,13 @@
     },
     "withAccount": {
         "auth": {
-            "unavailableBody": "We can't reach the account service right now. You can use the app without an account for now. Your deeds stay on this phone, and you can add it to your account when you sign in later."
+            "unavailableBody": "We can't reach the account service right now. You can use the app without an account for now. Your daily deeds stay on this phone, and you can add them to your account when you sign in later."
         },
         "landing": {
             "featurePrivacyDesc": "Your ibadah data is private. Sign-in runs on Clerk, and the app only reads and saves records linked to your own account."
         },
         "guestImport": {
-            "body": "What you kept on this phone before signing in: your daily deeds list, reminders, and the deeds, prayers, Quran and journal of today and of Ramadan days. Nothing already in your account is removed. You can also add it later under Account in Settings, but if you sign out before that, it is removed from this phone."
+            "body": "What you kept on this phone before signing in: your deeds list, reminders, and the deeds, prayers, Quran and journal of today and of Ramadan days. Nothing already in your account is removed. You can also add it later under Account in Settings, but if you sign out before that, it is removed from this phone."
         },
         "terms": {
             "accountBody": "The app needs a free account. The website and the district timetables are open without one. Keep your sign-in details safe and use an email address that is yours. You can delete the account from Settings at any time."

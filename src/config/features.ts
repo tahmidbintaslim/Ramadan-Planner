@@ -3,7 +3,7 @@
 // with a calm "coming soon" page and stays noindex. Turn a flag on only when the feature works end to end in
 // both languages.
 export const FEATURES = {
-  /** Edition names were English in the Bengali UI, counts were duplicated and there is no reading flow yet. */
+  /** The page is built; its texts (src/lib/hadith.json) wait for a scholar's approval. */
   hadith: false,
   /** Placeholder only. */
   books: false,
@@ -20,6 +20,8 @@ export const FEATURES = {
    * duas needs a scholar's approval first (docs/quran-duas.md).
    */
   quranDuas: false,
+  /** Bengali meanings from QuranEnc.com for the 44 ayahs damaged in our edition. A scholar checks them first (docs/ayah-meanings.md). */
+  ayahMeanings: false,
   /** The niyyah wording has no source and waits for a scholar (its own reference line says so). */
   niyyah: false,
   tasbih: true,

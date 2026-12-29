@@ -25,8 +25,11 @@ function isNodeServerBuild(env: Record<string, string | undefined>): boolean {
 // without it the build is a Node server in .output/.
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
-  // A compile-time constant, so the texts waiting for a scholar's approval are not even in the browser files (_app.duas.tsx).
-  const define: Record<string, string> = { "import.meta.env.QURAN_DUAS": JSON.stringify(FEATURES.quranDuas) };
+  // A compile-time constant, so the texts waiting for a scholar's approval are not even in the browser files (_app.duas.tsx, _app.hadith.index.tsx).
+  const define: Record<string, string> = {
+    "import.meta.env.QURAN_DUAS": JSON.stringify(FEATURES.quranDuas),
+    "import.meta.env.HADITH": JSON.stringify(FEATURES.hadith),
+  };
   for (const [target, legacy] of Object.entries(PUBLIC_FALLBACKS)) {
     if (!env[target] && env[legacy]) define[`import.meta.env.${target}`] = JSON.stringify(env[legacy]);
   }

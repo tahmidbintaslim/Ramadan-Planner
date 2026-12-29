@@ -6,6 +6,8 @@ import bn from "@/messages/bn.json";
 // The founder chose the spelling রমজান for the month and the brand. The old spelling is built from code points so
 // this file never matches itself.
 const OLD_SPELLING = "রমযান";
+// Published hadith texts keep their publisher's spelling: religious text is never altered.
+const QUOTED = "hadith.json";
 const SRC = path.resolve(import.meta.dirname, "..");
 
 function filesUnder(dir: string): string[] {
@@ -21,7 +23,7 @@ describe("Bengali spelling of Ramadan", () => {
   });
 
   it.each(["messages", "lib"])("src/%s never uses the old spelling", (dir) => {
-    const offenders = filesUnder(path.join(SRC, dir)).filter((f) => fs.readFileSync(f, "utf8").includes(OLD_SPELLING));
+    const offenders = filesUnder(path.join(SRC, dir)).filter((f) => path.basename(f) !== QUOTED && fs.readFileSync(f, "utf8").includes(OLD_SPELLING));
     expect(offenders.map((f) => path.relative(SRC, f))).toEqual([]);
   });
 });

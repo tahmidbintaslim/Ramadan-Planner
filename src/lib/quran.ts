@@ -5,7 +5,8 @@
 import { prisma } from "@/lib/prisma";
 import { cachedFetch, ttlCache } from "@/lib/ttl-cache";
 import { indexAyahs, type AyahIndex, type AyahText } from "@/lib/quran-search";
-import { hasAllTranslations, shownBengali } from "@/lib/quran-text";
+import { bengaliMeaning } from "@/lib/ayah-meanings";
+import { hasAllTranslations } from "@/lib/quran-text";
 
 export { hasAllTranslations };
 
@@ -158,7 +159,7 @@ export async function fetchSurah(surahNumber: number): Promise<SurahDetail | nul
             textArabic: a.textArabic,
             textArabicClean: a.textArabicClean,
             textEnglish: a.textEnglish,
-            textBengali: shownBengali(a.textBengali),
+            textBengali: bengaliMeaning(a.textBengali, row.surahNo, a.ayahNo),
             audio: a.audio as unknown as Record<string, AudioEntry>,
         })),
     };
@@ -193,7 +194,7 @@ export async function fetchSearchIndex(): Promise<AyahIndex | null> {
                     orderBy: [{ surahNo: "asc" }, { ayahNo: "asc" }],
                     select: { surahNo: true, ayahNo: true, textBengali: true, textEnglish: true },
                 });
-                ayahs = rows.map((r) => ({ surah: r.surahNo, ayah: r.ayahNo, bengali: shownBengali(r.textBengali), english: r.textEnglish }));
+                ayahs = rows.map((r) => ({ surah: r.surahNo, ayah: r.ayahNo, bengali: bengaliMeaning(r.textBengali, r.surahNo, r.ayahNo), english: r.textEnglish }));
             } catch (error) {
                 logDbFallback("search", error);
             }
@@ -265,7 +266,7 @@ export async function fetchRandomAyah(): Promise<{
         surahName: ayah.surah.nameArabic,
         ayahNo: ayah.ayahNo,
         textArabic: ayah.textArabic,
-        textBengali: shownBengali(ayah.textBengali),
+        textBengali: bengaliMeaning(ayah.textBengali, ayah.surahNo, ayah.ayahNo),
         textEnglish: ayah.textEnglish,
     };
 }
@@ -366,7 +367,7 @@ async function fetchSurahExternal(surahNumber: number): Promise<SurahDetail | nu
         surah.ayahs = surah.ayahs.map((a) => ({
             ...a,
             textEnglish: tr?.english.get(a.ayahNo) ?? "",
-            textBengali: shownBengali(tr?.bengali.get(a.ayahNo) ?? ""),
+            textBengali: bengaliMeaning(tr?.bengali.get(a.ayahNo) ?? "", surahNumber, a.ayahNo),
         }));
         return surah;
     } catch {
@@ -414,7 +415,7 @@ async function fetchTranslationsExternal(): Promise<AyahText[]> {
         surah.ayahs.map((a, j) => ({
             surah: surah.number,
             ayah: a.numberInSurah,
-            bengali: a.text,
+            bengali: bengaliMeaning(a.text, surah.number, a.numberInSurah),
             english: en[i]?.ayahs[j]?.text ?? "",
         })),
     );

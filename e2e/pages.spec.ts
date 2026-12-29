@@ -44,16 +44,14 @@ test("/signup redirects to the one sign-up page (#57)", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-up\/?$/);
 });
 
-// Hadith is switched off (src/config/features.ts): no menu links to it and its URLs show the calm coming-soon page.
-test("/hadith and its sub-routes show the coming-soon page, noindex, and nothing links to them", async ({ page }) => {
-  for (const path of ["/hadith", "/hadith/bukhari", "/hadith/nope/does-not-exist-x"]) {
-    const res = await visit(page, path);
-    expect(res?.status(), path).toBe(200);
-    await expect(page.getByTestId("coming-soon")).toBeVisible();
-    await expect(page.getByTestId("coming-soon")).toContainText("শিগগিরই আসছে");
-    expect(await page.locator('meta[name="robots"]').last().getAttribute("content")).toMatch(/noindex/);
-    expect(await page.content()).not.toMatch(LEAK);
-  }
+// Hadith is switched off (src/config/features.ts): no menu links to it and its URL shows the calm coming-soon page.
+test("/hadith shows the coming-soon page, noindex, and nothing links to it", async ({ page }) => {
+  const res = await visit(page, "/hadith");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByTestId("coming-soon")).toBeVisible();
+  await expect(page.getByTestId("coming-soon")).toContainText("শিগগিরই আসছে");
+  expect(await page.locator('meta[name="robots"]').last().getAttribute("content")).toMatch(/noindex/);
+  expect(await page.content()).not.toMatch(LEAK);
   await visit(page, "/today");
   await expect(page.locator('a[href^="/hadith"]')).toHaveCount(0);
 });
