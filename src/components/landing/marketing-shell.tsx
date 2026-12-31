@@ -15,14 +15,13 @@ import { cn } from "@/lib/utils";
 import { CookieBanner } from "./cookie-consent";
 
 /**
- * Where "Get started" leads: onboarding for a first-time guest, straight to Today otherwise. The server (and
+ * Where "Get started" leads: onboarding on a device without a chosen place, straight to Today otherwise. The server (and
  * the hydrating render) link to onboarding; the device's choice is read after mount and followed on every save.
  */
 export function useStartHref(): string {
-  const { user } = useAuth();
   const onboard = useSyncExternalStore(
     subscribeStoredLocation,
-    () => needsOnboarding(user !== null),
+    () => needsOnboarding(),
     () => true,
   );
   return onboard ? "/welcome" : "/today";

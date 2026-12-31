@@ -44,9 +44,14 @@ async function run(request: Request): Promise<Response> {
   const paramError = timingsParamError(searchParams);
   if (paramError) return json({ error: paramError }, { status: 400 });
 
-  const timezone = searchParams.get("tz") ?? DHAKA_DEFAULTS.timezone;
+  let timezone = searchParams.get("tz") ?? DHAKA_DEFAULTS.timezone;
   if (!isValidTimeZoneParam(timezone)) {
     return json({ error: "Invalid timezone" }, { status: 400 });
+  }
+  // Without coordinates or a default city, Dhaka as a whole (as in ramadan-timetable.ts): its sun times on another
+  // zone's clock put iftar at noon in Rome.
+  if (!searchParams.has("lat") && !searchParams.has("lng") && !TIMEZONE_DEFAULT_COORDS[timezone]) {
+    timezone = DHAKA_DEFAULTS.timezone;
   }
   // Clients send their local date (YYYY-MM-DD), so the CDN cache key changes at local midnight.
   const rawDate = searchParams.get("date");

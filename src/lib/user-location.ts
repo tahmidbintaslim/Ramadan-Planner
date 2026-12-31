@@ -121,7 +121,7 @@ export function locationFromCoords(lat: number, lng: number, deviceTz: string, n
 }
 
 /** Next to Bangladesh a position cannot tell the country (Agartala is 25 km from a district town): the phone's zone does. */
-const NEIGHBOUR_ZONES = ["Asia/Kolkata", "Asia/Calcutta", "Asia/Yangon", "Asia/Rangoon"];
+const NEIGHBOUR_ZONES = ["Asia/Kolkata", "Asia/Calcutta", "Asia/Yangon", "Asia/Rangoon", "Asia/Kathmandu", "Asia/Katmandu"];
 
 /**
  * The place for a device position. In Bangladesh, whatever other zone the phone's clock is set to, it is a district,
@@ -226,38 +226,6 @@ export function signedInFromCookie(cookie: string): boolean {
   return Number.isFinite(n) && n > 0;
 }
 
-/** First-run gate: only a guest without a stored location is sent to onboarding; signed-in users never are. */
-export function shouldOnboard({ hasLocation, signedIn }: { hasLocation: boolean; signedIn: boolean }): boolean {
-  return !hasLocation && !signedIn;
-}
-
-export type GateDecision = "wait" | "clear" | "onboard";
-
-/** How long the gate waits for the auth client before treating the visitor as a guest (as the planner does). */
-export const GUEST_AUTH_WAIT_MS = 3000;
-
-/**
- * The Home's first-run gate, decided once per mount. A stored location or a signed-in cookie clears it at once.
- * Otherwise it waits for the auth client: a resolved signed-in user clears it, a resolved guest (or an auth
- * client that has not answered within the guest timeout) is onboarded.
- */
-export function gateDecision(input: {
-  hasLocation: boolean;
-  cookieSignedIn: boolean;
-  authLoading: boolean;
-  signedIn: boolean;
-  authTimedOut: boolean;
-  /** No Clerk session cookie at all (signed out), known before the auth client loads. */
-  cookieMissing?: boolean;
-}): GateDecision {
-  if (input.hasLocation || input.cookieSignedIn) return "clear";
-  // No session cookie is already "signed out": a first visit goes straight to onboarding instead of waiting up to
-  // 3 s for the auth client (the plan list trusts the same cookie).
-  if (input.authLoading && !input.authTimedOut && !input.cookieMissing) return "wait";
-  if (!input.authLoading && input.signedIn) return "clear";
-  return "onboard";
-}
-
 /** Request parameters for the stored location, for screens that would otherwise prompt for geolocation. */
 export function storedRequestLocation(): { tz: string; lat: number; lng: number } | null {
   const loc = readStoredLocation();
@@ -311,35 +279,16 @@ export function markOnboardingDone(): void {
   doneThisSession = true;
 }
 
-/** True once onboarding was finished or skipped in this page session. */
-export function onboardingDoneThisSession(): boolean {
-  return doneThisSession;
-}
-
-/** True when this device's choice can be read (blocked storage would loop the visitor back to onboarding). */
-export function locationStorageReadable(): boolean {
-  try {
-    localStorage.getItem(LOCATION_STORAGE_KEY);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Synchronous browser check for client navigations (the route's beforeLoad), from storage and the cookie only.
- * False on the server and whenever storage cannot be read.
+ * True when this device has no chosen place, signed in or not: the zone's default city can be hours off. False on the
+ * server, once onboarding was finished or skipped, and when storage cannot be read (it would loop back forever).
  */
-export function needsOnboarding(signedIn = false): boolean {
+export function needsOnboarding(): boolean {
   if (typeof window === "undefined" || doneThisSession) return false;
   try {
-    // An unreadable store (blocked storage) would loop the visitor back to onboarding: never gate then.
     localStorage.getItem(LOCATION_STORAGE_KEY);
   } catch {
     return false;
   }
-  return shouldOnboard({
-    hasLocation: readStoredLocation() !== null,
-    signedIn: signedIn || signedInFromCookie(document.cookie),
-  });
+  return readStoredLocation() === null;
 }

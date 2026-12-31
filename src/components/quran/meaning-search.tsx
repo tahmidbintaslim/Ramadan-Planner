@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { localizeAsciiDigits } from "@/lib/locale-number";
 import { lastReadHref } from "@/lib/quran-last-read";
+import { shownBengali } from "@/lib/quran-text";
 import { ROW } from "./surah-row";
 
 interface PeaceMatch {
@@ -86,7 +87,8 @@ export function MeaningSearch({ query }: { query: string }) {
             <ul className="divide-y divide-rp-rule" data-testid="meaning-results">
               {state.matches.map((m) => {
                 const [surah, ayah] = m.id.split(":").slice(1).map(Number);
-                const text = bn ? (m.bengali ?? m.english) : (m.english ?? m.bengali);
+                const bengali = m.bengali && shownBengali(m.bengali);
+                const text = bn ? (bengali ?? m.english) : (m.english ?? bengali);
                 return (
                   <li key={m.id}>
                     <Link href={lastReadHref({ surah, ayah })} className={`${ROW} flex-col !items-start !gap-1 !py-3`}>
@@ -96,7 +98,7 @@ export function MeaningSearch({ query }: { query: string }) {
                           {m.arabic}
                         </span>
                       ) : null}
-                      <span lang={text === m.bengali ? "bn" : "en"} className="rp-reading-small text-rp-ink [overflow-wrap:anywhere]">
+                      <span lang={text === bengali ? "bn" : "en"} className="rp-reading-small text-rp-ink [overflow-wrap:anywhere]">
                         {text}
                       </span>
                     </Link>

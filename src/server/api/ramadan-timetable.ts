@@ -42,6 +42,7 @@ async function run(request: Request): Promise<Response> {
     searchParams.get("location") ??
     (TIMEZONE_DEFAULT_COORDS[timezone]?.label ?? locationLabelFromTimezone(timezone) ?? DHAKA_DEFAULTS.locationLabel);
 
+  if (location.length > 120) return json({ error: "Invalid location" }, { status: 400 });
   if (isNaN(lat) || isNaN(lng)) {
     return json({ error: "Invalid coordinates" }, { status: 400 });
   }

@@ -12,6 +12,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   and source shown. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
 - A public timetable page for each of the 64 districts, found by typing its name in Bengali or English, and a sehri and iftar picture to share.
 - Your own place and times are in the page as it arrives, so Today and the timetable open fast on slow connections.
+- Every new device asks for your place, signed in or not, so no one sees another city's times under their own name.
 - One tap finds your place, or search for it. The language follows it, Bengali in Bangladesh and English elsewhere,
   until you pick one yourself.
 - The 30-day Ramadan timetable with the three ashras, printable.

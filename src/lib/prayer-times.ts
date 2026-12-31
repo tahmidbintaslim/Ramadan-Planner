@@ -131,7 +131,8 @@ async function fetchCalculatedTimes(
     const adjustmentParams = getHijriAdjustmentParams(hijriOffsetWithAdjust(country, calc.hijriAdjust));
     const key = cacheKey(latitude, longitude, date, timezone, methodParams + adjustmentParams);
     const cached = getFromCache(key);
-    if (cached) return cached;
+    // The times are shared, the label is the caller's own: it can be an address someone typed.
+    if (cached) return { ...cached, location: locationLabel };
 
     const url = `${ALADHAN_BASE}/${date}?latitude=${latitude}&longitude=${longitude}&${methodParams}&timezonestring=${encodeURIComponent(timezone)}${adjustmentParams}`;
     let json: AlAdhanResponse;
