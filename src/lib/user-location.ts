@@ -121,7 +121,7 @@ export function locationFromCoords(lat: number, lng: number, deviceTz: string, n
 }
 
 /** Next to Bangladesh a position cannot tell the country (Agartala is 25 km from a district town): the phone's zone does. */
-const NEIGHBOUR_ZONES = ["Asia/Kolkata", "Asia/Calcutta", "Asia/Yangon", "Asia/Rangoon", "Asia/Kathmandu", "Asia/Katmandu"];
+const NEIGHBOUR_ZONES = ["Asia/Kolkata", "Asia/Calcutta", "Asia/Yangon", "Asia/Rangoon", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Thimphu", "Asia/Thimbu"];
 
 /**
  * The place for a device position. In Bangladesh, whatever other zone the phone's clock is set to, it is a district,

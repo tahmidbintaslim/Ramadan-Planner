@@ -10,7 +10,6 @@ import { useCached } from "@/lib/data-cache";
 import { shellUrls } from "@/hooks/use-shell-day";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { readStoredLocation, subscribeStoredLocation } from "@/lib/user-location";
-import { deviceTimeZone } from "@/components/today/use-home-timings";
 import type { ReminderRuleDTO } from "@/actions/planner";
 
 export interface GuestOccurrence {
@@ -94,14 +93,15 @@ export function useGuestLocalReminders(): void {
   const today = useLocalTodayISO();
   const permission = useNotificationPermission();
   const active = !loading && isGuest && permission === "granted";
+  // Nothing until a place is chosen: the server's default city would ring at the wrong hour.
   // Follows the place and the minute corrections: the shell does not render again when Settings changes them.
-  const url = useSyncExternalStore(subscribeStoredLocation, () => (active ? shellUrls().today : null), () => null);
+  const url = useSyncExternalStore(subscribeStoredLocation, () => (active && readStoredLocation() ? shellUrls().today : null), () => null);
   const { data: timings } = useCached<{ prayerTimes?: RulePrayerTimes }>(url);
 
   useEffect(() => {
     const prayerTimes = timings?.prayerTimes;
-    if (!active || !prayerTimes || rules.length === 0) return;
-    const timeZone = readStoredLocation()?.tz ?? deviceTimeZone();
+    const timeZone = readStoredLocation()?.tz;
+    if (!active || !prayerTimes || !timeZone || rules.length === 0) return;
     const name = (type: string) =>
       type === "sehri" || type === "iftar" || type === "custom"
         ? t(type)

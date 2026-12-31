@@ -16,9 +16,9 @@ export function usePlaceSaved() {
   const locale = useLocale();
   const t = useTranslations("onboarding");
   const { user } = useAuth();
-  return (loc: StoredLocation) => {
+  return (loc: StoredLocation, options?: { onlyIfUnset?: boolean }) => {
     if (loc.kind === "default") return;
-    if (user) void saveAccountPlace(loc, locale).then((ok) => ok || toast.error(t("accountPlaceFailed")));
+    if (user) void saveAccountPlace(loc, locale, options).then((ok) => ok || toast.error(t("accountPlaceFailed")));
     // Offline the messages cannot be reloaded; the next page load has the language.
     if ((loc.country === "BD") !== (locale === "bn") && navigator.onLine) void router.invalidate();
   };

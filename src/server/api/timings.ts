@@ -33,6 +33,7 @@ export function timingsParamError(searchParams: URLSearchParams, now = new Date(
   for (const key of searchParams.keys()) if (!ALLOWED_PARAMS.has(key)) return "Unknown parameter";
   const date = searchParams.get("date");
   if (date && Math.abs(Date.parse(date) - now.getTime()) > 400 * 86_400_000) return "Date out of range";
+  if (searchParams.has("lat") !== searchParams.has("lng")) return "Invalid latitude or longitude";
   if ((searchParams.get("location") ?? "").length > 120) return "Invalid location";
   const calc = calcFromSearchParams(searchParams);
   if ("error" in calc) return calc.error;

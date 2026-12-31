@@ -27,4 +27,14 @@ describe("useOnboardingGate", () => {
     expect(result.current).toBe("onboard");
     expect(navigate).toHaveBeenCalledWith({ to: "/welcome", replace: true });
   });
+
+  it("blocked storage never asks: the answer could not be kept, so it would ask forever", () => {
+    const blocked = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const { result } = renderHook(() => useOnboardingGate());
+    expect(result.current).toBe("clear");
+    expect(navigate).not.toHaveBeenCalled();
+    blocked.mockRestore();
+  });
 });

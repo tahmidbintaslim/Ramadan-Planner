@@ -47,9 +47,10 @@ describe("building a location", () => {
     // A phone in Chattogram whose clock is set to another country.
     expect(detectPlace(22.3569, 91.7832, "Asia/Bangkok")!.place).toMatchObject({ districtId: "chattogram", tz: "Asia/Dhaka", country: "BD" });
     // A phone still on Bangladesh's zone in London: neither place would be right.
-    // Eastern Nepal is within 100 km of Panchagarh, but keeps Nepal's clock (15 minutes behind Bangladesh).
-    expect(detectPlace(26.64, 87.99, "Asia/Kathmandu")!.place).toMatchObject({ kind: "geo", tz: "Asia/Kathmandu" });
     expect(detectPlace(51.5, -0.12, "Asia/Dhaka")).toBeNull();
+    // Eastern Nepal and southern Bhutan are within 100 km of Panchagarh, but keep their own clock.
+    expect(detectPlace(26.64, 87.99, "Asia/Kathmandu")!.place).toMatchObject({ kind: "geo", tz: "Asia/Kathmandu" });
+    expect(detectPlace(26.9, 89.1, "Asia/Thimphu")!.place).toMatchObject({ kind: "geo", tz: "Asia/Thimphu" });
   });
 
   it("a device position abroad is rounded to 2 decimals and keeps the device's zone", () => {

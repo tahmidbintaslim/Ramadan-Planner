@@ -20,6 +20,12 @@ describe("a time zone without a default city and no coordinates", () => {
   });
 });
 
+it("one coordinate without the other is refused: the missing one would be Dhaka's", async () => {
+  for (const [handler, path] of [[handleTimings, "timings"], [handleRamadanTimetable, "ramadan-timetable"]] as const) {
+    expect((await handler(new Request(`https://example.test/api/${path}?tz=Europe/Rome&lat=41.9`))).status).toBe(400);
+  }
+});
+
 describe("one place asked for under two names", () => {
   afterEach(() => vi.unstubAllGlobals());
 
