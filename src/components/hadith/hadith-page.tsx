@@ -32,10 +32,7 @@ export function HadithPage({ hadiths }: { hadiths: readonly Hadith[] }) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
-        <p className="rp-small text-rp-muted">{t("intro")}</p>
-      </div>
+      <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
 
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-rp-muted" />

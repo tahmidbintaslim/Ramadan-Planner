@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
@@ -9,14 +9,11 @@ import {
   DuaIcon,
   HeartIcon,
   PlanIcon,
-  TasbihIcon,
-  ZakatIcon,
-  type IconProps,
 } from "@/components/icons/islamic-icons";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { IFTAR_WINDOW_MS, type PhaseTimings, type PrayerPhase } from "@/lib/prayer-phase";
 import { cn } from "@/lib/utils";
-import { featureOn, isHiddenPath } from "@/config/features";
+import { featureOn } from "@/config/features";
 import { DuaCard } from "@/components/duas/dua-card";
 import { ChecklistCards } from "@/components/plan/checklist";
 import { planDisplayOrder, type PlanWindow } from "@/components/plan/plan-logic";
@@ -50,44 +47,6 @@ export function PhaseCard({ kind, className }: { kind: PhaseCardKind; className?
     <div data-testid="phase-card" data-kind={kind} className={className}>
       <DuaCard id={kind === "niyyah" ? "niyyah" : "iftar"} icon={<DuaIcon size={24} className="text-rp-accent" />} />
     </div>
-  );
-}
-
-// ── Feature tiles ─────────────────────────────────────
-
-// The Quran is a tab of its own, so it has no tile. Only features that are on (src/config/features.ts) get a tile.
-type FeatureTile = {
-  key: "tileDuas" | "tileTasbih" | "tileZakat";
-  href: string;
-  Icon: ComponentType<IconProps>;
-};
-export const FEATURE_TILES: ReadonlyArray<FeatureTile> = ([
-  { key: "tileDuas", href: "/duas", Icon: DuaIcon },
-  { key: "tileTasbih", href: "/tasbih", Icon: TasbihIcon },
-  { key: "tileZakat", href: "/zakat", Icon: ZakatIcon },
-] as FeatureTile[]).filter((tile) => !isHiddenPath(tile.href));
-
-export function FeatureTiles({ className }: { className?: string }) {
-  const t = useTranslations("home");
-  return (
-    <section aria-labelledby="home-companions" className={cn("flex flex-col gap-3", className)}>
-      <SectionHeader title={<span id="home-companions">{t("companions")}</span>} />
-      <ul className="grid grid-cols-3 gap-3">
-        {FEATURE_TILES.map(({ key, href, Icon }) => (
-          <li key={key}>
-            <Link
-              href={href}
-              className="flex h-full min-h-[100px] flex-col items-center justify-center gap-2 rounded-rp-md border border-rp-input bg-rp-surface px-1 py-4 text-rp-ink transition-colors outline-none hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              <span className="flex size-11 items-center justify-center rounded-rp-full bg-rp-accent-tint text-rp-accent">
-                <Icon size={24} />
-              </span>
-              <span className="rp-caption text-center">{t(key)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -140,7 +99,7 @@ export function PlanPreview({ state, className }: { state: PlanPreviewState; cla
   const showCount = state.ready && state.total > 0;
 
   return (
-    <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-2", className)}>
+    <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-3", className)}>
       <SectionHeader
         title={
           <span id="home-plan">

@@ -57,15 +57,13 @@ test.describe("mobile Home", () => {
     const hero = page.getByRole("region", { name: /নামাজের সময় ও কাউন্টডাউন|Prayer time and countdown/ });
     await expect(hero).toBeVisible();
     await expect(hero).toHaveAttribute("data-phase", "iftar");
-    await expect(page.getByTestId("hero-source")).toContainText("AlAdhan");
+    // Verified times carry no source line.
+    await expect(page.getByTestId("hero-source")).toHaveCount(0);
     await expect(page.getByTestId("pair-iftar")).toBeVisible();
     await expect(page.getByTestId("phase-card")).toHaveAttribute("data-kind", "iftarDua");
     await expect(page.locator("li[data-prayer]")).toHaveCount(5);
     await expect(page.locator('li[data-prayer="maghrib"]')).toHaveAttribute("data-state", "next");
-    for (const href of ["/duas", "/tasbih", "/zakat"]) {
-      await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
-    }
-    // Mobile order: phase + next prayer, Sehri/Iftar, the five prayers, one contextual card, today's plan link, tiles.
+    // Mobile order: phase + next prayer, Sehri/Iftar, the five prayers, one contextual card, today's plan link.
     const top = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().top);
     const order = [
       await top('[data-phase]'),
@@ -73,7 +71,6 @@ test.describe("mobile Home", () => {
       await top("li[data-prayer]"),
       await top('[data-testid="phase-card"]'),
       await top('[data-testid="plan-preview"]'),
-      await top('main a[href="/duas"]'),
     ];
     const heroHeight = await page.locator("[data-phase]").first().evaluate((el) => el.getBoundingClientRect().height);
     // v4 next-prayer card: padding 24, top row, Title 2, Display L time (about 176 tall).

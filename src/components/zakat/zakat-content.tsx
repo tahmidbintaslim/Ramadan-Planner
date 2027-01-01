@@ -109,7 +109,6 @@ export function FitraSection({ announced }: { announced: AnnouncedFitra | null }
 
 export function ZakatContent() {
   const tNav = useTranslations("nav");
-  const tLanding = useTranslations("landing");
   const tZakat = useTranslations("zakat");
   const locale = useLocale();
   const todayISO = useLocalTodayISO();
@@ -151,17 +150,16 @@ export function ZakatContent() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 min-[1000px]:max-w-none">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 min-[1000px]:max-w-none">
       <div className="space-y-1">
         <h1 className="rp-large-title text-rp-ink">{tNav("zakat")}</h1>
-        <p className="rp-small rp-measure text-rp-muted">{tLanding("featureZakatDesc")}</p>
         <a href="#fitra" className="rp-small inline-flex min-h-11 items-center text-rp-accent underline underline-offset-4">
           {tZakat("fitraTitle")}
         </a>
       </div>
 
       {/* From 1000 px the result stays in view beside the amounts being typed. */}
-      <div className="flex flex-col gap-5 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-6">
+      <div className="flex flex-col gap-8 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-6">
         <div className="contents min-[1000px]:sticky min-[1000px]:top-8 min-[1000px]:order-2 min-[1000px]:block">
           <section className="space-y-3 rounded-rp-md bg-rp-surface p-4" data-testid="zakat-summary">
             <dl className="space-y-1">
@@ -196,7 +194,7 @@ export function ZakatContent() {
             )}
           </section>
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-8">
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={`zakat-${group.id}`} className="space-y-2">
               <h2 id={`zakat-${group.id}`} className="rp-caption px-4 text-rp-muted">

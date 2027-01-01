@@ -261,7 +261,7 @@ export function RemindersContent() {
   const fid = (name: string) => (draft?.isNew ? `new-reminder-${name}` : `rule-${draft?.rule.id}-${name}`);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className="rp-large-title text-rp-ink">{tNav("remindersShort")}</h1>
 
       {/* Guests: browser notifications while the app is open (after permission); an account adds server push. */}
@@ -355,7 +355,6 @@ export function RemindersContent() {
                 </li>
               ))}
             </ul>
-            <p className="rp-small px-4 text-rp-muted">{t("rowHint")}</p>
           </>
         )}
       </section>
@@ -364,7 +363,7 @@ export function RemindersContent() {
       <section className="flex items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-pause">
         <div className="min-w-0 flex-1">
           <h2 id="reminder-pause" className="rp-row text-rp-ink">{tPause("remindersTitle")}</h2>
-          <p id="reminder-pause-body" className="rp-small text-rp-muted">{tPause("remindersBody")}</p>
+          <p id="reminder-pause-body" className="rp-small text-rp-muted">{tPause(pause.paused ? "remindersOn" : "remindersBody")}</p>
           {remindersFailed ? <p role="alert" className="rp-small text-destructive">{tPause("remindersFailed")}</p> : null}
         </div>
         <Switch checked={pause.paused} onCheckedChange={togglePaused} disabled={pausing} aria-labelledby="reminder-pause" aria-describedby="reminder-pause-body" />

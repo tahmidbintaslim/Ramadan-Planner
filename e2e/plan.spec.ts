@@ -123,7 +123,6 @@ test.describe("day plan (mobile)", () => {
 
     // Edit: rename and move a deed, then delete another.
     // Row actions (mouse device): shown on hover or keyboard focus. The touch swipe is tested below.
-    await expect(page.getByText("সারির ওপর মাউস রাখলে সম্পাদনা ও মুছে ফেলার অপশন আসে।")).toBeVisible();
     await page.getByRole("checkbox", { name: /^পরিবারের সাথে দোয়া/ }).hover();
     await page.getByRole("button", { name: "পরিবারের সাথে দোয়া সম্পাদনা করুন" }).click();
     await expect(sheet.getByRole("heading", { name: "আমল সম্পাদনা" })).toBeVisible();

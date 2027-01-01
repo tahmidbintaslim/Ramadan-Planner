@@ -357,7 +357,7 @@ export function LocationPickerFields({ picker, className }: { picker: LocationPi
             className="rp-row h-full min-w-0 flex-1 bg-transparent text-rp-ink outline-none placeholder:text-rp-muted"
           />
         </div>
-        <p id={helperId} className="rp-caption text-rp-muted">
+        <p id={helperId} className="sr-only">
           {t("districtHelper")}
         </p>
         <ul

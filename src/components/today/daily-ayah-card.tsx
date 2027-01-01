@@ -60,7 +60,7 @@ export function DailyAyahCard({ ramadanDay, className }: { ramadanDay: number | 
   const meaning = locale === "en" ? ayah.en || ayah.bn : ayah.bn;
 
   return (
-    <section aria-labelledby="home-ayah" data-testid="daily-ayah" className={cn("flex flex-col gap-2", className)}>
+    <section aria-labelledby="home-ayah" data-testid="daily-ayah" className={cn("flex flex-col gap-3", className)}>
       <h2 id="home-ayah" className="rp-headline text-rp-ink">
         {tHome("ayahTitle")}
       </h2>

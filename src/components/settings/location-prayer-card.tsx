@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Chip } from "@/components/ui/chip";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
 import { useDistrictLabel } from "@/components/layout/app-header";
-import { useMethodName } from "@/components/prayer/use-calc-source";
+import { useCalcSource, useMethodName } from "@/components/prayer/use-calc-source";
 import { deviceTimeZone } from "@/components/today/use-home-timings";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { METHOD_IDS, defaultMethodForCountry, type MethodId, type School } from "@/lib/calc-method";
@@ -15,11 +15,11 @@ import { formatLocalizedNumber } from "@/lib/locale-number";
 import { readHijriAdjust, subscribeStoredLocation, writeHijriAdjust, writeStoredLocation } from "@/lib/user-location";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
+import { ReportTimeRow } from "@/components/prayer/report-time-row";
+import { DIVIDER, ROW } from "./row";
 import { TimeAdjustment } from "./time-adjustment";
 
-export const ROW =
-  "rp-row flex min-h-[52px] w-full items-center gap-4 px-4 py-2 text-left text-rp-ink transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus";
-export const DIVIDER = "relative after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-rp-rule last:after:hidden";
+export { DIVIDER, ROW };
 const ADJUSTMENTS = [-2, -1, 0, 1, 2] as const;
 
 /**
@@ -33,6 +33,7 @@ export function LocationPrayerCard() {
   const t = useTranslations("calc");
   const locale = useLocale();
   const methodName = useMethodName();
+  const calcSource = useCalcSource();
   const stored = useStoredLocation();
   const place = useDistrictLabel();
   const hijriAdjust = useSyncExternalStore(subscribeStoredLocation, readHijriAdjust, () => 0);
@@ -61,7 +62,7 @@ export function LocationPrayerCard() {
 
   return (
     <section data-testid="location-prayer-card" aria-label={t("sectionTitle")}>
-      <div className="space-y-4">
+      <div className="space-y-6">
         <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
           <li className={DIVIDER}>
             <button type="button" onClick={() => setSheetOpen(true)} className={ROW}>
@@ -95,7 +96,6 @@ export function LocationPrayerCard() {
 
         {methodsOpen ? (
           <div className="space-y-2">
-            <p className="rp-small px-4 text-rp-muted">{t("methodHint")}</p>
             <ul id="calc-method-list" role="radiogroup" aria-label={t("method")} className="overflow-hidden rounded-rp-md bg-rp-surface">
               {methods.map((m) => (
                 <li key={m} className={DIVIDER}>
@@ -152,7 +152,10 @@ export function LocationPrayerCard() {
         </div>
 
         </div>
-        <TimeAdjustment />
+        <div className="divide-y divide-rp-rule overflow-hidden rounded-rp-md bg-rp-surface">
+          <TimeAdjustment />
+          <ReportTimeRow place={place ?? ""} source={calcSource({ method, school }) ?? "AlAdhan"} />
+        </div>
         <p className="rp-caption px-4 text-rp-muted">{t("footer")}</p>
       </div>
       <LocationSheet open={sheetOpen} onOpenChange={setSheetOpen} />

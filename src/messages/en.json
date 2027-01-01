@@ -123,9 +123,10 @@
         "more": "One fast more",
         "note": "Private: this count of fasts is saved on this device only, never sent to us.",
         "remindersTitle": "Pause prayer reminders",
-        "remindersBody": "For the days of your period, or whenever you need it. Sehri and iftar reminders still come. End the pause on this device and the reminders you had come back. Times already in Google Calendar stay. We never ask or store why.",
+        "remindersBody": "For the days of your period, or whenever you need it. Sehri and iftar reminders still come.",
         "remindersFailed": "Some reminders are not changed yet. The app tries again by itself when you are online.",
-        "signOutFailed": "The paused reminders could not be switched on again. Check your connection and try again. If you sign out now, you will have to switch them on yourself later."
+        "signOutFailed": "The paused reminders could not be switched on again. Check your connection and try again. If you sign out now, you will have to switch them on yourself later.",
+        "remindersOn": "Paused. End it on this device and your reminders come back. Times in Google Calendar stay."
     },
     "salah": {
         "fajr": "Fajr",
@@ -228,7 +229,6 @@
         "emptyBody": "Start with the suggested deeds, then adjust them to suit you.",
         "addOwn": "Or add your own",
         "addSuggested": "Add suggested deeds",
-        "groupEmpty": "Nothing planned for this time",
         "addAmal": "Add a new deed",
         "addSheetTitle": "New deed",
         "addSheetDescription": "Name it and choose a time of day.",
@@ -261,7 +261,6 @@
         "deleteConfirmTitle": "Delete “{title}”?",
         "deleteConfirmBody": "It will be removed from today's list. This can't be undone.",
         "cancel": "Cancel",
-        "hoverHint": "Point at a row to edit or delete it.",
         "swipeHint": "Swipe a row left to edit or delete it.",
         "timesUnit": "times",
         "noTarget": "No target",
@@ -287,7 +286,6 @@
         "rules": "Your reminders",
         "noRules": "No reminders yet. Add one for sehri or iftar below to get started.",
         "editReminder": "Edit reminder",
-        "rowHint": "Tap a reminder to change it.",
         "atTime": "At the time",
         "minutesBefore": "{n} min before",
         "minutesAfter": "{n} min after",
@@ -316,7 +314,8 @@
         "offsetInvalid": "Enter whole minutes, from 0 to {limit}.",
         "offsetSide": "Before or after",
         "before": "before",
-        "after": "after"
+        "after": "after",
+        "pushOffShort": "Notifications are off. Turn them on"
     },
     "settings": {
         "title": "Settings",
@@ -324,7 +323,6 @@
         "clockFormat": "Time format",
         "clockFormat12": "12-hour",
         "clockFormat24": "24-hour",
-        "clockFormatHint": "12-hour times show AM or PM.",
         "location": "Location",
         "theme": "Theme",
         "light": "Light",
@@ -442,9 +440,7 @@
         "featureDuas": "Duas",
         "featureDuasDesc": "Discover Duas from the Quran and share them with loved ones.",
         "featureTasbih": "Tasbih Counter",
-        "featureTasbihDesc": "Track dhikr with a simple digital counter and keep your daily istighfar and salawat goals.",
         "featureZakat": "Zakat Calculator",
-        "featureZakatDesc": "Quickly estimate your zakat amount from savings and liabilities with a clear, simple calculator.",
         "featureGoals": "Ramadan goals and plans",
         "featureGoalsDesc": "Set personal targets: finish the Quran, give daily charity, pray Tahajjud every night. Track your streak and stay motivated.",
         "featureReminders": "Smart Reminders",
@@ -719,7 +715,6 @@
     },
     "hadith": {
         "title": "Hadith",
-        "intro": "Hadiths on fasting and Ramadan, with Arabic, meaning, grade and source.",
         "search": "Search hadith",
         "topics": "Topics",
         "allTopics": "All",
@@ -788,7 +783,6 @@
         "maghfirahShort": "Forgiveness",
         "najatShort": "Salvation",
         "rozaShort": "Day",
-        "tableNote": "Sehri ends before dawn; iftar is in the evening.",
         "date": "Date",
         "maghfirah": "Forgiveness",
         "najat": "Salvation",
@@ -808,7 +802,6 @@
         "loading": "Loading the timetable",
         "error": "Could not load the timetable. Try again later.",
         "retry": "Try again",
-        "nextRamadan": "It isn't Ramadan right now, so the coming Ramadan's timetable is shown.",
         "printHeading": "Ramadan {year} AH · Sehri and Iftar",
         "sehriEnds": "Sehri ends",
         "allDistricts": "Sehri and iftar for all 64 districts",
@@ -834,10 +827,6 @@
         "failed": "Not everything was added. The rest is still on this device; please try again."
     },
     "home": {
-        "companions": "More for your Ramadan",
-        "tileDuas": "Duas",
-        "tileTasbih": "Tasbih",
-        "tileZakat": "Zakat & Fitra",
         "planTitle": "Today's deeds · {done}/{total}",
         "planAllLabel": "See all: today's deeds",
         "supportTitle": "Help keep the app running",
@@ -849,8 +838,6 @@
         "timingsLoading": "Loading prayer times…",
         "timingsError": "Couldn't load prayer times. Check your connection and try again.",
         "retry": "Try again",
-        "sourceAladhan": "AlAdhan · Karachi · Hanafi Asr",
-        "sourceIslamicApi": "IslamicAPI",
         "sourceUnverified": "pending verification",
         "hijri": "{day} {month} {year}",
         "tomorrow": "Tomorrow",
@@ -863,7 +850,6 @@
     "duas": {
         "metaTitle": "Ramadan duas: iftar dua and Laylatul Qadr dua",
         "metaDescription": "The iftar dua and the Laylatul Qadr dua, with Arabic, transliteration, meaning and source.",
-        "intro": "Duas for Ramadan's special moments, with Arabic, transliteration, meaning and source.",
         "categories": "Dua categories",
         "count": "{count} {count, plural, one {dua} other {duas}}",
         "reference": "Reference",
@@ -1056,7 +1042,7 @@
     "onboarding": {
         "metaTitle": "Get started",
         "title": "Your location",
-        "subtitle": "Share your location and we'll show sehri, iftar and prayer times for where you are.",
+        "subtitle": "Sehri, iftar and prayer times for your own area.",
         "districtLabel": "Or search for a place",
         "districtPlaceholder": "e.g. Sylhet or London",
         "suggestions": "Places",
@@ -1064,7 +1050,7 @@
         "useLocation": "Use my location",
         "start": "Show my times",
         "later": "Not now, show Dhaka times",
-        "privacyNote": "Your location is only used to work out the times. In Bangladesh we keep just the district; elsewhere, a position rounded to about 1 km.",
+        "privacyNote": "Your location is only used to work out the times.",
         "chooseFirst": "Tap “Use my location”, or type your district or city.",
         "noMatch": "No place by that name. Check the spelling and try again.",
         "geoLocating": "Finding your location…",
@@ -1080,7 +1066,10 @@
         "citySearching": "Searching cities…",
         "cityNone": "No city found by that name.",
         "cityError": "Couldn't search cities right now. Check your connection and try again.",
-        "cardTitle": "Welcome! Start here:"
+        "quranTitle": "Read the Quran offline?",
+        "quranBody": "The whole Quran stays on this device. Uses about {size} MB of data.",
+        "quranYes": "Yes, download",
+        "quranNo": "Not now"
     },
     "comingSoon": {
         "label": "Coming soon",
@@ -1092,7 +1081,6 @@
         "location": "Location",
         "chooseLocation": "Choose a location",
         "method": "Calculation method",
-        "methodHint": "Each country's official method is the default.",
         "defaultTag": "Default",
         "asr": "Asr",
         "standard": "Standard",
@@ -1497,7 +1485,6 @@
     },
     "qibla": {
         "title": "Qibla",
-        "subtitle": "The direction and distance of the Kaaba from your place",
         "metaTitle": "Qibla direction and compass",
         "metaDescription": "See the Qibla direction from your district or city, its angle from north and the distance to the Kaaba. Live compass on phones, with no account and no ads.",
         "needPlace": "Choose your place first to see the Qibla direction.",
@@ -1594,10 +1581,7 @@
         "notReady": "The database table for these dates does not exist yet (migration 016). The app uses the calculated dates until then."
     },
     "newsletter": {
-        "title": "Want {appName} news by email?",
         "body": "Now and then: help preparing for Ramadan, new features and launches. It is optional, and for people aged 18 or over. You can turn it off in Settings at any time. Reminders you turned on are separate.",
-        "yes": "Yes, send it",
-        "no": "No, thanks",
         "setting": "Newsletter",
         "failed": "That wasn't saved. Please try again."
     },

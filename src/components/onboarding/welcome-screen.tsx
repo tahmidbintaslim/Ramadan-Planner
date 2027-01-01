@@ -2,33 +2,29 @@ import { track } from "@/lib/track";
 import { useRouter } from "@tanstack/react-router";
 import { useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/icons/brand-mark";
 import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
 import { LanguageSegmented } from "@/components/layout/shell-actions";
 import { usePlaceSaved } from "@/hooks/use-place-saved";
 import { defaultLocation, markOnboardingDone, writeStoredLocation, type StoredLocation } from "@/lib/user-location";
 import { LocationPickerFields, useLocationPicker } from "./location-picker";
-import { WELCOME_CARD_KEY } from "./welcome-card";
+import { OfflineQuranSwitch, useOfflineQuranChoice } from "./offline-quran";
 
 /**
  * First-run onboarding on one screen, no sign-up: the place, from the device's position or a search. The times and,
  * unless the visitor picks one here, the language follow from it. "Not now" uses Dhaka. The choice is stored on this
- * device only (see `@/lib/user-location`); Today then shows a one-time welcome card.
+ * device only (see `@/lib/user-location`). The one other question: keep the Quran here to read offline.
  */
 export function WelcomeScreen() {
   const t = useTranslations("onboarding");
   const router = useRouter();
   const placeSaved = usePlaceSaved();
+  const quran = useOfflineQuranChoice();
 
   async function finish(loc: StoredLocation) {
     track("location_set");
     writeStoredLocation(loc);
     markOnboardingDone();
-    try {
-      localStorage.setItem(WELCOME_CARD_KEY, "1");
-    } catch {
-      // No storage: Today simply shows no welcome card.
-    }
+    quran.save();
     // Replace the entry: back from Today must not land inside a finished onboarding.
     await router.navigate({ to: "/today", replace: true });
     // A second or borrowed device must not move the account's reminders to another city.
@@ -48,15 +44,14 @@ export function WelcomeScreen() {
           <LanguageSegmented />
           <TextThemeButton className="-mr-2" />
         </div>
-        <div className="flex flex-col items-center gap-2 pt-6 pb-6 text-center">
-          <span aria-hidden="true" className="rp-pop mb-2 flex size-16 items-center justify-center rounded-[20px] bg-rp-live text-rp-on-live">
-            <BrandMark size={40} />
-          </span>
+        {/* Short on purpose: the offline question is above the buttons on a 360 x 640 phone. */}
+        <div className="flex flex-col gap-1 pt-4 pb-5">
           <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
           <p className="rp-body text-rp-muted">{t("subtitle")}</p>
         </div>
         <LocationPickerFields picker={picker} />
-        <p className="rp-caption pt-4 text-center text-rp-muted">{t("privacyNote")}</p>
+        <p className="rp-caption pt-2 pb-5 text-rp-muted">{t("privacyNote")}</p>
+        <OfflineQuranSwitch checked={quran.wanted} onChange={quran.setWanted} />
         <div className="sticky bottom-0 mt-auto flex flex-col gap-1 bg-rp-page pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           <Button size="lg" className="w-full" onClick={confirm}>
             {t("start")}

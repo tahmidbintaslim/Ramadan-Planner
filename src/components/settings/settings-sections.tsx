@@ -45,7 +45,6 @@ function TimeFormatScreen() {
   const t = useTranslations("settings");
   const [format, setFormat] = useClockFormat();
   return (
-    <div className="space-y-2">
       <ChoiceRows
         name="clock-format"
         label={t("clockFormat")}
@@ -53,8 +52,6 @@ function TimeFormatScreen() {
         options={CLOCK_FORMATS.map((f) => ({ value: f, label: t(f === "12h" ? "clockFormat12" : "clockFormat24") }))}
         onChange={setFormat}
       />
-      {format === "12h" ? <p className="rp-small rp-measure px-4 text-rp-muted">{t("clockFormatHint")}</p> : null}
-    </div>
   );
 }
 

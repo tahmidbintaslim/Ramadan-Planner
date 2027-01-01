@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CloudDownload, CloudCheck } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
@@ -32,14 +32,6 @@ export function QuranDownloadCard() {
   const { available, saved: known, running, failed } = useQuranDownload();
   const saved = known ?? 0;
   const [confirming, setConfirming] = useState(false);
-
-  // Back online after a break: go on by itself.
-  useEffect(() => {
-    if (!failed) return;
-    const resume = () => void downloadQuran();
-    window.addEventListener("online", resume);
-    return () => window.removeEventListener("online", resume);
-  }, [failed]);
 
   if (!available) return null;
   const complete = saved >= SURAH_COUNT;

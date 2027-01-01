@@ -9,7 +9,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 
 ### Times
 - Sehri, iftar and the five prayers for all 64 districts of Bangladesh and cities worldwide, with the calculation method
-  and source shown. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
+  and source in Settings and on the printed timetable. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
 - A public timetable page for each of the 64 districts, found by typing its name in Bengali or English, and a sehri and iftar picture to share.
 - Your own place and times are in the page as it arrives, so Today and the timetable open fast on slow connections.
 - Every new device asks for your place, signed in or not, so no one sees another city's times under their own name.
@@ -18,7 +18,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - The 30-day Ramadan timetable with the three ashras, printable.
 - A pause for the days of a period, or any reason: prayer tracking and prayer reminders stop together, and the same reminders come back afterwards. The app never asks why.
 - On a phone, Today fits one screen: the dates on one line, the five prayers in one row, and the next three deeds.
-- Fine-tune each prayer time by up to 30 minutes for your own mosque; the source line says when times are adjusted.
+- Fine-tune each prayer time by up to 30 minutes for your own mosque; Settings says when times are adjusted.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - Until the moon is sighted the app says that the first fast, and Eid, are expected; the confirmed dates then reach everyone within minutes.
 - Outside Bangladesh the Hijri date follows the Umm al-Qura calendar all year (a day later in countries that usually sight the moon later), the same in the header and the timetable.
@@ -30,7 +30,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
-- Keep the whole Quran on the device, or only the surahs you open, and read them without a connection.
+- Keep the whole Quran on the device, or only the surahs you open, and read them without a connection. The first screen
+  asks, and the download then runs by itself and goes on after a break.
 - Search the Quran by surah name, reference (2:255) or words in either translation; copy or share an ayah with its
   reference; Arabic text size, recitation speed, repeat and a sleep timer.
 - Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat

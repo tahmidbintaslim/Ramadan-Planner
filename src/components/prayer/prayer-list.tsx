@@ -1,6 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
 import { Bell, ChevronDown, ChevronRight, CloudSun, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
-import { ReportTimeLink } from "./report-time-link";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
 import { Link } from "@/components/shared/link";
@@ -51,7 +50,7 @@ export interface PrayerListProps {
   onToggleReminder?: (prayer: FivePrayer, enabled: boolean) => void;
   /** Hide the bells (the landing page, which has no reminders). */
   hideReminders?: boolean;
-  /** The source line under the list ("উৎস: AlAdhan · করাচি · হানাফি আসর"). */
+  /** A line under the list when the times need a caution (an offline copy). */
   source?: string;
   /** A line under the list about the reminders that are on. */
   note?: ReactNode;
@@ -98,7 +97,7 @@ export function PrayerList({
   const seeAll = <Link href={TIMETABLE_HREF}>{t("seeAll")}<ChevronRight size={18} strokeWidth={LUCIDE_STROKE} aria-hidden /></Link>;
 
   return (
-    <section aria-label={hideHeader ? t("todayPrayers") : undefined} className={cn("flex flex-col gap-2", className)}>
+    <section aria-label={hideHeader ? t("todayPrayers") : undefined} className={cn("flex flex-col gap-3", className)}>
       {hideHeader ? null : (
         <SectionHeader
           title={t("todayPrayers")}
@@ -210,7 +209,7 @@ export function PrayerList({
       {note}
       {source ? (
         <p data-testid="hero-source" className="rp-caption rp-measure text-rp-muted">
-          {source} · <ReportTimeLink source={source} />
+          {source}
         </p>
       ) : null}
     </section>

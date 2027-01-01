@@ -1,6 +1,5 @@
 "use client";
 
-import { ReportTimeLink } from "@/components/prayer/report-time-link";
 import { track } from "@/lib/track";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useClockWhen } from "@/components/prayer/use-prayer-phase";
@@ -154,7 +153,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   }
 
   return (
-    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 min-[1000px]:max-w-none print:max-w-none print:text-black">
+    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-6 min-[1000px]:max-w-none print:max-w-none print:text-black">
       <div className="space-y-1">
         <h1 className="rp-h1 text-rp-ink min-[1000px]:rp-large-title print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
         {timetable && range ? (
@@ -162,7 +161,6 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
             {t(moonSettled ? "captionConfirmed" : "caption", { location: placeLabel ?? timetable.location, range: formatRange(range, locale) })}
           </p>
         ) : null}
-        {timetable && !duringRamadan ? <p className="rp-small text-rp-muted print:hidden">{t("nextRamadan")}</p> : null}
         <p className="hidden rp-small print:block">{timetable ? t("printHeading", { year: digits(timetable.hijriYear, locale) }) : null}</p>
       </div>
       <MoonNotice moon={moon} todayISO={todayISO} />
@@ -239,13 +237,11 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
               ))}
             </Card>
 
-            <p className="rp-caption rp-measure text-rp-muted print:max-w-none print:text-black">
-              {t("tableNote")}{" "}
-              {t(moonSettled ? "sourceConfirmed" : "source", { source })}
-              {calculated.length > 0 ? <> {t("calculatedNote", { dates: calculated.join(", ") })}</> : null}
-              <span className="print:hidden"> · </span>
-              <ReportTimeLink source={source} />
-            </p>
+            {calculated.length > 0 ? (
+              <p className="rp-caption rp-measure text-rp-muted print:max-w-none print:text-black">{t("calculatedNote", { dates: calculated.join(", ") })}</p>
+            ) : null}
+            {/* On paper there is no Settings page to look it up. */}
+            <p className="hidden rp-caption print:block">{t(moonSettled ? "sourceConfirmed" : "source", { source })}</p>
           </div>
 
           <aside aria-label={card?.title} className="min-w-0 space-y-4 min-[1000px]:sticky min-[1000px]:top-8 print:hidden">

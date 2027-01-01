@@ -8,14 +8,11 @@ const TABS = [
 ] as const;
 
 /** The top of the duas and tasbih page: one title and a tab each. The tabs are links, so both keep their old address. */
-export function DuasTabs({ current, intro }: { current: (typeof TABS)[number]["href"]; intro: string }) {
+export function DuasTabs({ current }: { current: (typeof TABS)[number]["href"] }) {
   const t = useTranslations("nav");
   return (
     <>
-      <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink">{t("duas")}</h1>
-        <p className="rp-small text-rp-muted">{intro}</p>
-      </div>
+      <h1 className="rp-large-title text-rp-ink">{t("duas")}</h1>
       <nav aria-label={t("duas")} className="grid min-h-[50px] grid-cols-2 rounded-rp-input border border-rp-input bg-rp-accent-tint p-0.5">
         {TABS.map(({ href, labelKey }) => (
           <Link

@@ -7,13 +7,12 @@ import { usePlaceSeed } from "@/lib/place-seed";
 import { usePrayerPhase } from "@/components/prayer/use-prayer-phase";
 import { timingsFromPrayerTimes, todayISOInZone } from "@/lib/prayer-phase";
 import { HomeOverview, ramadanDayOf } from "./home-overview";
-import { WelcomeCard } from "@/components/onboarding/welcome-card";
+import { OfflineQuranCard } from "@/components/onboarding/offline-quran";
 import { useSadaqahDismissal } from "./sadaqah-dismissal";
 import { useTodayPlan } from "@/components/plan/use-today-plan";
 import { nightEveningISO } from "@/components/plan/plan-logic";
 import { deviceTimeZone, nextDayISO, useHomeTimings } from "./use-home-timings";
 import { usePrayerReminders } from "./use-prayer-reminders";
-import { NewsletterCard } from "@/components/settings/newsletter";
 import { GuestImportCard } from "./guest-import-card";
 import { AnnouncementsStrip } from "@/components/shared/announcements-strip";
 
@@ -89,7 +88,7 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col">
-      <WelcomeCard />
+      <OfflineQuranCard />
       <GuestImportCard />
       <AnnouncementsStrip />
       <HomeOverview
@@ -108,7 +107,6 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
         onDismissSadaqah={() => sadaqah.dismiss()}
         onRetry={home.retry}
       />
-      <NewsletterCard />
     </div>
   );
 }

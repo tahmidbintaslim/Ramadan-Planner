@@ -63,7 +63,7 @@ export function SettingsContent() {
   useEffect(() => rememberSettingsList(router.history.location.state.__TSR_index), [router]);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-8">
       <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
 
       <ul className={GROUP}>

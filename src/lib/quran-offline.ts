@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import quranFont from "@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2?url";
 import type { SurahDetail } from "@/lib/quran";
 import { ayahsOf, indexAyahs, type AyahIndex } from "@/lib/quran-search";
+import { QURAN_OFFLINE_KEY } from "@/lib/sign-out-cleanup";
 import { hasAllTranslations, textOnly } from "@/lib/quran-text";
 
 /** Not "ramadan-planner-…": the service worker deletes those with every new version. Bump when the text changes. */
@@ -115,6 +116,7 @@ async function fetchSurahText(surah: number, signal: AbortSignal): Promise<Respo
 
 /** Downloads the surahs that are not here yet, so an interrupted download goes on where it stopped. */
 export async function downloadQuran(): Promise<void> {
+  setQuranWanted(true);
   if (controller || !supported()) return;
   const own = new AbortController();
   controller = own;
@@ -155,11 +157,30 @@ export async function downloadQuran(): Promise<void> {
   set({ running: false, failed });
 }
 
-export const cancelQuranDownload = () => controller?.abort();
+export function cancelQuranDownload(): void {
+  setQuranWanted(false);
+  controller?.abort();
+}
+
+export function setQuranWanted(wanted: boolean): void {
+  try {
+    localStorage.setItem(QURAN_OFFLINE_KEY, wanted ? "yes" : "no");
+  } catch {
+    // Storage blocked: the files could not be kept either.
+  }
+}
+
+/** Starts or goes on with the download that was asked for (onboarding, an app closed halfway, back online). */
+export async function resumeQuranDownload(): Promise<void> {
+  if (!supported() || controller) return;
+  const have = await caches.open(QURAN_CACHE).then(savedNumbers, () => null);
+  if (have && have.size < SURAH_COUNT) await downloadQuran();
+}
 
 /** Removes every saved surah, the ones kept by opening them included. */
 export async function deleteSavedQuran(): Promise<void> {
   try {
+    setQuranWanted(false);
     await caches.delete(QURAN_CACHE);
     set({ saved: 0, failed: false });
   } catch {

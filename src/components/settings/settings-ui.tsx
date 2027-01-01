@@ -49,7 +49,7 @@ export function SettingsScreen({ title, children }: { title: string; children: R
   const t = useTranslations("settings");
   const router = useRouter();
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-8">
       <div>
         <Link
           href="/settings"

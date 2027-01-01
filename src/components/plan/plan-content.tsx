@@ -307,7 +307,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
         : longDate(todayISO, locale);
 
   return (
-    <div className={cn("mx-auto flex w-full max-w-2xl flex-col gap-4", view === "day" && "min-[1200px]:max-w-none")} data-view={view} data-ready={plan.ready || undefined}>
+    <div className={cn("mx-auto flex w-full max-w-2xl flex-col gap-6", view === "day" && "min-[1200px]:max-w-none")} data-view={view} data-ready={plan.ready || undefined}>
       <div className="space-y-1">
         <div className="flex items-start justify-between gap-2">
           <h1 className="rp-large-title text-rp-ink">{view === "nights" ? t("nightsTitle") : t("dayTitle")}</h1>
@@ -388,12 +388,12 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
         </>
       ) : (
         // Two columns once each is wide enough for the trackers (1200 px, beside the sidebar); the reading order is the phone's.
-        <div className="flex flex-col gap-4 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:items-start min-[1200px]:gap-6">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-col gap-8 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:items-start min-[1200px]:gap-6">
+          <div className="flex min-w-0 flex-col gap-8">
             <ProgressCard done={done} total={items.length} quranPara={quran.para} streak={streak} />
 
             {/* 1. আজকের আমল: today's checklist by time of day (tasks; goals with a target are in "আমার লক্ষ্য"). */}
-            <section aria-labelledby="plan-today-amal" data-testid="plan-today-amal" className="flex flex-col gap-4">
+            <section aria-labelledby="plan-today-amal" data-testid="plan-today-amal" className="flex flex-col gap-5">
               <h2 id="plan-today-amal" className="rp-h2 text-rp-ink">
                 {t("todayAmal")}
               </h2>
@@ -415,28 +415,25 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
                 </div>
               ) : null}
               {tasks.length > 0
-                ? PLAN_WINDOWS.map((w) => (
+                ? PLAN_WINDOWS.filter((w) => taskGroups[w].length > 0).map((w) => (
                     <section key={w} aria-labelledby={`plan-${w}`} data-window={w} className="flex flex-col gap-2">
                       <ChecklistOverline id={`plan-${w}`} as="h3">
                         {t(`windowsShort.${w}`)}
                       </ChecklistOverline>
-                      {taskGroups[w].length > 0 ? (
-                        <ChecklistCards
-                          items={taskGroups[w]}
-                          onToggle={toggle}
-                          onEdit={openEdit}
-                          onDelete={askDelete}
-                          disabled={locked}
-                          pending={plan.pending}
-                          labelledBy={`plan-${w}`}
-                        />
-                      ) : (
-                        <p className="rp-small rounded-rp-md border border-dashed border-rp-rule px-4 py-3 text-rp-muted">{t("groupEmpty")}</p>
-                      )}
+                      <ChecklistCards
+                        items={taskGroups[w]}
+                        onToggle={toggle}
+                        onEdit={openEdit}
+                        onDelete={askDelete}
+                        disabled={locked}
+                        pending={plan.pending}
+                        labelledBy={`plan-${w}`}
+                      />
                     </section>
                   ))
                 : null}
-              {tasks.length > 0 ? <p className="rp-caption -mt-2 px-4 text-rp-muted">{t(fineHover ? "hoverHint" : "swipeHint")}</p> : null}
+              {/* Buttons appear under a mouse by themselves; a swipe has to be told. */}
+              {tasks.length > 0 && !fineHover ? <p className="rp-caption px-4 text-rp-muted">{t("swipeHint")}</p> : null}
               {items.length > 0 ? <AddAmalButton disabled={locked} onClick={() => setSheet({ open: true, editing: null })} /> : null}
             </section>
 
@@ -464,7 +461,7 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
                 recorded twice. */}
             <SalahTracker day={ramadanDay ?? 1} />
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-8">
             <QuranTracker day={ramadanDay ?? 1} />
             <div id="khatam" className="scroll-mt-20">
               <KhatamCard />

@@ -15,7 +15,7 @@ import type { TimingData } from "@/types/database";
 import type { RamadanStatus } from "@/lib/ramadan-date";
 import { TIMINGS, TZ, WithIntl, at } from "@/components/prayer/test-utils";
 import { HomeOverview, districtOf, hijriLabelOf, isEidOf, ramadanDayOf, type HomeOverviewProps } from "./home-overview";
-import { FEATURE_TILES, PlanPreview, SupportCard, phaseCardKind } from "./home-sections";
+import { PlanPreview, SupportCard, phaseCardKind } from "./home-sections";
 import { SADAQAH_DISMISSED_KEY, parseDismissedAt, useSadaqahDismissal } from "./sadaqah-dismissal";
 import type { PlanPreviewRow, PlanPreviewState } from "./home-sections";
 
@@ -212,11 +212,10 @@ describe("HomeOverview phase card", () => {
 
 describe("HomeOverview core", () => {
 
-  it("renders the hero, pair and prayer list with the source line and Hijri date", async () => {
+  it("renders the hero, pair and prayer list without a source line for verified times", async () => {
     await renderHome("13:00");
     expect(screen.getByRole("region", { name: "নামাজের সময় ও কাউন্টডাউন" })).toBeInTheDocument();
-    expect(screen.getByTestId("hero-source")).toHaveTextContent("উৎস: AlAdhan · করাচি · হানাফি আসর");
-    expect(screen.getByTestId("hero-source")).not.toHaveTextContent("নমুনা");
+    expect(screen.queryByTestId("hero-source")).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "আজ" })).toBeInTheDocument();
     // The place and the dates are in the header, once.
     expect(screen.queryByTestId("today-subtitle")).toBeNull();
@@ -318,17 +317,6 @@ describe("sadaqah dismissal storage", () => {
     expect(parseDismissedAt(null)).toBeNull();
     expect(parseDismissedAt("not a date")).toBeNull();
     expect(parseDismissedAt("2027-03-01T14:00:00.000Z")?.getTime()).toBe(Date.UTC(2027, 2, 1, 14));
-  });
-});
-
-describe("feature tiles", () => {
-  it("link to Duas, Tasbih and Zakat (the Quran has its own tab) under the companions header", async () => {
-    await renderHome("13:00");
-    const section = screen.getByRole("region", { name: "আরও যা কাজে লাগবে" });
-    const links = within(section).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/duas", "/tasbih", "/zakat"]);
-    expect(links.map((a) => a.textContent)).toEqual(["দোয়া", "তাসবিহ", "যাকাত ও ফিতরা"]);
-    expect(FEATURE_TILES).toHaveLength(3);
   });
 });
 

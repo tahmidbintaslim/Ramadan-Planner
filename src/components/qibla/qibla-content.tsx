@@ -60,10 +60,7 @@ export function QiblaContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 min-[1100px]:max-w-[960px]">
-      <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
-        <p className="rp-small text-rp-muted">{t("subtitle")}</p>
-      </div>
+      <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 min-[1100px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section

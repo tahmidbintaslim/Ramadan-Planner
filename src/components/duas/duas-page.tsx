@@ -75,8 +75,8 @@ export function DuasPage({ quranDuas = [], dailyDuas = [] }: DuasPageProps) {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <DuasTabs current="/duas" intro={t("intro")} />
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <DuasTabs current="/duas" />
 
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-0 flex-[1_1_220px]">
