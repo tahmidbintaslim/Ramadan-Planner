@@ -167,6 +167,44 @@ function PageCacheRefresh() {
   return null;
 }
 
+/** Clerk's forms in the app's own colours (the tokens follow light and dark) with 44px controls and 16px fields (no zoom on iPhone). */
+const TAP = { minHeight: "2.75rem" };
+const EDGE = { border: 0, boxShadow: "0 0 0 1px var(--rp-border-input) !important" }; // Clerk draws its edges as shadows
+const CLERK_APPEARANCE = {
+  variables: {
+    colorPrimary: "var(--rp-fill-primary)",
+    colorPrimaryForeground: "var(--rp-text-on-primary)",
+    colorBackground: "var(--rp-bg-surface)",
+    colorForeground: "var(--rp-text-primary)",
+    colorMuted: "var(--rp-bg-page)",
+    colorMutedForeground: "var(--rp-text-secondary)",
+    colorNeutral: "var(--rp-text-primary)",
+    colorInput: "var(--rp-bg-surface)",
+    colorInputForeground: "var(--rp-text-primary)",
+    colorRing: "var(--rp-border-focus)",
+    colorDanger: "var(--destructive)",
+    fontFamily: "inherit",
+    fontSize: "0.9375rem",
+    borderRadius: "0.75rem",
+  },
+  elements: {
+    card: { paddingInline: "1.5rem" },
+    footerAction: { alignItems: "center" },
+    formButtonPrimary: TAP,
+    socialButtonsIconButton: { ...TAP, ...EDGE },
+    socialButtonsBlockButton: { ...TAP, ...EDGE },
+    formFieldInput: {
+      ...TAP,
+      ...EDGE,
+      fontSize: "1rem",
+      "&:focus": { boxShadow: "0 0 0 2px var(--rp-border-focus) !important" },
+      "&[aria-invalid=true]": { boxShadow: "0 0 0 2px var(--destructive) !important" },
+    },
+    formFieldInputShowPasswordButton: { minHeight: "2.75rem", minWidth: "2.75rem" },
+    footerActionLink: { color: "var(--rp-text-accent)", paddingBlock: "0.75rem", whiteSpace: "nowrap" },
+  },
+};
+
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale, messages } = Route.useLoaderData();
   const nonce = useRouter().options.ssr?.nonce;
@@ -187,7 +225,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           // Without a key the provider still answers "signed out" from the server's state, but downloads nothing.
           {...(clerk ? {} : { publishableKey: "" })}
           localization={localization}
-          appearance={{ variables: { colorPrimary: "#00846c", fontFamily: "inherit", borderRadius: "0.75rem" } }}
+          appearance={CLERK_APPEARANCE}
         >
           <AppIntlProvider locale={locale} messages={messages}>
             <ThemeProvider>

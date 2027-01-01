@@ -121,7 +121,7 @@ export function useMonthRecords(month: RamadanMonth | null): MonthRecords {
   };
 }
 
-/** Dates with an entry in the Quran tracker. */
+/** Dates with Quran in the daily log. */
 export const quranDatesOf = (month: RamadanMonth, records: readonly DayRecord[]): Set<string> =>
   new Set(records.flatMap((r, i) => (quranNoted(r.quran) ? [dateOfRoza(month, i + 1)] : [])));
 

@@ -10,6 +10,7 @@ import { hasPushSubscription, pushSupported, subscribeToPush } from "@/lib/push-
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { DIVIDER, ROW } from "@/components/settings/location-prayer-card";
+import { CalendarSection } from "./calendar-section";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,6 +50,7 @@ type Draft = { rule: ReminderRuleDTO; isNew: boolean; offset: string; after: boo
 
 export function RemindersContent() {
   const t = useTranslations("reminders");
+  const tSettings = useTranslations("settings");
   const tCommon = useTranslations("common");
   const tSalah = useTranslations("salah");
   const tNav = useTranslations("nav");
@@ -78,7 +80,8 @@ export function RemindersContent() {
       const result = await subscribeToPush();
       setPushState(result === "ok" ? "on" : result === "denied" ? "denied" : "off");
       if (result === "ok") track("push_enabled");
-      if (result === "error" || result === "missing-key") setError(t("genericError"));
+      if (result === "error") setError(t("genericError"));
+      if (result === "missing-key") setError(tSettings("pushMissingKey"));
     });
   const tPause = useTranslations("pause");
   const { pause, toggle: togglePaused, busy: pausing, remindersFailed } = usePause();
@@ -300,7 +303,7 @@ export function RemindersContent() {
           <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
           <div className="min-w-0 flex-[1_1_9rem]">
             <p className="rp-row text-rp-ink">{t("pushOffTitle")}</p>
-            <p className="rp-small text-rp-muted">{pushState === "denied" ? t("pushOffDenied") : t("pushOffBody")}</p>
+            <p className="rp-small text-rp-muted">{pushState === "denied" ? t("pushOffDenied") : pushState === "unsupported" ? tSettings("pushUnsupported") : t("pushOffBody")}</p>
           </div>
           {pushState === "off" ? (
             <Button variant="soft" size="sm" onClick={turnOnPush} disabled={isPending}>
@@ -377,6 +380,8 @@ export function RemindersContent() {
           </button>
         </li>
       </ul>
+
+      <CalendarSection />
 
       <Sheet open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
         <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-rp-xl" data-testid="reminder-form">

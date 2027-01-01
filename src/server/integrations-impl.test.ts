@@ -36,7 +36,6 @@ import {
   disconnectGoogleCalendarImpl,
   getGoogleCalendarStatusImpl,
   getOrCreateIcsLinkImpl,
-  getPushStatusImpl,
   revokeIcsLinkImpl,
   syncGoogleCalendarImpl,
 } from "./integrations-impl";
@@ -123,14 +122,6 @@ describe("ICS link", () => {
       create: { userId: USER, icsSecret: null, icsSecretHash: null },
       update: { icsSecret: null, icsSecretHash: null },
     });
-  });
-});
-
-describe("push status", () => {
-  it("counts the caller's subscriptions only", async () => {
-    m.prisma.pushSubscription.count.mockResolvedValue(3);
-    expect(await getPushStatusImpl(USER)).toEqual({ ok: true, data: { subscriptions: 3 } });
-    expect(m.prisma.pushSubscription.count).toHaveBeenCalledWith({ where: { userId: USER } });
   });
 });
 

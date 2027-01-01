@@ -9,7 +9,6 @@ import {
   disconnectGoogleCalendarImpl,
   getGoogleCalendarStatusImpl,
   getOrCreateIcsLinkImpl,
-  getPushStatusImpl,
   revokeIcsLinkImpl,
   syncGoogleCalendarImpl,
 } from "@/server/integrations-impl";
@@ -33,10 +32,6 @@ const revokeIcsLinkFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(({ context }) => revokeIcsLinkImpl(context.userId));
 
-const getPushStatusFn = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .handler(({ context }) => getPushStatusImpl(context.userId));
-
 const getGoogleCalendarStatusFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(({ context }) => getGoogleCalendarStatusImpl(context.userId));
@@ -55,12 +50,6 @@ export async function getOrCreateIcsLinkAction(): Promise<IntegrationResult<IcsL
 
 export async function revokeIcsLinkAction(): Promise<IntegrationResult<null>> {
   return callAuthed(() => revokeIcsLinkFn());
-}
-
-export async function getPushStatusAction(): Promise<
-  IntegrationResult<{ subscriptions: number }>
-> {
-  return callAuthed(() => getPushStatusFn());
 }
 
 export async function getGoogleCalendarStatusAction(): Promise<

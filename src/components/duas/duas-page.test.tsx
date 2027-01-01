@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe("DuasPage", () => {
-  it("lists the categories (none for the niyyah, which waits for a scholar) in order, each linking to its section, with counts", () => {
+  it("lists the categories in order, straight to the duas: no tiles to pass first, and none for the niyyah, which waits for a scholar", () => {
     render(
       <WithIntl>
         <DuasPage />
@@ -30,11 +30,6 @@ describe("DuasPage", () => {
     const tabs = screen.getByRole("navigation", { name: "দোয়া ও তাসবিহ" });
     expect(within(tabs).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/duas", "/tasbih"]);
     expect(within(tabs).getByRole("link", { name: "দোয়া" })).toHaveAttribute("aria-current", "page");
-    const nav = screen.getByRole("navigation", { name: "দোয়ার বিভাগ" });
-    const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#duas-iftar", "#duas-lastTen"]);
-    expect(links[0]).toHaveTextContent("ইফতার");
-    expect(links[0]).toHaveTextContent("১টি দোয়া");
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["ইফতার", "শেষ দশক"]);
   });
 
@@ -67,7 +62,6 @@ describe("DuasPage", () => {
       </WithIntl>,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Duas & Tasbihs" })).toBeInTheDocument();
-    expect(screen.getAllByText("1 dua")).toHaveLength(2);
     expect(screen.getByText("Source: Tirmidhi 3513")).toBeInTheDocument();
   });
 

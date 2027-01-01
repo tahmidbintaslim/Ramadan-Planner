@@ -66,16 +66,6 @@ export async function revokeIcsLinkImpl(userId: string): Promise<IntegrationResu
   return { ok: true, data: null };
 }
 
-export async function getPushStatusImpl(userId: string): Promise<
-  IntegrationResult<{ subscriptions: number }>
-> {
-  const count = await prisma.pushSubscription.count({
-    where: { userId },
-  });
-
-  return { ok: true, data: { subscriptions: count } };
-}
-
 export async function getGoogleCalendarStatusImpl(userId: string): Promise<
   IntegrationResult<GoogleCalendarStatusDTO>
 > {

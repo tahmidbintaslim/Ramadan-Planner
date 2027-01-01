@@ -18,7 +18,6 @@ import {
   tickScopeISO,
   lastTenVisible,
   matchDefaultKey,
-  nextPara,
   nightProgress,
   nightTimes,
   oddNightRows,
@@ -124,9 +123,6 @@ describe("Quran progress", () => {
     expect(paraFromText("")).toBeNull();
     expect(paraFromText("31")).toBeNull();
     expect(paraFromText(undefined)).toBeNull();
-    expect(nextPara(12)).toBe(13);
-    expect(nextPara(30)).toBe(30);
-    expect(nextPara(null)).toBe(1);
   });
 
   it("counts consecutive days back from today, or from yesterday while today is empty", () => {

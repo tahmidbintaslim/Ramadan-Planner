@@ -2,6 +2,8 @@
 // Quran bookmarks. The daily target is worked out from what is left, so a missed day spreads over the days ahead.
 
 export const KHATAM_KEY = "rp_quran_khatam";
+/** What of it is in the account (src/components/quran/khatam-log.ts). */
+export const KHATAM_LOGGED_KEY = "rp_quran_khatam_logged";
 export const KHATAM_EVENT = "rp:quran-khatam";
 const JUZ_COUNT = 30;
 /** The month may have 29 days, so the plan finishes by the 29th. */
@@ -32,8 +34,8 @@ function write(next: Khatam): void {
   window.dispatchEvent(new Event(KHATAM_EVENT));
 }
 
-/** Marks a juz finished today, or clears its mark. */
-export function toggleJuz(juz: number, todayISO: string): void {
+/** Marks a juz finished today, or clears its mark. Returns the date that changed. */
+export function toggleJuz(juz: number, todayISO: string): string {
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(KHATAM_KEY);
@@ -42,9 +44,18 @@ export function toggleJuz(juz: number, todayISO: string): void {
   }
   const { [juz]: marked, ...rest } = parseKhatam(raw);
   write(marked ? rest : { ...rest, [juz]: todayISO });
+  return marked ?? todayISO;
 }
 
-export const resetKhatam = () => write({});
+/** A new khatam. The days already noted in the account stay there. */
+export function resetKhatam(): void {
+  try {
+    localStorage.removeItem(KHATAM_LOGGED_KEY);
+  } catch {
+    // storage blocked: nothing kept
+  }
+  write({});
+}
 
 export interface KhatamPlan {
   done: number;

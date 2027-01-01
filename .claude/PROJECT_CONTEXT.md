@@ -5,7 +5,7 @@ Core screen: Today/Daily Planner combining:
 
 - Ayah/Hadith/Dua cards
 - Salah tracker (Fajr..Isha + Taraweeh + Tahajjud)
-- Quran tracker (Para/Surah/Ayah)
+- Quran tracker (khatam plan: 30 para to tick off)
 - Daily checklist (dhikr, istighfar, charity, good deeds)
 - Day task/challenge
 - Journal: Reflection + My Dua

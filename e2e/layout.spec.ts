@@ -4,7 +4,7 @@ import { test, expect, visit } from "./fixtures";
 // Tablet, desktop and large-text geometry (#54): one reading column that lines up with the header, two columns where
 // there is room, lines a person can read, and nothing running off the side.
 
-const SCREENS = ["/today", "/timetable", "/plan", "/progress", "/quran", "/settings", "/settings/connections", "/duas", "/tasbih", "/zakat", "/reminders"];
+const SCREENS = ["/today", "/timetable", "/plan", "/progress", "/quran", "/settings", "/duas", "/tasbih", "/zakat", "/reminders"];
 test.use({ appLocale: "bn", timezoneId: "Asia/Dhaka" });
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

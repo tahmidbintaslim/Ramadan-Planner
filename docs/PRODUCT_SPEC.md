@@ -17,7 +17,7 @@
    - Day header (Ramadan day number, Hijri/Gregorian date)
    - Ayah / Hadith / Dua cards
    - Salah tracker (Fajr..Isha + Taraweeh + Tahajjud)
-   - Quran tracker (Para/Surah/Ayah)
+   - Quran tracker (khatam plan: 30 para to tick off)
    - Daily checklist (dhikr, istighfar, charity, good deeds)
    - "Day task/challenge"
    - Journal: reflection + "My Dua"

@@ -16,8 +16,6 @@ test("each row shows its value and opens its screen; back returns to the list wi
     "Language English": ["/settings/language", "Language"],
     "Text & Theme Dark": ["/settings/appearance", "Text & Theme"],
     "Location & prayer times Dhaka": ["/settings/prayer-times", "Location & prayer times"],
-    "Time format 12-hour": ["/settings/time-format", "Time format"],
-    "Calendar and notifications": ["/settings/connections", "Calendar and notifications"],
     "About the app": ["/settings/about", "About the app"],
   };
   for (const [name, [path, title]] of Object.entries(rows)) {
@@ -48,12 +46,15 @@ test("a deep link opens a screen directly and its back link goes to the list; an
   expect((await page.goto("/settings/nope"))?.status()).toBe(404);
 });
 
-test("Google's sign-in result lands on the calendar screen; a guest sees why its controls are off", async ({ page }) => {
+test("Google's sign-in result lands on the calendar part of Reminders, where a guest is asked to sign in; the old screens' links still work", async ({ page }) => {
   await visit(page, "/settings?google=error");
-  await expect(page).toHaveURL(/\/settings\/connections\?google=error$/);
+  await expect(page).toHaveURL(/\/reminders\?google=error#calendar$/);
   await expect(page.getByRole("alert").filter({ hasText: "Google Calendar connection failed" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Turn on push notifications" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Generate an ICS link" })).toBeVisible();
+  await expect(page.getByTestId("reminder-calendar").getByRole("link")).toHaveAttribute("href", "/sign-in");
+  await page.goto("/settings/connections");
+  await expect(page).toHaveURL(/\/reminders#calendar$/);
+  await page.goto("/settings/time-format");
+  await expect(page).toHaveURL(/\/settings\/prayer-times$/);
 });
 
 test("the reminders row counts the ones switched on", async ({ page }) => {

@@ -2,12 +2,11 @@
 
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Search, Star } from "lucide-react";
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import { CrescentIcon, DatesIcon, DuaIcon, QuranIcon, IshaIcon, type IconProps } from "@/components/icons/islamic-icons";
 import { formatLocalizedNumber } from "@/lib/locale-number";
-import { DUAS, DUA_CATEGORIES, duasIn, type DuaCategory } from "@/lib/duas";
+import { DUAS, DUA_CATEGORIES, duasIn } from "@/lib/duas";
 import type { QuranDua, QuranDuaTopic } from "@/lib/quran-duas";
 import { matchesText } from "@/lib/quran-search";
 import { HadithCard, hadithWords } from "@/components/hadith/hadith-page";
@@ -17,19 +16,9 @@ import { DuasTabs } from "./duas-tabs";
 import { useDuaFavourites } from "./dua-actions";
 import { QuranDuaCard, useQuranDuaTitle } from "./quran-dua-card";
 
-const CATEGORY_ICONS: Record<DuaCategory, ComponentType<IconProps>> = {
-  sehri: CrescentIcon,
-  iftar: DatesIcon,
-  lastTen: IshaIcon,
-};
-
-const TILE =
-  // h-full via flex: a two-line label ("সেহরি ও নিয়ত" at 360 px) made one card taller than its row.
-  "flex min-h-[96px] flex-1 flex-col items-center justify-center gap-1.5 rounded-rp-md border border-rp-input bg-rp-surface px-2 py-3 text-center text-rp-ink shadow-rp-soft outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring";
-
 /**
  * /duas: the app's sourced Ramadan duas by moment (সেহরি ও নিয়ত, ইফতার, শেষ দশক) and, once a scholar has approved them,
- * duas for every day (hadiths) and from the Quran, by topic. Category cards with counts jump to their section; the search and the starred filter show
+ * duas for every day (hadiths) and from the Quran, by topic. The search and the starred filter show
  * one list instead. Each dua reads Arabic, transliteration (where there is one), meaning, then the reference line.
  */
 interface DuasPageProps {
@@ -68,11 +57,6 @@ export function DuasPage({ quranDuas = [], dailyDuas = [] }: DuasPageProps) {
   const found = foundDuas.length + foundDaily.length + foundQuran.length;
   const dailyTopics = [...new Set(dailyDuas.map((h) => h.topic[lang]))];
   const topics = [...new Set(quranDuas.map((d) => d.topic))];
-  const groups = [
-    ...DUA_CATEGORIES.map((cat) => ({ id: cat as string, label: t(`cat.${cat}`), Icon: CATEGORY_ICONS[cat], n: duasIn(cat).length })),
-    ...(dailyDuas.length > 0 ? [{ id: "daily", label: t("cat.daily"), Icon: DuaIcon, n: dailyDuas.length }] : []),
-    ...(quranDuas.length > 0 ? [{ id: "quran", label: t("cat.quran"), Icon: QuranIcon, n: quranDuas.length }] : []),
-  ];
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
@@ -118,22 +102,6 @@ export function DuasPage({ quranDuas = [], dailyDuas = [] }: DuasPageProps) {
         </>
       ) : (
         <>
-          <nav aria-label={t("categories")}>
-            <ul className={groups.length > 3 ? "grid grid-cols-2 gap-3 sm:grid-cols-4" : "grid grid-cols-3 gap-3"}>
-              {groups.map(({ id, label, Icon, n }) => (
-                <li key={id} className="flex">
-                  <a href={`#duas-${id}`} className={TILE}>
-                    <span className="flex size-10 items-center justify-center rounded-rp-full bg-rp-accent-tint text-rp-accent">
-                      <Icon size={22} />
-                    </span>
-                    <span className="rp-small font-semibold">{label}</span>
-                    <span className="rp-caption text-rp-muted">{count(n)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
           {DUA_CATEGORIES.map((cat) => (
             <section key={cat} id={`duas-${cat}`} aria-labelledby={`duas-${cat}-title`} className="flex scroll-mt-4 flex-col gap-3">
               <h2 id={`duas-${cat}-title`} className="rp-h2 text-rp-ink">

@@ -126,7 +126,7 @@ export function progressCopy(done: number, total: number): ProgressCopy {
 
 const BN_TO_ASCII: Record<string, string> = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
 
-/** The para (1-30) from the Quran tracker's free-text "para" field ("12", "১২", "12th"), or null. */
+/** The para (1-30) from the free-text "para" field of the old Quran tracker ("12", "১২", "12th"), or null. */
 export function paraFromText(raw: unknown): number | null {
   if (typeof raw !== "string") return null;
   const ascii = raw.replace(/[০-৯]/g, (d) => BN_TO_ASCII[d]);
@@ -269,11 +269,6 @@ const BN_ORDINAL_SUFFIX: Record<number, string> = { 1: "ম", 2: "য়", 3: "�
 export function bnOrdinal(n: number): string {
   const suffix = BN_ORDINAL_SUFFIX[n] ?? (n <= 10 ? "ম" : "তম");
   return `${toBengaliDigits(n)}${suffix}`;
-}
-
-/** The para to read next: one after the last read (capped at 30), or the first. */
-export function nextPara(lastPara: number | null): number {
-  return lastPara === null ? 1 : Math.min(30, lastPara + 1);
 }
 
 /**

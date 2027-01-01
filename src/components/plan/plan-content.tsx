@@ -42,7 +42,6 @@ import {
 import { ProgressCard } from "./progress-card";
 import { SalahTracker } from "./trackers/salah-tracker";
 import { KhatamCard } from "@/components/quran/khatam-card";
-import { QuranTracker } from "./trackers/quran-tracker";
 import { JournalSection } from "./trackers/journal-section";
 import { useTodayPlan } from "./use-today-plan";
 import { MoonNotice } from "@/components/shared/moon-notice";
@@ -462,7 +461,6 @@ export function PlanContent({ cookieGuest = false }: { cookieGuest?: boolean }) 
             <SalahTracker day={ramadanDay ?? 1} />
           </div>
           <div className="flex min-w-0 flex-col gap-8">
-            <QuranTracker day={ramadanDay ?? 1} />
             <div id="khatam" className="scroll-mt-20">
               <KhatamCard />
             </div>

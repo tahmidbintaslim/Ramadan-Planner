@@ -3,12 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { Bell, CalendarClock, Clock, Heart, Info, Languages, LogIn, MapPin, Shield, Type, User, UserPlus } from "lucide-react";
+import { Bell, Heart, Info, Languages, LogIn, MapPin, Shield, Type, User, UserPlus } from "lucide-react";
 import { version } from "../../../package.json";
 import { listReminderRulesAction } from "@/actions/planner";
 import { useDistrictLabel } from "@/components/layout/app-header";
 import { useAuth } from "@/components/providers/auth-provider";
-import { useClockFormat } from "@/hooks/use-clock-format";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
 import { formatLocalizedNumber, localizeAsciiDigits } from "@/lib/locale-number";
@@ -53,7 +52,6 @@ export function SettingsContent() {
   const router = useRouter();
   const { user, isGuest, loading } = useAuth();
   const { theme } = useTheme();
-  const [clockFormat] = useClockFormat();
   const place = useDistrictLabel();
   const remindersOn = useRemindersOn();
   // The stored theme is only known in the browser.
@@ -73,14 +71,12 @@ export function SettingsContent() {
 
       <ul className={GROUP}>
         <SettingsRow href="/settings/prayer-times" icon={MapPin} label={tCalc("sectionTitle")} value={place ?? tCalc("chooseLocation")} />
-        <SettingsRow href="/settings/time-format" icon={Clock} label={t("clockFormat")} value={t(clockFormat === "12h" ? "clockFormat12" : "clockFormat24")} />
         <SettingsRow
           href="/reminders"
           icon={Bell}
           label={tNav("remindersShort")}
           value={remindersOn === null ? null : remindersOn ? t("remindersOn", { count: formatLocalizedNumber(remindersOn, locale) }) : t("off")}
         />
-        <SettingsRow href="/settings/connections" icon={CalendarClock} label={t("connections")} />
       </ul>
 
       <section aria-labelledby="settings-account" className="space-y-2">
