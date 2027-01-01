@@ -95,8 +95,8 @@ test("landing features: the link leads there, and the chips follow the scroll or
 test("site nav: features, support and contact are reachable from the header (or the menu on a phone)", async ({ page, appErrors }) => {
   const phone = (page.viewportSize()?.width ?? 0) < 1000;
   for (const [name, path, h1] of [
-    ["ফিচার", "/features", "রমজানের প্রতিটি দিন গুছিয়ে কাটুক"],
-    ["সহযোগিতা", "/support", "সহযোগিতা"],
+    ["ফিচার", "/features", "রমজানের প্রতিটি দিন হোক গোছানো"],
+    ["সহযোগিতা", "/support", "সহযোগিতা: অ্যাপটির পাশে থাকুন"],
     ["যোগাযোগ", "/contact", "যোগাযোগ"],
   ] as const) {
     await visit(page, "/");

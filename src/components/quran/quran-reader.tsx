@@ -628,6 +628,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                 size="default"
                 className="w-full justify-between"
                 aria-haspopup="listbox"
+                id="reciter-button"
+                aria-labelledby="reciter-label reciter-button"
               >
                 <span className="inline-block align-middle">
                   {reciterName}

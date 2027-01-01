@@ -94,7 +94,7 @@ export function ReaderSettingsSheet({ open, onOpenChange, settings, onChange, re
             </>
           ) : null}
           <div className="space-y-2">
-            <p className="rp-row font-semibold text-rp-ink">{tReader("reciter")}</p>
+            <p id="reciter-label" className="rp-row font-semibold text-rp-ink">{tReader("reciter")}</p>
             {reciterPicker}
           </div>
           <Choice

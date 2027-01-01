@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "@/routeTree.gen";
 import { sitemapPaths } from "./seo-files";
@@ -14,7 +14,7 @@ const rootLoaderData = {
   locale: "bn",
   siteUrl: SITE,
   messages: { common: { appName: "Ramadan Planner", metaTitle: "Ramadan Planner" }, nav: { quran: "Quran", hadith: "Hadith" }, quranReader: { metaTitle: "Quran with translation", subtitle: "All 114 surahs" },
-    timetablePage: { metaTitle: "Ramadan timetable", metaDescription: "30-day Sehri and Iftar timetable" },
+    timetablePage: { metaTitle: "Ramadan timetable {year}", metaDescription: "30-day Sehri and Iftar timetable" },
     supportPage: { metaTitle: "Sadaqah & contribute", metaDescription: "Free forever; give sadaqah or your time" },
     duas: { metaTitle: "Ramadan duas", metaDescription: "Sourced Ramadan duas" },
   },
@@ -69,11 +69,15 @@ describe("sitemap paths are indexable", () => {
 
 describe("timetable page head", () => {
   it("has its own title, description and canonical", () => {
+    vi.useFakeTimers({ now: new Date("2027-01-01T12:00:00Z"), toFake: ["Date"] });
     const { meta, canonical } = mergedHead("/timetable");
     const last = (key: string, val: string) => meta.filter((m) => m[key] === val).at(-1);
-    expect(meta.filter((m) => m.title).at(-1)?.title).toBe("Ramadan timetable · Ramadan Planner");
+    expect(meta.filter((m) => m.title).at(-1)?.title).toBe("Ramadan timetable ২০২৭ · Ramadan Planner");
     expect(last("name", "description")?.content).toBe("30-day Sehri and Iftar timetable");
     expect(canonical).toBe(`${SITE}/timetable`);
+    vi.setSystemTime(new Date("2027-04-01T12:00:00Z"));
+    expect(mergedHead("/timetable").meta.filter((m) => m.title).at(-1)?.title).toBe("Ramadan timetable ২০২৮ · Ramadan Planner");
+    vi.useRealTimers();
   });
 });
 

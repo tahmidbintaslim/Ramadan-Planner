@@ -726,7 +726,7 @@
             "Sun": "Sun"
         },
         "title": "Sehri & Iftar Timetable",
-        "metaTitle": "Ramadan timetable 2027: Sehri and Iftar times",
+        "metaTitle": "Ramadan timetable {year}: Sehri and Iftar times",
         "metaDescription": "The full 30-day sehri and iftar timetable, arranged in the three ten-day parts of mercy, forgiveness and salvation. Odd nights are marked; print or share it.",
         "caption": "{location} · {range} (subject to moon sighting)",
         "captionConfirmed": "{location} · {range}",
@@ -1265,7 +1265,7 @@
     },
     "quranSettings": {
         "title": "Reading and listening",
-        "description": "Arabic text size, recitation speed, repeat and sleep timer",
+        "description": "Arabic text size, translations, reciter, speed, repeat and when it stops by itself",
         "arabicSize": "Arabic text size",
         "size": {
             "24": "Small",
