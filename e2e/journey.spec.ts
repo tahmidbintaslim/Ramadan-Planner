@@ -96,7 +96,7 @@ test("site nav: features, support and contact are reachable from the header (or 
   const phone = (page.viewportSize()?.width ?? 0) < 1000;
   for (const [name, path, h1] of [
     ["ফিচার", "/features", "রমজানের প্রতিটি দিন হোক গোছানো"],
-    ["সহযোগিতা", "/support", "সহযোগিতা: অ্যাপটির পাশে থাকুন"],
+    ["সহযোগিতা", "/support", "সহযোগিতা"],
     ["যোগাযোগ", "/contact", "যোগাযোগ"],
   ] as const) {
     await visit(page, "/");
