@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { useAuth } from "@/components/providers/auth-provider";
 import { Link } from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -11,17 +12,24 @@ import { KHATAM_LAST_DAY, KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam, res
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { lastReadHref } from "@/lib/quran-last-read";
 import { cn } from "@/lib/utils";
+import { logJuzToday } from "./khatam-log";
 
 /** The 30 juz as buttons to tick off, with how many to read today to finish by the 29th. */
 export function KhatamCard() {
   const t = useTranslations("khatam");
   const locale = useLocale();
   const n = (value: number) => formatLocalizedNumber(value, locale);
+  const { isGuest, loading } = useAuth();
   const todayISO = useLocalTodayISO();
   const ramadanDay = useRamadanDay();
   const raw = useStoredRaw(KHATAM_KEY, KHATAM_EVENT);
   const khatam = useMemo(() => parseKhatam(raw), [raw]);
   const plan = khatamPlan(khatam, ramadanDay, todayISO);
+
+  const mark = (juz: number) => {
+    toggleJuz(juz, todayISO);
+    if (!loading && !isGuest) void logJuzToday(juz, ramadanDay ?? 1, todayISO);
+  };
 
   const line =
     plan.next === null
@@ -52,7 +60,7 @@ export function KhatamCard() {
                 type="button"
                 aria-pressed={done}
                 aria-label={t("juz", { n: n(juz) })}
-                onClick={() => toggleJuz(juz, todayISO)}
+                onClick={() => mark(juz)}
                 className={cn(
                   "min-h-11 rounded-rp-md border text-[0.9375rem] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
                   done ? "border-rp-primary bg-rp-primary text-rp-on-primary" : "border-rp-input bg-rp-accent-tint text-rp-accent",

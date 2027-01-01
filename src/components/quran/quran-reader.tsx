@@ -783,7 +783,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           <div />
         )}
 
-        <Button variant="ghost" asChild>
+        {/* A row of its own on a phone: between the other two it pushed "next" onto a second line. */}
+        <Button variant="ghost" asChild className="order-last basis-full regular:order-none regular:basis-auto">
           <Link href="/quran">
             <BookOpen className="h-4 w-4 mr-1.5" />
             {t("allSurahs")}

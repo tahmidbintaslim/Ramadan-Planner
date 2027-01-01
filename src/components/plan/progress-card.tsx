@@ -22,7 +22,7 @@ export function ProgressCard({
 }: {
   done: number;
   total: number;
-  /** Para from the Quran tracker (1-30), or null when unknown. */
+  /** Finished para of the khatam plan (1-30), or null when unknown. */
   quranPara: number | null;
   /** Consecutive days with a Quran entry. */
   streak: number;

@@ -15,7 +15,6 @@ vi.mock("@/components/providers/auth-provider", () => ({
 }));
 vi.mock("@/actions/planner", () => api);
 
-import { QuranTracker } from "./quran-tracker";
 import { SalahTracker } from "./salah-tracker";
 
 const log = (over: Partial<DailyLogDTO> = {}): DailyLogDTO => ({
@@ -120,18 +119,5 @@ describe("SalahTracker (signed in)", () => {
     render(<SalahTracker day={5} />, { wrapper });
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(fajr()).toBeDisabled();
-  });
-});
-
-describe("QuranTracker (signed in)", () => {
-  it("says everything is saved only when the day's entry loaded", async () => {
-    api.getDailyLogAction.mockResolvedValue({ ok: false, error: "server_error" });
-    render(<QuranTracker day={5} />, { wrapper });
-    await screen.findByRole("alert");
-    expect(screen.queryByText("সব সংরক্ষিত")).toBeNull();
-    cleanup();
-    api.getDailyLogAction.mockResolvedValue({ ok: true, data: log() });
-    render(<QuranTracker day={6} />, { wrapper });
-    expect(await screen.findByText("সব সংরক্ষিত")).toBeInTheDocument();
   });
 });

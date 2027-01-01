@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
-import { AlertIcon, CalculatorIcon, CheckCircleIcon } from "@/components/icons/islamic-icons";
-import { Card } from "@/components/ui/card";
+import { AlertIcon, CheckCircleIcon } from "@/components/icons/islamic-icons";
+import { DISCLOSURES, Disclosure } from "@/components/shared/disclosure";
 import { Input } from "@/components/ui/input";
 import { DIVIDER } from "@/components/settings/location-prayer-card";
 import { cn } from "@/lib/utils";
@@ -209,40 +209,36 @@ export function ZakatContent() {
             </section>
           ))}
 
-          <Card className="px-5">
-            <h2 className="rp-h2 flex items-center gap-2 text-rp-ink">
-              <CalculatorIcon size={20} className="text-rp-accent" />
-              {tZakat("calculationDemo")}
-            </h2>
-            <div className="rp-small space-y-1.5 text-rp-muted">
-              <p>{tZakat("step1")}</p>
-              <p className="font-medium text-rp-ink">
-                = {formatMoney(asNumber(cash))} + {formatMoney(asNumber(gold))} + {formatMoney(asNumber(investments))} ={" "}
-                {formatMoney(totalAssets)}
-              </p>
-              <p>{tZakat("step2")}</p>
-              <p className="font-medium text-rp-ink">
-                = {formatMoney(totalAssets)} - {formatMoney(asNumber(debts))} = {formatMoney(netZakatable)}
-              </p>
-              <p>{tZakat("step3")}</p>
-              <p className="font-medium text-rp-ink">
-                {tZakat("nisabCheck")}:{" "}
-                {nisabKnown
-                  ? `${formatMoney(netZakatable)} ${isEligible ? ">=" : "<"} ${formatMoney(nisabValue)}`
-                  : tZakat("nisabUnknown")}
-              </p>
-            </div>
-          </Card>
-
-          <Card className="px-5">
-            <h2 className="rp-h2 text-rp-ink">{tZakat("rulesTitle")}</h2>
-            <ul className="rp-small rp-measure list-disc space-y-1 ps-5 text-rp-muted">
-              <li>{tZakat("rule1")}</li>
-              <li>{tZakat("rule2")}</li>
-              <li>{tZakat("rule3")}</li>
-              <li>{tZakat("rule4")}</li>
-            </ul>
-          </Card>
+          <div className={DISCLOSURES}>
+            <Disclosure title={tZakat("calculationDemo")}>
+              <div className="rp-small space-y-1.5 text-rp-muted">
+                <p>{tZakat("step1")}</p>
+                <p className="font-medium text-rp-ink">
+                  = {formatMoney(asNumber(cash))} + {formatMoney(asNumber(gold))} + {formatMoney(asNumber(investments))} ={" "}
+                  {formatMoney(totalAssets)}
+                </p>
+                <p>{tZakat("step2")}</p>
+                <p className="font-medium text-rp-ink">
+                  = {formatMoney(totalAssets)} - {formatMoney(asNumber(debts))} = {formatMoney(netZakatable)}
+                </p>
+                <p>{tZakat("step3")}</p>
+                <p className="font-medium text-rp-ink">
+                  {tZakat("nisabCheck")}:{" "}
+                  {nisabKnown
+                    ? `${formatMoney(netZakatable)} ${isEligible ? ">=" : "<"} ${formatMoney(nisabValue)}`
+                    : tZakat("nisabUnknown")}
+                </p>
+              </div>
+            </Disclosure>
+            <Disclosure title={tZakat("rulesTitle")}>
+              <ul className="rp-small rp-measure list-disc space-y-1 ps-5 text-rp-muted">
+                <li>{tZakat("rule1")}</li>
+                <li>{tZakat("rule2")}</li>
+                <li>{tZakat("rule3")}</li>
+                <li>{tZakat("rule4")}</li>
+              </ul>
+            </Disclosure>
+          </div>
 
           <FitraSection announced={currentFitra(todayISO)} />
         </div>

@@ -9,6 +9,7 @@ import { useDistrictLabel } from "@/components/layout/app-header";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
 import { DIVIDER, ROW } from "@/components/settings/location-prayer-card";
+import { DISCLOSURES, Disclosure } from "@/components/shared/disclosure";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useStoredLocation } from "@/hooks/use-stored-location";
@@ -180,16 +181,15 @@ export function QiblaContent() {
           ) : null}
           {qibla && qibla.km < 10 ? <p className="rp-small px-4 text-rp-muted">{t("near")}</p> : null}
 
-          <section aria-labelledby="qibla-tips" className="space-y-2">
-            <h2 id="qibla-tips" className="rp-caption px-4 text-rp-muted">
-              {t("tipsTitle")}
-            </h2>
-            <ul className="rp-small list-disc space-y-2 rounded-rp-md bg-rp-surface py-4 pe-4 ps-9 text-rp-ink marker:text-rp-icon">
-              {(["tipFlat", "tipCalibrate", "tipMetal", "tipNorth", "tipPrivate"] as const).map((key) => (
-                <li key={key}>{t(key)}</li>
-              ))}
-            </ul>
-          </section>
+          <div className={DISCLOSURES}>
+            <Disclosure title={t("tipsTitle")}>
+              <ul className="rp-small list-disc space-y-2 ps-5 text-rp-ink marker:text-rp-icon">
+                {(["tipFlat", "tipCalibrate", "tipMetal", "tipNorth", "tipPrivate"] as const).map((key) => (
+                  <li key={key}>{t(key)}</li>
+                ))}
+              </ul>
+            </Disclosure>
+          </div>
         </div>
       </div>
       <LocationSheet open={sheetOpen} onOpenChange={setSheetOpen} />

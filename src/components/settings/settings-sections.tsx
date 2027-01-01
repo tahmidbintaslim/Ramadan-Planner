@@ -6,13 +6,10 @@ import { version } from "../../../package.json";
 import { useLocaleSwitch } from "@/components/layout/shell-actions";
 import { AccessibilityControls } from "@/components/shared/accessibility-sidebar";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
-import { useClockFormat } from "@/hooks/use-clock-format";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
-import { CLOCK_FORMATS } from "@/lib/clock-format";
 import { localizeAsciiDigits } from "@/lib/locale-number";
 import { cn } from "@/lib/utils";
 import { AccountScreen } from "./account-screen";
-import { ConnectionsScreen } from "./connections-screen";
 import { DIVIDER, LocationPrayerCard, ROW } from "./location-prayer-card";
 import { ChoiceRows, GROUP, SettingsRow, SettingsScreen } from "./settings-ui";
 
@@ -38,21 +35,6 @@ function LanguageScreen() {
 
 function AppearanceScreen() {
   return <AccessibilityControls className="space-y-6 rounded-rp-md bg-rp-surface p-4" />;
-}
-
-/** 12-hour (default) or 24-hour clock, kept on this device; every time on every screen follows it. */
-function TimeFormatScreen() {
-  const t = useTranslations("settings");
-  const [format, setFormat] = useClockFormat();
-  return (
-      <ChoiceRows
-        name="clock-format"
-        label={t("clockFormat")}
-        value={format}
-        options={CLOCK_FORMATS.map((f) => ({ value: f, label: t(f === "12h" ? "clockFormat12" : "clockFormat24") }))}
-        onChange={setFormat}
-      />
-  );
 }
 
 function AboutScreen() {
@@ -84,8 +66,6 @@ export const SETTINGS_SECTIONS = {
   language: { title: ["settings", "language"], Content: LanguageScreen },
   appearance: { title: ["accessibility", "title"], Content: AppearanceScreen },
   "prayer-times": { title: ["calc", "sectionTitle"], Content: LocationPrayerCard },
-  "time-format": { title: ["settings", "clockFormat"], Content: TimeFormatScreen },
-  connections: { title: ["settings", "connections"], Content: ConnectionsScreen },
   account: { title: ["settings", "account"], Content: AccountScreen },
   about: { title: ["settings", "about"], Content: AboutScreen },
 } as const satisfies Record<string, { title: readonly [string, string]; Content: ComponentType }>;

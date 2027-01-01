@@ -16,7 +16,6 @@ import {
   isEidKey,
   itemMessageKey,
   matchDefaultKey,
-  nextPara,
   type PlanRowSource,
   type PlanWindow,
 } from "./plan-logic";
@@ -58,7 +57,7 @@ export function useTodayPlan(todayISO: string, eveningISO: string | null = null)
   const displayTitle = (raw: string, key = matchDefaultKey(raw, undefined, titlesByKey)) =>
     key && titlesByKey[key]?.includes(raw.trim()) ? titleOf(key) : raw;
 
-  const para = nextPara(quran.para);
+  const para = quran.next;
   const allRows: TodayPlanRow[] = buildPlanRows({
     tasks: plan.tasks,
     goals: plan.goals,
@@ -69,7 +68,7 @@ export function useTodayPlan(todayISO: string, eveningISO: string | null = null)
     eveningISO,
   }).map((row) => ({
     ...row,
-    // The Quran suggestion names the para to read next (from the Quran tracker).
+    // The Quran suggestion names the para to read next (from the khatam plan).
     title:
       row.key === "quran" ? t("items.quranPara", { n: locale === "bn" ? bnOrdinal(para) : String(para) }) : displayTitle(row.rawTitle, row.key),
   }));

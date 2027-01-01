@@ -4,13 +4,13 @@ import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { subscribeStoredLocation } from "@/lib/user-location";
 import { planTimetableUrl, useCached } from "@/lib/data-cache";
 import { useStoredRaw } from "@/hooks/use-shell-day";
-import { KHATAM_EVENT, KHATAM_KEY, parseKhatam } from "@/lib/khatam";
+import { KHATAM_EVENT, KHATAM_KEY, khatamPlan, parseKhatam } from "@/lib/khatam";
 import { PAUSE_EVENT, PAUSE_KEY, parsePause, pausedDates } from "@/lib/pause";
 import { quranNoted, quranRun } from "@/components/progress/progress-logic";
-import { paraFromText } from "./plan-logic";
+import { nextPara, paraFromText } from "./plan-logic";
 
 // Data the plan screen reads from elsewhere in the app: the Ramadan timetable (night times and odd-night rows),
-// and the Quran tracker's progress (para and streak, from its localStorage entries).
+// and the khatam's progress (para and streak, from localStorage).
 
 /** The Ramadan timetable for the stored location, else the device time zone (shared data cache; same API as the timetable screen). */
 export function usePlanTimetable(enabled: boolean): { timetable: RamadanTimetable | null; failed: boolean } {
@@ -19,7 +19,7 @@ export function usePlanTimetable(enabled: boolean): { timetable: RamadanTimetabl
   return { timetable: data ?? null, failed: error };
 }
 
-// ── Quran tracker progress ──
+// ── Quran progress ──
 
 const QURAN_LAST_READ_KEY = "rp_quran_last_read_v1";
 // The tracker's per-day entries: rp_quran_<YYYY-MM-DD> (the local date, see local-day.ts), kept as long as the guest history.
@@ -64,13 +64,15 @@ function subscribeStorage(onChange: () => void) {
 }
 
 /**
- * Para (1-30) of the last Quran reading and the day streak; null/0 until known (and on the server). `logged` adds the
+ * The khatam plan's finished juz (`para`) and first unfinished one (`next`), and the day streak; null/1/0 until known (and
+ * on the server). Without a marked juz the last para typed in the old Quran tracker still counts. `logged` adds the
  * dates with Quran in a signed-in user's daily logs, which are not on the device.
  */
-export function useQuranProgress(logged?: ReadonlySet<string>): { para: number | null; streak: number } {
+export function useQuranProgress(logged?: ReadonlySet<string>): { para: number | null; next: number; streak: number } {
   const snapshot = useSyncExternalStore(subscribeStorage, readQuranSnapshot, () => "");
   const todayISO = useLocalTodayISO();
   const pauseRaw = useStoredRaw(PAUSE_KEY, PAUSE_EVENT);
+  const khatamRaw = useStoredRaw(KHATAM_KEY, KHATAM_EVENT);
   return useMemo(() => {
     const [lastRaw, daysRaw = ""] = snapshot.split("\n");
     let para: number | null = null;
@@ -80,6 +82,8 @@ export function useQuranProgress(logged?: ReadonlySet<string>): { para: number |
       para = null;
     }
     const dates = new Set([...(daysRaw ? daysRaw.split(",") : []), ...(logged ?? [])]);
-    return { para, streak: quranRun(dates, pausedDates(parsePause(pauseRaw), todayISO), todayISO) };
-  }, [snapshot, todayISO, logged, pauseRaw]);
+    const khatam = khatamPlan(parseKhatam(khatamRaw), null, todayISO);
+    const marked = khatam.done > 0;
+    return { para: marked ? khatam.done : para, next: marked ? (khatam.next ?? 30) : nextPara(para), streak: quranRun(dates, pausedDates(parsePause(pauseRaw), todayISO), todayISO) };
+  }, [snapshot, todayISO, logged, pauseRaw, khatamRaw]);
 }

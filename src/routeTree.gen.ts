@@ -58,6 +58,8 @@ import { Route as AppSehriIftarIndexRouteImport } from './routes/_app.sehri-ifta
 import { Route as AppSehriIftarDistrictRouteImport } from './routes/_app.sehri-iftar.$district'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app.settings.index'
 import { Route as AppSettingsSectionRouteImport } from './routes/_app.settings.$section'
+import { Route as AppSettingsConnectionsRouteImport } from './routes/_app.settings.connections'
+import { Route as AppSettingsTimeFormatRouteImport } from './routes/_app.settings.time-format'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth.sign-in.$'
 import { Route as AuthSignUpSplatRouteImport } from './routes/_auth.sign-up.$'
 import { Route as ApiAnnouncementsIndexRouteImport } from './routes/api/announcements.index'
@@ -317,6 +319,16 @@ const AppSettingsSectionRoute = AppSettingsSectionRouteImport.update({
   path: '/settings/$section',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsConnectionsRoute = AppSettingsConnectionsRouteImport.update({
+  id: '/settings/connections',
+  path: '/settings/connections',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsTimeFormatRoute = AppSettingsTimeFormatRouteImport.update({
+  id: '/settings/time-format',
+  path: '/settings/time-format',
+  getParentRoute: () => AppRoute,
+} as any)
 const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
@@ -433,6 +445,8 @@ export interface FileRoutesByFullPath {
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/settings/$section': typeof AppSettingsSectionRoute
+  '/settings/connections': typeof AppSettingsConnectionsRoute
+  '/settings/time-format': typeof AppSettingsTimeFormatRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -496,6 +510,8 @@ export interface FileRoutesByTo {
   '/quran/$surah': typeof AppQuranSurahRoute
   '/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/settings/$section': typeof AppSettingsSectionRoute
+  '/settings/connections': typeof AppSettingsConnectionsRoute
+  '/settings/time-format': typeof AppSettingsTimeFormatRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -562,6 +578,8 @@ export interface FileRoutesById {
   '/_app/quran/$surah': typeof AppQuranSurahRoute
   '/_app/sehri-iftar/$district': typeof AppSehriIftarDistrictRoute
   '/_app/settings/$section': typeof AppSettingsSectionRoute
+  '/_app/settings/connections': typeof AppSettingsConnectionsRoute
+  '/_app/settings/time-format': typeof AppSettingsTimeFormatRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
   '/_auth/sign-up/$': typeof AuthSignUpSplatRoute
   '/api/announcements/$id': typeof ApiAnnouncementsIdRoute
@@ -627,6 +645,8 @@ export interface FileRouteTypes {
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/settings/$section'
+    | '/settings/connections'
+    | '/settings/time-format'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -690,6 +710,8 @@ export interface FileRouteTypes {
     | '/quran/$surah'
     | '/sehri-iftar/$district'
     | '/settings/$section'
+    | '/settings/connections'
+    | '/settings/time-format'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/announcements/$id'
@@ -755,6 +777,8 @@ export interface FileRouteTypes {
     | '/_app/quran/$surah'
     | '/_app/sehri-iftar/$district'
     | '/_app/settings/$section'
+    | '/_app/settings/connections'
+    | '/_app/settings/time-format'
     | '/_auth/sign-in/$'
     | '/_auth/sign-up/$'
     | '/api/announcements/$id'
@@ -1159,6 +1183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSectionRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/connections': {
+      id: '/_app/settings/connections'
+      path: '/settings/connections'
+      fullPath: '/settings/connections'
+      preLoaderRoute: typeof AppSettingsConnectionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/time-format': {
+      id: '/_app/settings/time-format'
+      path: '/settings/time-format'
+      fullPath: '/settings/time-format'
+      preLoaderRoute: typeof AppSettingsTimeFormatRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_auth/sign-in/$': {
       id: '/_auth/sign-in/$'
       path: '/sign-in/$'
@@ -1281,6 +1319,8 @@ interface AppRouteChildren {
   AppQuranSurahRoute: typeof AppQuranSurahRoute
   AppSehriIftarDistrictRoute: typeof AppSehriIftarDistrictRoute
   AppSettingsSectionRoute: typeof AppSettingsSectionRoute
+  AppSettingsConnectionsRoute: typeof AppSettingsConnectionsRoute
+  AppSettingsTimeFormatRoute: typeof AppSettingsTimeFormatRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppHadithIndexRoute: typeof AppHadithIndexRoute
   AppQuranIndexRoute: typeof AppQuranIndexRoute
@@ -1309,6 +1349,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppQuranSurahRoute: AppQuranSurahRoute,
   AppSehriIftarDistrictRoute: AppSehriIftarDistrictRoute,
   AppSettingsSectionRoute: AppSettingsSectionRoute,
+  AppSettingsConnectionsRoute: AppSettingsConnectionsRoute,
+  AppSettingsTimeFormatRoute: AppSettingsTimeFormatRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppHadithIndexRoute: AppHadithIndexRoute,
   AppQuranIndexRoute: AppQuranIndexRoute,

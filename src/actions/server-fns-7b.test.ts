@@ -52,14 +52,14 @@ vi.mock("@/server/auth-middleware", () => ({ authMiddleware: { marker: "authMidd
 
 const implNames = {
   "@/server/integrations-impl": [
-    "getOrCreateIcsLink", "revokeIcsLink", "getPushStatus", "getGoogleCalendarStatus",
+    "getOrCreateIcsLink", "revokeIcsLink", "getGoogleCalendarStatus",
     "disconnectGoogleCalendar", "syncGoogleCalendar",
   ],
   "@/server/announcements-impl": ["listActiveAnnouncements", "listAdminAnnouncements", "saveAnnouncement", "deleteAnnouncement"],
   "@/server/admin-users-impl": ["listAdminUsers", "addAdminUser", "removeAdminUser"],
   "@/server/daily-content-admin-impl": ["listDailyContent", "saveDailyContent", "reviewDailyContent"],
 };
-vi.mock("@/server/integrations-impl", () => mockImpls(["getOrCreateIcsLink", "revokeIcsLink", "getPushStatus", "getGoogleCalendarStatus", "disconnectGoogleCalendar", "syncGoogleCalendar"]));
+vi.mock("@/server/integrations-impl", () => mockImpls(["getOrCreateIcsLink", "revokeIcsLink", "getGoogleCalendarStatus", "disconnectGoogleCalendar", "syncGoogleCalendar"]));
 vi.mock("@/server/announcements-impl", () => mockImpls(["listActiveAnnouncements", "listAdminAnnouncements", "saveAnnouncement", "deleteAnnouncement"]));
 vi.mock("@/server/admin-users-impl", () => mockImpls(["listAdminUsers", "addAdminUser", "removeAdminUser"]));
 vi.mock("@/server/daily-content-admin-impl", () => mockImpls(["listDailyContent", "saveDailyContent", "reviewDailyContent"]));
@@ -88,7 +88,6 @@ const mods = { integrations, announcements, adminUsers, dailyContent } as unknow
 const authed = [
   ["integrations", "getOrCreateIcsLinkAction", [], "getOrCreateIcsLinkImpl", []],
   ["integrations", "revokeIcsLinkAction", [], "revokeIcsLinkImpl", []],
-  ["integrations", "getPushStatusAction", [], "getPushStatusImpl", []],
   ["integrations", "getGoogleCalendarStatusAction", [], "getGoogleCalendarStatusImpl", []],
   ["integrations", "disconnectGoogleCalendarAction", [], "disconnectGoogleCalendarImpl", []],
   ["integrations", "syncGoogleCalendarAction", [], "syncGoogleCalendarImpl", []],
@@ -115,9 +114,9 @@ beforeEach(() => {
 });
 
 describe("7b server function declarations", () => {
-  it("declares 16 POST server functions; only the public announcements read has no authMiddleware", () => {
-    expect(Object.values(implNames).flat()).toHaveLength(16);
-    expect(h.state.registered).toHaveLength(16);
+  it("declares 15 POST server functions; only the public announcements read has no authMiddleware", () => {
+    expect(Object.values(implNames).flat()).toHaveLength(15);
+    expect(h.state.registered).toHaveLength(15);
     const open = h.state.registered.filter((r) => r.middleware.length === 0);
     expect(open).toHaveLength(1);
     expect(open[0].validator).toBeUndefined();
@@ -181,7 +180,7 @@ describe.each(authed)("%s.%s", (mod, name, args, implName, rest) => {
 
 it("old exports are all still there", () => {
   for (const n of [
-    "getOrCreateIcsLinkAction", "revokeIcsLinkAction", "getPushStatusAction", "getGoogleCalendarStatusAction",
+    "getOrCreateIcsLinkAction", "revokeIcsLinkAction", "getGoogleCalendarStatusAction",
     "disconnectGoogleCalendarAction", "syncGoogleCalendarAction",
   ]) expect(typeof integrations[n as keyof typeof integrations]).toBe("function");
   for (const n of ["listActiveAnnouncementsAction", "listAdminAnnouncementsAction", "saveAnnouncementAction", "deleteAnnouncementAction"])

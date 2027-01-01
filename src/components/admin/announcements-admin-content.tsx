@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { useClockFormat } from "@/hooks/use-clock-format";
+import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/clock-format";
 import {
   deleteAnnouncementAction,
@@ -16,7 +17,7 @@ import {
   removeAdminUserAction,
 } from "@/actions/admin-users";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Input, fieldClass } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -180,52 +181,54 @@ export function AnnouncementsAdminContent() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
 
       {error && (
-        <p className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">
+        <p role="alert" className="rp-small rounded-rp-md bg-destructive/10 px-4 py-3 text-destructive">
           {error}
         </p>
       )}
       {status && (
-        <p className="text-sm text-emerald-700 bg-emerald-100 rounded-md px-3 py-2">
+        <p role="status" className="rp-small rounded-rp-md bg-rp-accent-tint px-4 py-3 text-rp-ink">
           {status}
         </p>
       )}
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("editor")}</CardTitle>
+          <CardTitle>{t("editor")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Input value={titleBn} onChange={(e) => setTitleBn(e.target.value)} placeholder={t("titleBn")} maxLength={200} />
-          <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} placeholder={t("titleEn")} maxLength={200} />
+          <Input value={titleBn} onChange={(e) => setTitleBn(e.target.value)} placeholder={t("titleBn")} aria-label={t("titleBn")} maxLength={200} className={fieldClass} />
+          <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} placeholder={t("titleEn")} aria-label={t("titleEn")} maxLength={200} className={fieldClass} />
 
           <textarea
             value={bodyBn}
             onChange={(e) => setBodyBn(e.target.value)}
             placeholder={t("bodyBn")}
+            aria-label={t("bodyBn")}
             maxLength={4000}
-            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={cn(fieldClass, "flex h-auto w-full py-3")}
             rows={3}
           />
           <textarea
             value={bodyEn}
             onChange={(e) => setBodyEn(e.target.value)}
             placeholder={t("bodyEn")}
+            aria-label={t("bodyEn")}
             maxLength={4000}
-            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={cn(fieldClass, "flex h-auto w-full py-3")}
             rows={3}
           />
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label>{t("startAt")}</Label>
-              <Input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
+              <Label htmlFor="ann-startAt">{t("startAt")}</Label>
+              <Input id="ann-startAt" className={fieldClass} type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>{t("endAt")}</Label>
-              <Input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
+              <Label htmlFor="ann-endAt">{t("endAt")}</Label>
+              <Input id="ann-endAt" className={fieldClass} type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
             </div>
           </div>
 
@@ -240,17 +243,17 @@ export function AnnouncementsAdminContent() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("list")}</CardTitle>
+          <CardTitle>{t("list")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+            <p className="rp-small text-rp-muted">{t("empty")}</p>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="rounded-lg border p-3 space-y-2">
-                <p className="text-sm font-medium">{item.titleBn}</p>
-                <p className="text-xs text-muted-foreground">{item.bodyBn}</p>
-                <p className="text-xs text-muted-foreground">
+              <div key={item.id} className="rounded-rp-md border border-rp-rule p-4 space-y-2">
+                <p className="rp-row text-rp-ink">{item.titleBn}</p>
+                <p className="rp-caption text-rp-muted">{item.bodyBn}</p>
+                <p className="rp-caption text-rp-muted">
                   {when(item.startAt)} {item.endAt ? `→ ${when(item.endAt)}` : ""}
                 </p>
                 <div className="flex gap-2">
@@ -261,20 +264,22 @@ export function AnnouncementsAdminContent() {
             ))
           )}
           <Separator />
-          <p className="text-xs text-muted-foreground">{t("accessNote")}</p>
+          <p className="rp-caption text-rp-muted">{t("accessNote")}</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("adminUsersTitle")}</CardTitle>
+          <CardTitle>{t("adminUsersTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Input
               value={newAdminUserId}
               onChange={(e) => setNewAdminUserId(e.target.value)}
               placeholder={t("adminUserIdPlaceholder")}
+              aria-label={t("adminUserIdPlaceholder")}
+              className={cn(fieldClass, "flex-[1_1_16rem]")}
             />
             <Button onClick={addAdmin} disabled={isPending}>
               {t("addAdminUser")}
@@ -282,13 +287,13 @@ export function AnnouncementsAdminContent() {
           </div>
 
           {adminUsers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("adminUsersEmpty")}</p>
+            <p className="rp-small text-rp-muted">{t("adminUsersEmpty")}</p>
           ) : (
             <div className="space-y-2">
               {adminUsers.map((item) => (
-                <div key={item.userId} className="rounded-lg border p-3 space-y-2">
+                <div key={item.userId} className="rounded-rp-md border border-rp-rule p-4 space-y-2">
                   <p className="text-xs font-mono break-all">{item.userId}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="rp-caption text-rp-muted">
                     {when(item.createdAt)}
                   </p>
                   <Button

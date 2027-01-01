@@ -27,7 +27,7 @@ const buttonVariants = cva(
         ghost: quiet,
         link: "bg-transparent text-rp-accent underline-offset-4 hover:underline",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:text-rp-on-primary",
       },
       size: {
         // HIG (v4): Regular 44 (radius 10), Large 56 (radius 12), as minimums: a long label at a large text size

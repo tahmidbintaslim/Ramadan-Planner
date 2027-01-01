@@ -66,7 +66,7 @@ export const WORSHIP_NAV: NavItem[] = ([] as NavItem[]).concat([
 /** The app's own pages: the sidebar's foot and the end of the More sheet. */
 export const APP_NAV: NavItem[] = [
   { href: SETTINGS_HREF, icon: Settings, labelKey: "settings" },
-  { href: "/admin/announcements", icon: ShieldCheck, labelKey: "admin", adminOnly: true },
+  { href: "/admin", icon: ShieldCheck, labelKey: "admin", adminOnly: true },
 ];
 
 /** Everything behind the fifth tab. */

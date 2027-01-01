@@ -126,7 +126,7 @@ export function progressCopy(done: number, total: number): ProgressCopy {
 
 const BN_TO_ASCII: Record<string, string> = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
 
-/** The para (1-30) from the Quran tracker's free-text "para" field ("12", "১২", "12th"), or null. */
+/** The para (1-30) from the free-text "para" field of the old Quran tracker ("12", "১২", "12th"), or null. */
 export function paraFromText(raw: unknown): number | null {
   if (typeof raw !== "string") return null;
   const ascii = raw.replace(/[০-৯]/g, (d) => BN_TO_ASCII[d]);

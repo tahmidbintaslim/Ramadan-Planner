@@ -9,8 +9,10 @@ import { useDistrictLabel } from "@/components/layout/app-header";
 import { useCalcSource, useMethodName } from "@/components/prayer/use-calc-source";
 import { deviceTimeZone } from "@/components/today/use-home-timings";
 import { shellUrls } from "@/hooks/use-shell-day";
+import { useClockFormat } from "@/hooks/use-clock-format";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { METHOD_IDS, defaultMethodForCountry, type MethodId, type School } from "@/lib/calc-method";
+import { CLOCK_FORMATS } from "@/lib/clock-format";
 import { getCountryCodeForTimezone } from "@/lib/hijri-offsets";
 import { peekCached } from "@/lib/data-cache";
 import { formatLocalizedNumber } from "@/lib/locale-number";
@@ -27,14 +29,16 @@ const ADJUSTMENTS = [-2, -1, 0, 1, 2] as const;
 
 /**
  * Settings › "Location & prayer times" (the screen gives the title): the place (opens the location sheet), the calculation method (the
- * country's default first, with a check on the current one), the Asr school, the Hijri date adjustment, and the
- * source. Method and school are kept with the stored location on this device; the adjustment on its own key.
+ * country's default first, with a check on the current one), the Asr school, the Hijri date adjustment, the
+ * clock format, and the source. Method and school are kept with the stored location on this device; the adjustment on its own key.
  */
 const subscribeNever = () => () => {};
 
 export function LocationPrayerCard() {
   const t = useTranslations("calc");
+  const tSettings = useTranslations("settings");
   const locale = useLocale();
+  const [clockFormat, setClockFormat] = useClockFormat();
   const methodName = useMethodName();
   const calcSource = useCalcSource();
   const stored = useStoredLocation();
@@ -159,6 +163,18 @@ export function LocationPrayerCard() {
           <p className="rp-small rp-measure px-1 text-rp-muted">{t("hijriAdjustHint")}</p>
         </div>
 
+        <div className="space-y-2">
+          <p id="calc-clock-title" className="rp-small px-1 text-rp-muted">
+            {tSettings("clockFormat")}
+          </p>
+          <div role="group" aria-labelledby="calc-clock-title" className="flex flex-wrap gap-2" data-testid="clock-format">
+            {CLOCK_FORMATS.map((f) => (
+              <Chip key={f} selected={clockFormat === f} onClick={() => setClockFormat(f)}>
+                {tSettings(f === "12h" ? "clockFormat12" : "clockFormat24")}
+              </Chip>
+            ))}
+          </div>
+        </div>
         </div>
         <div className="divide-y divide-rp-rule overflow-hidden rounded-rp-md bg-rp-surface">
           <TimeAdjustment />

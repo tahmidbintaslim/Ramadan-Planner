@@ -25,8 +25,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship
-- Daily amal planner, prayer and Quran tracking, a 30-para khatam plan whose daily share adapts to what
-  is left, and a Ramadan journal.
+- Daily amal planner, prayer tracking, one Quran tracker (a 30-para khatam plan whose daily share adapts to what
+  is left), and a Ramadan journal.
 - Pause mode for prayer tracking, with a private count of fasts to make up.
 - Quran reader with Arabic, Bengali and English, and recitation audio; open by surah or para (juz), and bookmark ayahs
   on the device.
@@ -39,7 +39,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Qibla direction for your place, with a live compass on phones; worked out on the device.
 
 ### Reminders
-- Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar).
+- Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar), all on one Reminders page.
 
 ### AI assistants
 - A public, read-only connector (MCP) for Claude, ChatGPT and other assistants: prayer times, the Ramadan timetable
@@ -56,6 +56,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Terms of use page.
 - Privacy page, "Download my data" and "Delete account" in Settings.
 - Settings is a list of rows with their current value, each opening its own screen.
+- Sign-in and sign-up in the app's own colours, light and dark, with full-size buttons.
 - Tablet and desktop layouts: the timetable, amal and zakat screens use two columns where there is room; the text size
   setting changes the text everywhere the shared type styles are used.
 - Free, with no ads. Donations are taken on the website only; the store apps show none.
