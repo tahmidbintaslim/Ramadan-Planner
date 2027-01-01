@@ -652,6 +652,7 @@
         "noteSignedIn": "Each day's juz is noted in your account. The marks here stay on this device until you sign out."
     },
     "quranReader": {
+        "openSource": "Open on Quran.com",
         "translationCredit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil.",
         "title": "Quran",
         "subtitle": "All 114 surahs with Arabic text, Bengali translation and audio recitation",

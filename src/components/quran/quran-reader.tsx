@@ -4,7 +4,6 @@ import { track } from "@/lib/track";
 import { Fragment, useEffect, useState, useCallback, useRef } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
-import { SourceLink } from "@/components/shared/source-link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +23,7 @@ import {
   Bookmark,
   Copy,
   EllipsisVertical,
+  ExternalLink,
   Share2,
   SlidersHorizontal,
   Play,
@@ -746,6 +746,12 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                           <Share2 aria-hidden />
                           {t("shareAyah")}
                         </DropdownMenuItem>
+                        <DropdownMenuItem asChild className="min-h-11">
+                          <a href={quranUrl(`${surahNumber}:${ayah.ayahNo}`, locale) ?? undefined} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink aria-hidden />
+                            {t("openSource")}
+                          </a>
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                     {/*
@@ -801,9 +807,6 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                     {t("tafsir")}
                   </Button>
                 ) : null}
-                <p className="rp-caption text-rp-muted">
-                  <SourceLink href={quranUrl(`${surahNumber}:${ayah.ayahNo}`, locale)}>{ayahReference(ayah)} · Quran.com</SourceLink>
-                </p>
               </CardContent>
             </Card>
           );
