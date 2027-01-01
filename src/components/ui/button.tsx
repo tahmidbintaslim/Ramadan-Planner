@@ -5,7 +5,8 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { FocusSafeButton } from "@/components/ui/focus-safe-button"
 
-const soft = "bg-rp-accent-tint text-rp-accent hover:bg-rp-accent-tint/70"
+// The edge says "press me": the tint alone is 1.2:1 on a card (WCAG 1.4.11 asks 3:1).
+const soft = "border border-rp-accent/70 bg-rp-accent-tint text-rp-accent hover:bg-rp-accent-tint/70"
 const quiet =
   "bg-transparent text-rp-accent hover:bg-rp-accent-tint"
 

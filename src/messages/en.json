@@ -117,11 +117,14 @@
     "pause": {
         "pause": "Pause",
         "resume": "Resume",
-        "body": "Prayer tracking is paused. Resume whenever you are ready. Reminders you have set will still come.",
+        "body": "Prayer tracking and prayer reminders are paused. Sehri and iftar reminders still come. Resume whenever you are ready.",
         "fasts": "Fasts to make up",
         "less": "One fast fewer",
         "more": "One fast more",
-        "note": "Private: saved on this device only, never sent to us."
+        "note": "Private: saved on this device only, never sent to us.",
+        "remindersTitle": "Pause prayer reminders",
+        "remindersBody": "For the days of your period, or whenever you need it. Sehri and iftar reminders go on. When the pause ends, the ones you had come back by themselves. We never ask or store why.",
+        "remindersFailed": "Some reminders could not be changed. Check your connection, then the Reminders page."
     },
     "salah": {
         "fajr": "Fajr",
@@ -378,7 +381,8 @@
         "contact": "Contact",
         "features": "What's in the app",
         "terms": "Terms of use",
-        "back": "Back to Settings"
+        "back": "Back to Settings",
+        "signInAndSecurity": "Email, password & security"
     },
     "announcements": {
         "title": "Announcements",

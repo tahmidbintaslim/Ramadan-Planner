@@ -191,7 +191,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
           <div className="min-w-0 space-y-4">
             {/* HIG segmented control (Figma page 12, D4): the visible label is the short name, the accessible name the
                 full one (it starts with the visible text). */}
-            <div role="group" aria-label={t("decades")} className="relative grid min-h-12 grid-cols-3 rounded-rp-input bg-rp-accent-tint p-0.5 print:hidden">
+            <div role="group" aria-label={t("decades")} className="relative grid min-h-[50px] grid-cols-3 rounded-rp-input border border-rp-input bg-rp-accent-tint p-0.5 print:hidden">
               <SegmentThumb index={activeDecade} count={DECADES.length} />
               {DECADES.map((d, i) => (
                 <button
@@ -214,7 +214,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
             <Card className="gap-0 overflow-hidden rounded-rp-lg py-0 print:rounded-none print:shadow-none">
               <div
                 aria-hidden="true"
-                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
+                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-3 min-[360px]:px-4 py-2 text-rp-muted print:text-black")}
               >
                 <span>{t("rozaShort")}</span>
                 <span>{t("date")}</span>

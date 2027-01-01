@@ -243,8 +243,8 @@ export function QuranTracker({ day }: { day: number }) {
         <CardHeader className="gap-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="rp-h2 text-rp-ink">{tToday("quranTracker")}</h2>
-            {/* Never "all saved" over an entry that did not load or save. */}
-            {!isGuest && !server.loadFailed && !saveFailed && (
+            {/* Never "all saved" over an entry that is not loaded or not saved. */}
+            {!isGuest && !locked && !saveFailed && (
               <Badge variant="outline" aria-live="polite">
                 {saveState === "saving"
                   ? t("saveStatusSaving")
@@ -268,7 +268,7 @@ export function QuranTracker({ day }: { day: number }) {
               <Progress value={paraProgress} aria-label={t("progress")} />
             </div>
           </div>
-          {lastRead && !sameAsLast ? (
+          {lastRead && !locked && !sameAsLast ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-rp-md border border-dashed border-rp-rule p-4">
               <div className="space-y-0.5">
                 <p className="rp-caption text-rp-muted">{t("lastReadTitle")}</p>
@@ -299,7 +299,7 @@ export function QuranTracker({ day }: { day: number }) {
                   placeholder={`${num(1)}-${num(30)}`}
                   value={num(data.para)}
                   onChange={(e) => updateField("para", e.target.value)}
-                  className={cn(fieldClass, "min-w-0 flex-1")}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
                 />
                 <Button
                   type="button"
@@ -339,7 +339,7 @@ export function QuranTracker({ day }: { day: number }) {
                   placeholder={t("ayah")}
                   value={num(data.ayah)}
                   onChange={(e) => updateField("ayah", e.target.value)}
-                  className={cn(fieldClass, "min-w-0 flex-1")}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
                 />
                 <Button
                   type="button"
@@ -366,7 +366,7 @@ export function QuranTracker({ day }: { day: number }) {
                   placeholder={t("page")}
                   value={num(data.pages)}
                   onChange={(e) => updateField("pages", e.target.value)}
-                  className={cn(fieldClass, "min-w-0 flex-1")}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
                 />
                 <Button
                   type="button"

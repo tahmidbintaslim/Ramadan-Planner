@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { Bell, CalendarClock, Clock, FileText, Heart, Info, Languages, LogIn, MapPin, Shield, Type, User, UserPlus } from "lucide-react";
+import { Bell, CalendarClock, Clock, Heart, Info, Languages, LogIn, MapPin, Shield, Type, User, UserPlus } from "lucide-react";
 import { version } from "../../../package.json";
 import { listReminderRulesAction } from "@/actions/planner";
 import { useDistrictLabel } from "@/components/layout/app-header";
@@ -104,7 +104,6 @@ export function SettingsContent() {
       <ul className={GROUP}>
         <SettingsRow href="/settings/about" icon={Info} label={t("about")} />
         <SettingsRow href="/privacy" icon={Shield} label={t("privacy")} />
-        <SettingsRow href="/terms" icon={FileText} label={t("terms")} />
         <SettingsRow href="/support" icon={Heart} label={tNav("support")} />
       </ul>
 

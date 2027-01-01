@@ -60,7 +60,7 @@ describe("fast times: one function for the Home and the timetable", () => {
     );
 
     const home = await fetchPrayerTimes(23.7, 90.3, "20-02-2027", "Asia/Dhaka", "Near Dhaka");
-    const table = await fetchRamadanTimetable(23.7, 90.3, "", "Asia/Dhaka", "Near Dhaka");
+    const table = await fetchRamadanTimetable(23.7, 90.3, "Asia/Dhaka", "Near Dhaka");
     const row = table.days.find((d) => d.gregorianDate === "20-02-2027");
 
     expect(home.source).toBe("aladhan");
@@ -88,7 +88,7 @@ describe("a chosen district in Ramadan 2027", () => {
     const home = await fetchPrayerTimes(23.8103, 90.4125, "20-02-2027", "Asia/Dhaka", "Dhaka");
     expect(home).toMatchObject({ official: true, source: "local", prayerTimes: official });
 
-    const table = await fetchRamadanTimetable(23.81, 90.41, "", "Asia/Dhaka", "Dhaka");
+    const table = await fetchRamadanTimetable(23.81, 90.41, "Asia/Dhaka", "Dhaka");
     expect(table).toMatchObject({ source: "ifb", hijriYear: "1448" });
     expect(table.days).toHaveLength(30);
     expect(table.days.find((d) => d.gregorianDate === "20-02-2027")).toMatchObject({ day: 12, weekday: "Sat", ...official });

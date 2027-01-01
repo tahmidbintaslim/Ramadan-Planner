@@ -75,7 +75,7 @@ export function ramadanOf(year: number, adjustment: number, decisions?: readonly
 }
 
 /** The Ramadan being fasted, else the next one. */
-export function currentRamadan(dateISO: string, adjustment: number, decisions: readonly MoonDecision[]): { year: number; startISO: string; days: number } {
+export function currentRamadan(dateISO: string, adjustment: number, decisions?: readonly MoonDecision[]): { year: number; startISO: string; days: number } {
   let { year } = calendarHijri(dateISO, adjustment);
   if (daysBetween(ramadanOf(year, adjustment, decisions).startISO, dateISO) >= ramadanOf(year, adjustment, decisions).days) year += 1;
   return { year, ...ramadanOf(year, adjustment, decisions) };

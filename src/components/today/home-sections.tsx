@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from "react";
-import { Circle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -18,6 +18,7 @@ import { IFTAR_WINDOW_MS, type PhaseTimings, type PrayerPhase } from "@/lib/pray
 import { cn } from "@/lib/utils";
 import { featureOn, isHiddenPath } from "@/config/features";
 import { DuaCard } from "@/components/duas/dua-card";
+import { ChecklistCards } from "@/components/plan/checklist";
 import { planDisplayOrder, type PlanWindow } from "@/components/plan/plan-logic";
 
 // ── Phase card: Sehri niyyah / Iftar dua ──────────────
@@ -76,7 +77,7 @@ export function FeatureTiles({ className }: { className?: string }) {
           <li key={key}>
             <Link
               href={href}
-              className="flex h-full min-h-[100px] flex-col items-center justify-center gap-2 rounded-rp-md bg-rp-surface px-1 py-4 text-rp-ink transition-colors outline-none hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="flex h-full min-h-[100px] flex-col items-center justify-center gap-2 rounded-rp-md border border-rp-input bg-rp-surface px-1 py-4 text-rp-ink transition-colors outline-none hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <span className="flex size-11 items-center justify-center rounded-rp-full bg-rp-accent-tint text-rp-accent">
                 <Icon size={24} />
@@ -121,17 +122,22 @@ export const PLAN_PREVIEW_ROWS = 3;
 
 /**
  * Today's plan on the Home (v4 "আজকের আমল"): the section header (title with the same count as /plan, and one
- * "See all" link to /plan), then the next open deeds, each a link to /plan. Never the checklist itself: ticking and
- * tracking live on /plan only.
+ * "See all" link to /plan), then the next three open deeds, ticked here or on /plan: the same saves and counts.
  */
 export function PlanPreview({ state, className }: { state: PlanPreviewState; className?: string }) {
   const t = useTranslations("home");
   const tPrayer = useTranslations("prayer");
   const locale = useLocale();
-  const open = state.ready ? planDisplayOrder(state.rows).filter((row) => !row.done) : [];
+  const ordered = state.ready ? planDisplayOrder(state.rows) : [];
+  // The deeds open when the list arrived: a tick stays in view (and can be taken back) until the next visit.
+  const rowSet = ordered.map((row) => row.id).join();
+  const [picked, setPicked] = useState({ rowSet: "", ids: [] as string[] });
+  if (picked.rowSet !== rowSet) {
+    setPicked({ rowSet, ids: ordered.filter((row) => !row.done).slice(0, PLAN_PREVIEW_ROWS).map((row) => row.id) });
+  }
+  const shown = ordered.filter((row) => picked.ids.includes(row.id));
   // No count for an empty or failed list ("০/০" reads as a score of nothing).
   const showCount = state.ready && state.total > 0;
-  const shown = open.slice(0, PLAN_PREVIEW_ROWS);
 
   return (
     <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-2", className)}>
@@ -147,32 +153,26 @@ export function PlanPreview({ state, className }: { state: PlanPreviewState; cla
         action={
           <Link href={PLAN_HREF} aria-label={t("planAllLabel")}>
             {tPrayer("seeAll")}
+            <ChevronRight size={18} strokeWidth={LUCIDE_STROKE} aria-hidden />
           </Link>
         }
       />
-      <ul className="flex flex-col overflow-hidden rounded-rp-md bg-rp-surface">
-        {shown.map((row) => (
-          <li key={row.id} className="relative after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden">
-            <Link
-              href={PLAN_HREF}
-              className="flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
-            >
-              <Circle size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
-              <span className="rp-row min-w-0 flex-1">{row.title}</span>
-            </Link>
-          </li>
-        ))}
-        {shown.length === 0 ? (
-          <li className="flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-muted">
-            {/* Before the list is known the row only holds its place. */}
-            {state.ready ? <PlanIcon size={24} className="shrink-0 text-rp-icon" /> : null}
-            <span className="rp-row min-w-0 flex-1" data-testid="plan-preview-next">
-              {/* A no-break space holds the line before the list is known. */}
-              {!state.ready ? "\u00a0" : state.rows.length > 0 ? t("planAllDone") : t("planEmpty")}
-            </span>
-          </li>
-        ) : null}
-      </ul>
+      {shown.length > 0 ? (
+        <ChecklistCards
+          labelledBy="home-plan"
+          items={shown}
+          pending={state.pending}
+          onToggle={({ id }, done) => state.toggleRow(shown.find((row) => row.id === id)!, done)}
+        />
+      ) : (
+        <p className="flex min-h-[52px] items-center gap-4 rounded-rp-md bg-rp-surface px-4 py-3 text-rp-muted">
+          {/* Before the list is known the row only holds its place (a no-break space holds the line). */}
+          {state.ready ? <PlanIcon size={24} className="shrink-0 text-rp-icon" /> : null}
+          <span className="rp-row min-w-0 flex-1" data-testid="plan-preview-next">
+            {!state.ready ? "\u00a0" : state.rows.length > 0 ? t("planAllDone") : t("planEmpty")}
+          </span>
+        </p>
+      )}
       {state.error ? (
         <p role="alert" data-testid="plan-preview-error" className="rp-small rounded-rp-md bg-rp-surface px-4 py-3 text-rp-ink">
           {t("planError")}

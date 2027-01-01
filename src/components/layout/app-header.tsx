@@ -65,9 +65,7 @@ function AccountButton() {
   return (
     <>
       <Show when="signed-in">
-        <span className="flex size-11 items-center justify-center">
-          <UserMenu />
-        </span>
+        <UserMenu />
       </Show>
       <Show when="signed-out">
         <Link href="/sign-in" aria-label={tAuth("login")} className={roundButtonClass}>
@@ -105,7 +103,7 @@ export function AppHeader() {
       <div className="mx-auto max-w-[688px] pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
         {/* The dates have the full width to themselves: beside the buttons they took two lines. The height is
             reserved before mount so the layout does not shift. */}
-        <p className="rp-caption min-h-5 text-rp-muted" data-testid="header-date">
+        <p className="rp-caption min-h-5 text-rp-muted max-[359px]:text-[0.6875rem] max-[359px]:[word-spacing:normal]" data-testid="header-date">
           {dateLine}
         </p>
         <div className="flex min-h-11 items-center">
@@ -133,9 +131,7 @@ export function AppHeader() {
           </Show>
           <RemindersButton />
           <Show when="signed-in">
-            <span className="flex size-11 items-center justify-center">
-              <UserMenu />
-            </span>
+            <UserMenu />
           </Show>
         </div>
       </div>
@@ -146,7 +142,7 @@ export function AppHeader() {
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-label={tPrayer("locationChange", { district: placeLabel })}
-          className="flex h-11 shrink-0 items-center gap-1 rounded-rp-input bg-rp-accent-tint px-3 text-rp-accent transition-colors hover:bg-rp-accent-tint/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+          className="flex h-11 shrink-0 items-center gap-1 rounded-rp-input border border-rp-input bg-rp-accent-tint px-3 text-rp-accent transition-colors hover:bg-rp-accent-tint/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
         >
           <MapPin size={16} strokeWidth={LUCIDE_STROKE} aria-hidden />
           <span aria-hidden="true" className="rp-caption" suppressHydrationWarning>

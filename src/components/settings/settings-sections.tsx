@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { Info, Mail, Sparkles } from "lucide-react";
+import { FileText, Info, Mail, Sparkles } from "lucide-react";
 import { version } from "../../../package.json";
 import { useLocaleSwitch } from "@/components/layout/shell-actions";
 import { AccessibilityControls } from "@/components/shared/accessibility-sidebar";
@@ -71,6 +71,7 @@ function AboutScreen() {
       <ul className={GROUP}>
         <SettingsRow href="/features" icon={Sparkles} label={t("features")} />
         <SettingsRow href="/contact" icon={Mail} label={t("contact")} />
+        <SettingsRow href="/terms" icon={FileText} label={t("terms")} />
         <li className={cn(DIVIDER, ROW, "hover:bg-transparent")}>
           <Info size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
           <span className="min-w-0 flex-1">{t("version")}</span>

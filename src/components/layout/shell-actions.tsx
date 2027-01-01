@@ -49,7 +49,7 @@ export function LanguageSegmented({ className }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label={t("language")}
-      className={cn("relative inline-grid min-h-12 grid-cols-2 rounded-rp-input bg-rp-accent-tint p-0.5", className)}
+      className={cn("relative inline-grid min-h-[50px] grid-cols-2 rounded-rp-input border border-rp-input bg-rp-accent-tint p-0.5", className)}
     >
       <SegmentThumb index={locale.startsWith("en") ? 1 : 0} count={options.length} />
       {options.map((o) => {

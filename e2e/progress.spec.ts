@@ -7,9 +7,9 @@ const dhaka = (date: string, time: string) => new Date(`${date}T${time}:00+06:00
 const dateOf = (day: number) => new Date(Date.UTC(2027, 1, 8 + day)).toISOString().slice(0, 10);
 
 const STATUS = {
-  during: (day: number) => ({ phase: "ramadan", currentDay: day, daysUntil: null, ramadanStartGregorian: null, ramadanEndGregorian: null, ramadanTotalDays: 30 }),
-  before: { phase: "pre-ramadan", currentDay: null, daysUntil: 20, ramadanStartGregorian: "09-02-2027", ramadanEndGregorian: "10-03-2027", ramadanTotalDays: 30 },
-  after: { phase: "post-ramadan", currentDay: null, daysUntil: null, ramadanStartGregorian: null, ramadanEndGregorian: null, hijriDay: "10", hijriMonth: 10 },
+  during: (day: number) => ({ phase: "ramadan", currentDay: day, daysUntil: null, ramadanStartGregorian: null, ramadanEndGregorian: null, ramadanTotalDays: 30, decisions: [] }),
+  before: { phase: "pre-ramadan", currentDay: null, daysUntil: 20, ramadanStartGregorian: "09-02-2027", ramadanEndGregorian: "10-03-2027", ramadanTotalDays: 30, decisions: [] },
+  after: { phase: "post-ramadan", currentDay: null, daysUntil: null, ramadanStartGregorian: null, ramadanEndGregorian: null, hijriDay: "10", hijriMonth: 10, decisions: [] },
 };
 
 async function mock(page: Page, status: object, now: Date) {

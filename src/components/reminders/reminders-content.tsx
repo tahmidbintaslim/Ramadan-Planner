@@ -3,7 +3,7 @@
 import { track } from "@/lib/track";
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
-import { Bell, BellOff, Plus } from "lucide-react";
+import { Bell, BellOff, ChevronRight, Plus } from "lucide-react";
 import { requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
 import { Link } from "@/components/shared/link";
 import { hasPushSubscription, pushSupported, subscribeToPush } from "@/lib/push-subscribe";
@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
+import { REMINDERS_CHANGED_EVENT } from "@/lib/pause-reminders";
+import { usePause } from "@/hooks/use-pause";
 import {
   createReminderRuleAction,
   deleteReminderRuleAction,
@@ -78,6 +80,8 @@ export function RemindersContent() {
       if (result === "ok") track("push_enabled");
       if (result === "error" || result === "missing-key") setError(t("genericError"));
     });
+  const tPause = useTranslations("pause");
+  const { pause, toggle: togglePaused, busy: pausing, remindersFailed } = usePause();
   const rules = isGuest ? guestRules : serverRules;
   const notifyTrackerUpdate = () => {
     if (typeof window !== "undefined") {
@@ -89,14 +93,18 @@ export function RemindersContent() {
     if (loading) return;
     if (isGuest) return;
 
-    startTransition(async () => {
-      const res = await listReminderRulesAction();
-      if (!res.ok) {
-        setError(t("genericError"));
-        return;
-      }
-      setServerRules(res.data);
-    });
+    const load = () =>
+      startTransition(async () => {
+        const res = await listReminderRulesAction();
+        if (!res.ok) {
+          setError(t("genericError"));
+          return;
+        }
+        setServerRules(res.data);
+      });
+    load();
+    window.addEventListener(REMINDERS_CHANGED_EVENT, load);
+    return () => window.removeEventListener(REMINDERS_CHANGED_EVENT, load);
   }, [isGuest, loading, t]);
 
   /** Create or update one rule (guest: on the device; signed in: on the server). */
@@ -325,12 +333,15 @@ export function RemindersContent() {
                   <button
                     type="button"
                     onClick={() => openRule(rule)}
-                    className="flex min-h-[60px] min-w-0 flex-1 flex-col items-stretch justify-center px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
+                    className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
                   >
+                    <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn("rp-row truncate", rule.enabled ? "text-rp-ink" : "text-rp-muted")}>
                       {rule.label || typeLabel(rule.type)}
                     </span>
                     <span className="rp-small text-rp-muted">{ruleSummary(rule)}</span>
+                    </span>
+                    <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
                   </button>
                   <Switch
                     checked={rule.enabled}
@@ -347,6 +358,16 @@ export function RemindersContent() {
             <p className="rp-small px-4 text-rp-muted">{t("rowHint")}</p>
           </>
         )}
+      </section>
+
+      {/* For anyone, and for any reason: the app neither asks nor stores why. */}
+      <section className="flex items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-pause">
+        <div className="min-w-0 flex-1">
+          <h2 id="reminder-pause" className="rp-row text-rp-ink">{tPause("remindersTitle")}</h2>
+          <p id="reminder-pause-body" className="rp-small text-rp-muted">{tPause("remindersBody")}</p>
+          {remindersFailed ? <p role="alert" className="rp-small text-destructive">{tPause("remindersFailed")}</p> : null}
+        </div>
+        <Switch checked={pause.paused} onCheckedChange={togglePaused} disabled={pausing} aria-labelledby="reminder-pause" aria-describedby="reminder-pause-body" />
       </section>
 
       <ul className="overflow-hidden rounded-rp-md bg-rp-surface">

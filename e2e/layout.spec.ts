@@ -74,8 +74,8 @@ test("desktop: the side menu fits the 1280x800 desktop app window, and Settings 
 });
 
 test("phones: every date, with the Hijri one, is on one line", async ({ page }) => {
-  // The longest weekday and month of the season: Thursday 11 February 2027, 3 Ramadan.
-  await page.clock.setFixedTime(new Date("2027-02-11T06:00:00Z"));
+  // The longest lines of the season: Wednesday 10 February 2027, when the start still waits for the moon.
+  await page.clock.setFixedTime(new Date("2027-02-10T06:00:00Z"));
   for (const appLocale of ["bn", "en"]) {
     await page.context().addCookies([{ name: "NEXT_LOCALE", value: appLocale, url: test.info().project.use.baseURL! }]);
     for (const width of [320, 360, 393, 430]) {
@@ -102,6 +102,8 @@ test("320: the header shows the whole date, and segmented buttons are 44 px", as
   await visit(page, "/timetable");
   const date = page.getByTestId("header-date");
   await expect(date).not.toBeEmpty();
+  // Each fast is one line: weekday, date and both times.
+  for (const row of await page.locator("[data-decade-panel] li:visible").all()) expect((await row.boundingBox())!.height).toBeLessThanOrEqual(50);
   expect(await date.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   for (const b of await page.locator("[data-decade]").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

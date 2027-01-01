@@ -1,30 +1,21 @@
-import { UserButton, useClerk } from "@clerk/tanstack-react-start";
-import { LogOut } from "lucide-react";
+import { useUser } from "@clerk/tanstack-react-start";
+import { User } from "lucide-react";
+import { Link } from "@/components/shared/link";
 import { useTranslations } from "@/i18n/use-intl";
-import { clearPersonalDeviceData } from "@/lib/sign-out-cleanup";
+import { LUCIDE_STROKE } from "./nav-items";
+import { roundButtonClass } from "./shell-actions";
 
-/** Clerk's avatar menu. Its own "Sign out" would leave personal data on the device, so ours replaces it. */
+/** The account picture: one tap to Settings › Account (sign-out included), not a second menu with the same rows. */
 export function UserMenu() {
-  const t = useTranslations("auth");
-  const { signOut } = useClerk();
+  const t = useTranslations("settings");
+  const { user } = useUser();
   return (
-    <UserButton appearance={{
-        elements: {
-          userButtonPopoverActionButton__signOut: { display: "none" },
-          // The 28 px picture in a 44 px target.
-          userButtonTrigger: { width: "2.75rem", height: "2.75rem", justifyContent: "center" },
-        },
-      }}>
-      <UserButton.MenuItems>
-        <UserButton.Action
-          label={t("logout")}
-          labelIcon={<LogOut size={16} aria-hidden />}
-          onClick={async () => {
-            await clearPersonalDeviceData();
-            await signOut({ redirectUrl: "/" });
-          }}
-        />
-      </UserButton.MenuItems>
-    </UserButton>
+    <Link href="/settings/account" aria-label={t("account")} className={roundButtonClass}>
+      {user?.imageUrl ? (
+        <img src={user.imageUrl} alt="" width={28} height={28} className="size-7 rounded-rp-full" />
+      ) : (
+        <User size={24} strokeWidth={LUCIDE_STROKE} aria-hidden />
+      )}
+    </Link>
   );
 }

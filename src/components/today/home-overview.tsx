@@ -166,7 +166,7 @@ export function HomeOverview({
           )}
           {loading ? (
             // The prayer list's loaded height (one short row and the source line; five rows at regular).
-            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[126px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[342px]" />
+            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[136px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[342px]" />
           ) : null}
           {phaseTimings ? (
             <PrayerList

@@ -17,12 +17,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { APP_NAV, LUCIDE_STROKE, MORE_ICON, PRIMARY_NAV, SECONDARY_NAV, WORSHIP_NAV, isNavActive, type NavItem } from "./nav-items";
+import { LUCIDE_STROKE, MORE_ICON, PRIMARY_NAV, SECONDARY_NAV, isNavActive, type NavItem } from "./nav-items";
 import { GuestAuthButtons, LanguageSegmented } from "./shell-actions";
 
 // Tab bar (compact and medium, below 835px; v4): full width on bg/bar with a hairline rule, 56 tall plus the safe
 // area, five labelled items as wide as their labels need (icon 24 + Footnote 13, 44 minimum). The selected item reads text/selected. The
-// fifth item opens the "More" sheet: every other destination as an inset-grouped list, and the language (Text &
+// fifth item opens the "More" sheet: every other destination as one list, and for guests the language (Text &
 // Theme is in the header and in Settings). AppShell pads <main> by BOTTOM_NAV_CLEARANCE so content never hides behind it.
 
 const itemClass =
@@ -50,20 +50,9 @@ function MoreSheetBody({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-      {/* Grouped like Figma page 12, D6: worship, then the app's own pages. */}
-      <nav aria-label={t("more")} className="flex flex-col gap-6">
-        {(
-          [
-            ["worship", t("worship"), WORSHIP_NAV],
-            ["app", tCommon("app"), APP_NAV.filter((i) => !i.adminOnly || isAdmin)],
-          ] as const
-        ).map(([key, caption, group]) => (
-          <section key={key} aria-labelledby={`more-${key}`} className="flex flex-col gap-2">
-            <h3 id={`more-${key}`} className="rp-caption px-4 text-rp-muted">
-              {caption}
-            </h3>
-            <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
-              {group.map((item) => {
+      <nav aria-label={t("more")}>
+        <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
+              {SECONDARY_NAV.filter((i) => !i.adminOnly || isAdmin).map((item) => {
                 const active = isNavActive(pathname, item.href);
                 const Icon = item.icon;
                 return (
@@ -84,16 +73,17 @@ function MoreSheetBody({ onNavigate }: { onNavigate: () => void }) {
                   </li>
                 );
               })}
-            </ul>
-          </section>
-        ))}
+        </ul>
       </nav>
+      {/* Guests may have landed in the wrong language; signed in, it is the first row of Settings. */}
+      <Show when="signed-out">
       <section aria-labelledby="more-language" className="flex flex-col gap-2">
         <h3 id="more-language" className="rp-caption px-4 text-rp-muted">
           {tCommon("language")}
         </h3>
         <LanguageSegmented className="w-full" />
       </section>
+      </Show>
       <div className="flex flex-col gap-2">
         <Show when="signed-out">
           <Link

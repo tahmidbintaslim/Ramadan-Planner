@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -332,7 +332,7 @@ describe("feature tiles", () => {
   });
 });
 
-describe("today's plan preview (a small link; tracking lives on /plan)", () => {
+describe("today's plan preview", () => {
   const rows = [
     row("a", "কুরআন পড়ুন", true, "dhuhrToIftar"),
     row("b", "তারাবি", false, "afterIftar"),
@@ -340,16 +340,36 @@ describe("today's plan preview (a small link; tracking lives on /plan)", () => {
     row("d", "ফজর", true, "sehriToDhuhr"),
   ];
 
-  it("is one link to /plan with the /plan count and the next open deed, no checkboxes", async () => {
+  it("links to /plan, shows the /plan count and the next open deeds", async () => {
     await renderInRouter(<PlanPreview state={planState(rows)} />);
     const section = screen.getByTestId("plan-preview");
     expect(within(section).getByRole("heading")).toHaveTextContent("আজকের আমল · ২/৪");
-    expect(within(section).queryAllByRole("checkbox")).toHaveLength(0);
     expect(within(section).getByRole("link", { name: "সব দেখুন: আজকের আমল" })).toHaveAttribute("href", "/plan");
-    // Open deeds only, in the day's order; each one opens the plan (a circle that ignores a tap is a trap).
-    const deeds = within(section).getAllByRole("listitem");
-    expect(deeds.map((li) => li.textContent)).toEqual(["সেহরি খান", "তারাবি"]);
-    for (const li of deeds) expect(within(li).getByRole("link")).toHaveAttribute("href", "/plan");
+    // Open deeds only, in the day's order; each circle ticks its deed here.
+    expect(within(section).getAllByRole("checkbox").map((c) => c.textContent)).toEqual(["সেহরি খান", "তারাবি"]);
+  });
+
+  it("a tick saves through the plan and stays in view, so it can be taken back", async () => {
+    const toggleRow = vi.fn();
+    const Ticking = () => {
+      const [list, setList] = useState(rows);
+      return (
+        <PlanPreview
+          state={planState(list, {
+            toggleRow: (r, done) => {
+              toggleRow(r.id, done);
+              setList((l) => l.map((x) => (x.id === r.id ? { ...x, done } : x)));
+            },
+          })}
+        />
+      );
+    };
+    await renderInRouter(<Ticking />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "সেহরি খান" }));
+    expect(toggleRow).toHaveBeenCalledWith("c", true);
+    expect(screen.getByRole("checkbox", { name: "সেহরি খান" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "সেহরি খান" }));
+    expect(toggleRow).toHaveBeenLastCalledWith("c", false);
   });
 
   it("lists at most three, and says so when every deed is done", async () => {

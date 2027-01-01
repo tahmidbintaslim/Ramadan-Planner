@@ -16,11 +16,12 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - One tap finds your place, or search for it. The language follows it, Bengali in Bangladesh and English elsewhere,
   until you pick one yourself.
 - The 30-day Ramadan timetable with the three ashras, printable.
+- A pause for the days of a period, or any reason: prayer tracking and prayer reminders stop together, and the same reminders come back afterwards. The app never asks why.
 - On a phone, Today fits one screen: the dates on one line, the five prayers in one row, and the next three deeds.
 - Fine-tune each prayer time by up to 30 minutes for your own mosque; the source line says when times are adjusted.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - Until the moon is sighted the app says that the first fast, and Eid, are expected; the confirmed dates then reach everyone within minutes.
-- Outside Bangladesh the Hijri date follows the Umm al-Qura calendar all year, the same on every screen.
+- Outside Bangladesh the Hijri date follows the Umm al-Qura calendar all year (a day later in countries that usually sight the moon later), the same in the header and the timetable.
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship

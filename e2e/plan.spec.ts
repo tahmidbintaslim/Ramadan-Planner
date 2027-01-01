@@ -253,11 +253,12 @@ test.describe("Home plan preview matches /plan", () => {
 
     await visit(page, "/today");
     await expect(preview.getByRole("heading", { level: 2 })).toHaveText("আজকের আমল · ১/৫");
-    // The Home only links to the plan (the next open deed); ticking happens on /plan.
-    await expect(preview.getByRole("checkbox")).toHaveCount(0);
-    await expect(preview.getByRole("listitem")).toHaveCount(3);
-    await expect(preview.getByRole("listitem").first()).toHaveText("সকালের যিকির");
-    await expect(preview.getByRole("listitem").first().getByRole("link")).toHaveAttribute("href", "/plan");
+    // The next three open deeds, ticked here or there.
+    await expect(preview.getByRole("checkbox")).toHaveCount(3);
+    await preview.getByRole("checkbox", { name: "সকালের যিকির" }).click();
+    await expect(preview.getByRole("heading", { level: 2 })).toHaveText("আজকের আমল · ২/৫");
+    await visit(page, "/plan");
+    await expect(page.getByRole("checkbox", { name: /সকালের যিকির/ })).toBeChecked();
     expect(appErrors()).toEqual([]);
   });
 });

@@ -16,8 +16,8 @@ function Chip({ className, selected = false, ...props }: ChipProps) {
       className={cn(
         "inline-flex min-h-[48px] min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-rp-full px-4 py-2 text-[0.875rem] font-semibold transition-colors outline-none focus-visible:ring-ring focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         selected
-          ? "bg-rp-live text-rp-on-live"
-          : "border border-rp-rule bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
+          ? "border border-rp-accent bg-rp-live text-rp-on-live"
+          : "border border-rp-input bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
         className
       )}
       {...props}

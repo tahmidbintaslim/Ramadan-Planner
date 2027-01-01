@@ -1,15 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { PAUSE_EVENT, PAUSE_KEY, parsePause, togglePause, writePause } from "@/lib/pause";
 import { FocusSafeButton } from "@/components/ui/focus-safe-button";
 import { cn } from "@/lib/utils";
 import { useGuestData } from "@/hooks/use-guest-data";
 import { useLocalDayKey, useLocalTodayISO } from "@/hooks/use-local-day";
-import { useStoredRaw } from "@/hooks/use-shell-day";
+import { usePause } from "@/hooks/use-pause";
 import { SignupPrompt } from "@/components/shared/signup-prompt";
 import { useAuth } from "@/components/providers/auth-provider";
 import { saveDailyLogAction } from "@/actions/planner";
@@ -29,8 +28,7 @@ export function SalahTracker({ day }: { day: number }) {
   const t = useTranslations("salah");
   const tToday = useTranslations("today");
   const tPause = useTranslations("pause");
-  const pauseRaw = useStoredRaw(PAUSE_KEY, PAUSE_EVENT);
-  const pause = useMemo(() => parsePause(pauseRaw), [pauseRaw]);
+  const { pause, toggle: togglePaused, busy: pausing, remindersFailed } = usePause();
   const { isGuest, loading } = useAuth();
   const todayISO = useLocalTodayISO();
 
@@ -87,7 +85,7 @@ export function SalahTracker({ day }: { day: number }) {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <h2 id="plan-salah" className="rp-h2 text-rp-ink">{tToday("salahTracker")}</h2>
-            <Button type="button" variant="quiet" onClick={() => writePause(togglePause(pause, todayISO))}>
+            <Button type="button" variant="quiet" onClick={togglePaused} disabled={pausing}>
               {tPause(pause.paused ? "resume" : "pause")}
             </Button>
           </div>
@@ -110,7 +108,7 @@ export function SalahTracker({ day }: { day: number }) {
                       "flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-rp-md border px-1 py-2 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                       isDone
                         ? "bg-primary text-primary-foreground border-primary"
-                        : "border-rp-rule bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
+                        : "border-rp-input bg-rp-surface text-rp-ink hover:bg-rp-accent-tint",
                     )}
                   >
                     <div
@@ -143,6 +141,7 @@ export function SalahTracker({ day }: { day: number }) {
               })}
             </div>
           )}
+          {remindersFailed ? <p role="alert" className="rp-small text-destructive">{tPause("remindersFailed")}</p> : null}
           {pause.paused || pause.fasts > 0 ? <FastsOwed /> : null}
           <TrackerError loadFailed={server.loadFailed} saveFailed={saveFailed} />
         </CardContent>

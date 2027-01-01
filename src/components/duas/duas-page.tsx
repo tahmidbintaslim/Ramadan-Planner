@@ -25,7 +25,7 @@ const CATEGORY_ICONS: Record<DuaCategory, ComponentType<IconProps>> = {
 
 const TILE =
   // h-full via flex: a two-line label ("সেহরি ও নিয়ত" at 360 px) made one card taller than its row.
-  "flex min-h-[96px] flex-1 flex-col items-center justify-center gap-1.5 rounded-rp-md bg-rp-surface px-2 py-3 text-center text-rp-ink shadow-rp-soft outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring";
+  "flex min-h-[96px] flex-1 flex-col items-center justify-center gap-1.5 rounded-rp-md border border-rp-input bg-rp-surface px-2 py-3 text-center text-rp-ink shadow-rp-soft outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring";
 
 /**
  * /duas: the app's sourced Ramadan duas by moment (সেহরি ও নিয়ত, ইফতার, শেষ দশক) and, once a scholar has approved them,

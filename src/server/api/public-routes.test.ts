@@ -158,7 +158,7 @@ describe("GET /api/ramadan-timetable", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe(NEXT_TIMETABLE_CC);
     expect(await res.json()).toEqual({ days: [] });
-    expect(m.fetchRamadanTimetable).toHaveBeenCalledWith(24.8607, 67.0011, "1448", "Asia/Karachi", "Karachi, Pakistan", {});
+    expect(m.fetchRamadanTimetable).toHaveBeenCalledWith(24.8607, 67.0011, "Asia/Karachi", "Karachi, Pakistan", {});
   });
 
   it("400 invalid timezone, 400 invalid coordinates, 502 on failure", async () => {

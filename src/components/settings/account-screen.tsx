@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useClerk } from "@clerk/tanstack-react-start";
-import { LogIn, LogOut, UserPlus } from "lucide-react";
+import { ChevronRight, KeyRound, LogIn, LogOut, UserPlus } from "lucide-react";
 import { getUserProfileAction, updateUserProfileAction } from "@/actions/planner";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -26,7 +26,7 @@ export function AccountScreen() {
   const t = useTranslations("settings");
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
-  const { signOut } = useClerk();
+  const { signOut, openUserProfile } = useClerk();
   const { user, isGuest, loading } = useAuth();
   const [isPending, startTransition] = useTransition();
 
@@ -63,19 +63,8 @@ export function AccountScreen() {
     setStatus(null);
 
     startTransition(async () => {
-      // The place is set in Location & prayer times (or the header): read it again, so saving a name never puts an
-      // older place back.
-      const current = await getUserProfileAction();
-      const res = current.ok
-        ? await updateUserProfileAction({
-            displayName: displayName.trim(),
-            timezone: current.data.timezone,
-            locationLabel: current.data.locationLabel,
-            latitude: current.data.latitude,
-            longitude: current.data.longitude,
-          })
-        : current;
-
+      // The name alone: the place is set in Location & prayer times and must not be sent back from here.
+      const res = await updateUserProfileAction({ displayName: displayName.trim() });
       if (!res.ok) {
         setError(t("genericError"));
         return;
@@ -104,6 +93,13 @@ export function AccountScreen() {
       <ul className={GROUP}>
         <li className={cn(DIVIDER, ROW, "hover:bg-transparent")}>
           <span className="min-w-0 flex-1 truncate text-rp-muted">{user?.email}</span>
+        </li>
+        <li className={DIVIDER}>
+          <button type="button" onClick={() => openUserProfile()} className={ROW}>
+            <KeyRound size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
+            <span className="min-w-0 flex-1">{t("signInAndSecurity")}</span>
+            <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
+          </button>
         </li>
         <li className={DIVIDER}>
           <FocusSafeButton type="button" onClick={handleLogout} disabled={isPending} className={cn(ROW, "text-destructive")}>

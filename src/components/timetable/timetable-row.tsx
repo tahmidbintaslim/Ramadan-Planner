@@ -16,7 +16,7 @@ export interface TimetableRowLabels {
 }
 
 /** Shared by the rows and the column header. */
-export const TIMETABLE_GRID = "grid-cols-[max(36px,min(2.25rem,15vw))_minmax(0,1fr)_min(3.5rem,17vw)_min(3.5rem,17vw)]";
+export const TIMETABLE_GRID = "grid-cols-[max(36px,min(2.25rem,15vw))_minmax(0,1fr)_min(3.5rem,15vw)_min(3.5rem,15vw)]";
 
 /** One roza: round number badge, date and weekday, then the sehri and iftar times. */
 export function TimetableRow({
@@ -47,7 +47,7 @@ export function TimetableRow({
       aria-current={isToday ? "date" : undefined}
       className={cn(
         TIMETABLE_GRID,
-        "grid items-center gap-x-2 min-[360px]:gap-x-3 px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
+        "grid items-center gap-x-2 min-[360px]:gap-x-3 px-3 min-[360px]:px-4 py-2 print:break-inside-avoid print:bg-white print:text-black",
         isToday && "bg-rp-accent-tint text-rp-ink",
         !isToday && odd && "bg-rp-gold-tint",
         past && !odd && "text-rp-muted",
@@ -65,8 +65,8 @@ export function TimetableRow({
         <span aria-hidden="true">{digits(day.day, locale)}</span>
       </span>
       <p className="rp-row flex min-w-0 flex-wrap items-center gap-x-2">
-        {/* Wraps rather than truncating: at 320 px (and large text) "মঙ্গল · ৯ ফেব্রু" no longer fits one line. */}
-        <span className="min-w-0 break-words">{formatRowDate(day, labels.weekday, locale)}</span>
+        {/* Wraps rather than truncating with large text; below 360 px a size smaller keeps it on one line. */}
+        <span className="min-w-0 break-words max-[359px]:text-[0.9375rem]">{formatRowDate(day, labels.weekday, locale)}</span>
         {isToday ? (
           <span className="shrink-0 rounded-rp-full bg-rp-accent px-2 py-0.5 rp-caption font-semibold text-white print:hidden">{labels.today}</span>
         ) : null}

@@ -88,7 +88,7 @@ async function prayerTimes(input: { place: string; date?: string }) {
 async function ramadanTimetable(input: { place: string }) {
   const place = await resolvePlace(input.place);
   const { country } = place;
-  const t = await fetchRamadanTimetable(round(place.latitude), round(place.longitude), "", place.timezone, place.name, { country });
+  const t = await fetchRamadanTimetable(round(place.latitude), round(place.longitude), place.timezone, place.name, { country });
   return {
     place: place.name,
     timezone: place.timezone,

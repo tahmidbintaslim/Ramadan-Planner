@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Bell, CloudSun, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
+import { Bell, ChevronDown, ChevronRight, CloudSun, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { ReportTimeLink } from "./report-time-link";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -95,7 +95,7 @@ export function PrayerList({
   const listId = useId();
   const [open, setOpen] = useState(false);
   const short = compact && !open;
-  const seeAll = <Link href={TIMETABLE_HREF}>{t("seeAll")}</Link>;
+  const seeAll = <Link href={TIMETABLE_HREF}>{t("seeAll")}<ChevronRight size={18} strokeWidth={LUCIDE_STROKE} aria-hidden /></Link>;
 
   return (
     <section aria-label={hideHeader ? t("todayPrayers") : undefined} className={cn("flex flex-col gap-2", className)}>
@@ -114,6 +114,7 @@ export function PrayerList({
                 >
                   <Bell size={16} strokeWidth={LUCIDE_STROKE} aria-hidden />
                   {t("reminders")}
+                  <ChevronDown size={18} strokeWidth={LUCIDE_STROKE} aria-hidden className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
                 </button>
                 <span className="hidden min-[1000px]:inline">{seeAll}</span>
               </>
@@ -166,7 +167,7 @@ export function PrayerList({
               {/* The badge drops under the name when a large text size leaves no room beside it. */}
               <span className={cn("flex min-w-min flex-1 flex-wrap items-center justify-between gap-x-4", short && "max-[999px]:flex-none max-[999px]:text-[0.8125rem]/5")}>
                 <span
-                  className={cn(short ? "max-[999px]:font-medium min-[1000px]:rp-row" : "rp-row", state === "next" && "font-semibold", state === "past" && "text-rp-muted")}
+                  className={cn(short ? "max-[999px]:font-medium min-[1000px]:rp-row" : "rp-row", state === "next" && "font-semibold!", state === "past" && "text-rp-muted")}
                 >
                   {name}
                 </span>
