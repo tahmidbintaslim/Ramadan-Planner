@@ -159,8 +159,8 @@ export function QiblaContent() {
               </li>
               {(
                 [
-                  ["direction", words.direction],
-                  ["angle", words.degrees],
+                  // With a compass the card shows how far to turn; without one it already says these two.
+                  ...(reading ? [["direction", words.direction] as const, ["angle", words.degrees] as const] : []),
                   ["distance", t("km", { n: formatLocalizedNumber(Math.round(qibla.km), locale, { useGrouping: true }) })],
                 ] as const
               ).map(([key, value]) => (

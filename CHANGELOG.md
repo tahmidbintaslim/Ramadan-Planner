@@ -25,6 +25,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship
+- The Quran reader opens on the text: the reciter and the second translation are in its settings, and the translation credit is at the end of the surah.
 - Daily amal planner, prayer tracking, one Quran tracker (a 30-para khatam plan whose daily share adapts to what
   is left), and a Ramadan journal.
 - Pause mode for prayer tracking, with a private count of fasts to make up.

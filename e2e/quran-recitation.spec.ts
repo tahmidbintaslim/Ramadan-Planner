@@ -37,7 +37,13 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   const firstAyah = page.locator("#ayah-1");
   await expect(firstAyah.locator("p[lang='en']")).toBeVisible();
   await expect(firstAyah.locator("p[lang='bn']")).toHaveCount(0);
+  // The first ayah is on the first screen, above the player; the choices are in the settings sheet.
+  const [arabicBox, playerBox] = await Promise.all([firstAyah.locator("[lang=ar]").boundingBox(), bar.boundingBox()]);
+  expect(arabicBox!.y + arabicBox!.height).toBeLessThanOrEqual(playerBox!.y);
+  await page.getByRole("button", { name: "Text size and listening settings" }).click();
   await page.getByRole("switch", { name: "Show both translations" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const translations = firstAyah.locator("p[lang='en'], p[lang='bn']");
   await expect(translations).toHaveCount(2);
   await expect(translations.first()).toHaveAttribute("lang", "en");
@@ -66,9 +72,11 @@ test("Quran advances when a recitation ends", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.evaluate(() => localStorage.setItem("ramadan-planner-font-size", "150"));
   await page.reload();
-  const reciter = page.locator("button[aria-haspopup='listbox']");
+  await bar.getByRole("button", { name: /settings/i }).click();
+  const reciter = page.getByRole("dialog").locator("button[aria-haspopup='listbox']");
   await expect(reciter).toBeVisible();
   expect.soft(await reciter.evaluate((el) => el.querySelector("span:not(.hidden)")!.getBoundingClientRect().height - el.clientHeight)).toBeLessThanOrEqual(0);
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 900 });
   const [player, first] = await Promise.all([bar.boundingBox(), firstAyah.boundingBox()]);
   expect.soft(first!.y - player!.y - player!.height).toBeGreaterThanOrEqual(12);

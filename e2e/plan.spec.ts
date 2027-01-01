@@ -113,19 +113,19 @@ test.describe("day plan (mobile)", () => {
 
     // A goal template from the sheet keeps its target.
     await page.getByRole("button", { name: "নতুন আমল যোগ করুন" }).click();
-    await sheet.getByRole("button", { name: "দৈনিক যিকর" }).click();
+    await sheet.getByRole("button", { name: "প্রতিদিনের যিকির" }).click();
     await expect(sheet.getByLabel("লক্ষ্যমাত্রা (ঐচ্ছিক)")).toHaveValue("১০০");
     await sheet.getByRole("button", { name: "যোগ করুন", exact: true }).click();
     await expect(sheet).toBeHidden();
     // Goals (a target count) live in "আমার লক্ষ্য", not in the day checklist.
-    await expect(page.getByTestId("plan-goals").getByRole("checkbox", { name: /দৈনিক যিকর/ })).toContainText("লক্ষ্য ১০০ বার");
-    await expect(page.getByTestId("plan-today-amal")).not.toContainText("দৈনিক যিকর");
+    await expect(page.getByTestId("plan-goals").getByRole("checkbox", { name: /প্রতিদিনের যিকির/ })).toContainText("লক্ষ্য ১০০ বার");
+    await expect(page.getByTestId("plan-today-amal")).not.toContainText("প্রতিদিনের যিকির");
 
     // Edit: rename and move a deed, then delete another.
     // Row actions (mouse device): shown on hover or keyboard focus. The touch swipe is tested below.
     await page.getByRole("checkbox", { name: /^পরিবারের সাথে দোয়া/ }).hover();
-    await page.getByRole("button", { name: "পরিবারের সাথে দোয়া সম্পাদনা করুন" }).click();
-    await expect(sheet.getByRole("heading", { name: "আমল সম্পাদনা" })).toBeVisible();
+    await page.getByRole("button", { name: "পরিবারের সাথে দোয়া বদলান" }).click();
+    await expect(sheet.getByRole("heading", { name: "আমল বদলান" })).toBeVisible();
     await sheet.getByLabel("আমলের নাম").fill("পরিবারের সাথে ইফতারের দোয়া");
     await sheet.getByRole("radio", { name: "দিনে" }).click();
     await sheet.getByRole("button", { name: "সংরক্ষণ করুন" }).click();
@@ -222,7 +222,7 @@ test.describe("last ten nights (mobile, night)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "আমল" })).toBeVisible();
     await expect(page.getByTestId("plan-progress")).toBeVisible();
     await expect(page.getByRole("button", { name: "শেষ দশ রাত" })).toHaveCount(0);
-    await expect(page.getByRole("status", { name: "শেষ দশ রাতের সময় লোড হচ্ছে" })).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "শেষ দশ রাতের সময় আনা হচ্ছে" })).toHaveCount(0);
   });
 
   test("roza 19 has no last-ten-nights switch", async ({ page }) => {
@@ -269,7 +269,7 @@ test.describe("amal row swipe (touch)", () => {
     await mockRamadan(page, 12, dhakaToday(12));
     await visit(page, "/plan");
     await page.getByRole("button", { name: "প্রস্তাবিত আমল যোগ করুন" }).click();
-    await expect(page.getByText("সারি বাঁ দিকে টানলে সম্পাদনা ও মুছে ফেলার অপশন আসে।")).toBeVisible();
+    await expect(page.getByText("বদলাতে বা মুছতে সারিটি বাঁ দিকে টানুন।")).toBeVisible();
     const row = page.getByRole("checkbox", { name: /^তারাবি/ });
     // The raw mouse moves below need the row on screen and clear of the tab bar.
     await row.evaluate((el) => el.scrollIntoView({ block: "center" }));

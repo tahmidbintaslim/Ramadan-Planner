@@ -28,6 +28,8 @@ test("without a sensor: a fixed dial, the written direction, the angle and the d
   await expect(card.getByTestId("qibla-no-sensor")).toBeVisible();
   await expect(page.getByRole("img", { name: "কিবলা পশ্চিম, সামান্য উত্তরে, উত্তর থেকে ডানে ২৭৮°" })).toBeVisible();
   await expect(page.getByTestId("qibla-details")).toContainText("৫,১৭২ কিমি");
+  // Without a compass the card already says the direction: the list does not repeat it.
+  await expect(page.getByTestId("qibla-details").getByRole("listitem")).toHaveCount(2);
   // The place can be changed here.
   await page.getByTestId("qibla-details").getByRole("button").click();
   await expect(page.getByRole("dialog")).toBeVisible();

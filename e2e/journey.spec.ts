@@ -73,7 +73,7 @@ test("landing hero: the chips switch the phone's screen, and the scene stays ins
 
 test("landing features: the link leads there, and the chips follow the scroll or the swipe and jump to any feature", async ({ page, appErrors }) => {
   await visit(page, "/");
-  await page.getByRole("link", { name: "রমজানের জন্য যা যা দরকার" }).click();
+  await page.getByRole("link", { name: "রমজানে যা যা দরকার" }).click();
   await expect(page.locator("#features")).toBeFocused();
   // The smooth scroll has arrived: the section starts under the 64px header.
   await expect.poll(async () => Math.abs((await page.locator("#features").boundingBox())!.y - 64)).toBeLessThan(3);
@@ -95,8 +95,8 @@ test("landing features: the link leads there, and the chips follow the scroll or
 test("site nav: features, support and contact are reachable from the header (or the menu on a phone)", async ({ page, appErrors }) => {
   const phone = (page.viewportSize()?.width ?? 0) < 1000;
   for (const [name, path, h1] of [
-    ["ফিচার", "/features", "রমজানের প্রতিটি দিনের জন্য"],
-    ["সহযোগিতা", "/support", "সাপোর্ট ও অবদান"],
+    ["ফিচার", "/features", "রমজানের প্রতিটি দিন হোক গোছানো"],
+    ["সহযোগিতা", "/support", "সহযোগিতা"],
     ["যোগাযোগ", "/contact", "যোগাযোগ"],
   ] as const) {
     await visit(page, "/");

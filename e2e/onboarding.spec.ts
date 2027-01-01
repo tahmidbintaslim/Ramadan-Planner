@@ -31,7 +31,7 @@ async function mockApis(page: Page) {
 const hero = (page: Page) => page.getByRole("region", { name: /নামাজের সময় ও কাউন্টডাউন|Prayer time and countdown/ });
 /** The district in Today's header (v4: the location button above the next-prayer card). */
 const place = (page: Page) => page.getByTestId("today-location");
-const CONFIRM = "আমার সময় দেখুন";
+const CONFIRM = "আমার এলাকার সময় দেখুন";
 
 const TITLE = "আপনার অবস্থান";
 const LOCATE = "আমার অবস্থান ব্যবহার করুন";
@@ -392,7 +392,7 @@ test("landing shows today's live times for Dhaka, never sample times (#32)", asy
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "সময়সূচি" })).toHaveAttribute("href", "/timetable");
   await expect(page.locator('footer a[href="/support"]')).toBeVisible();
   // The homepage v2 sections (Figma page 11) render on the server.
-  for (const [level, name] of [[2, "রমজানের জন্য যা যা দরকার"], [3, "যেকোনো ডিভাইসে"], [2, "সাপোর্ট ও অবদান"]] as const) {
+  for (const [level, name] of [[2, "রমজানে যা যা দরকার"], [3, "যেকোনো ডিভাইসে ব্যবহার করুন"], [2, "সহযোগিতা"]] as const) {
     await expect(page.getByRole("heading", { level, name })).toBeVisible();
   }
 });

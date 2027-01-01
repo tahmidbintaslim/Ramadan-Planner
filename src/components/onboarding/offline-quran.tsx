@@ -59,7 +59,7 @@ export function OfflineQuranCard() {
     else setQuranWanted(false);
   };
   return (
-    <section aria-labelledby="offline-quran" data-testid="offline-quran-card" className="mb-8 flex flex-col gap-4 rounded-rp-md bg-rp-surface p-4">
+    <section aria-labelledby="offline-quran" data-testid="offline-quran-card" className="mt-8 flex flex-col gap-4 rounded-rp-md bg-rp-surface p-4">
       <div>
         <h2 id="offline-quran" className="rp-row font-semibold text-rp-ink">{t("quranTitle")}</h2>
         <p className="rp-small rp-measure text-rp-muted">{body}</p>

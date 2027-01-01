@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageHead, msg, rootData } from "@/lib/seo";
+import { digits } from "@/components/timetable/timetable-logic";
+import { currentRamadan } from "@/lib/moon";
+import { fillMsg, pageHead, msg, rootData } from "@/lib/seo";
 import { TimetableScreen } from "@/components/timetable/timetable-screen";
 import { prefetchTimetable } from "@/lib/prefetch-app-data";
 
@@ -8,9 +10,11 @@ import { prefetchTimetable } from "@/lib/prefetch-app-data";
 export const Route = createFileRoute("/_app/timetable")({
   head: ({ matches }) => {
     const root = rootData(matches);
+    // The Ramadan the page lists: the next one once Eid has passed.
+    const year = currentRamadan(new Date().toISOString().slice(0, 10), 0).startISO.slice(0, 4);
     const h = pageHead({
       matches,
-      title: msg(root, "timetablePage", "metaTitle", "Ramadan timetable"),
+      title: fillMsg(msg(root, "timetablePage", "metaTitle", "Ramadan timetable"), { year: digits(year, root?.locale === "en" ? "en" : "bn") }),
       description: msg(root, "timetablePage", "metaDescription"),
       canonicalPath: "/timetable",
     });

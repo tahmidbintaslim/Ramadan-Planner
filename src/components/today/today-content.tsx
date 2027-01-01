@@ -88,7 +88,6 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col">
-      <OfflineQuranCard />
       <GuestImportCard />
       <AnnouncementsStrip />
       <HomeOverview
@@ -107,6 +106,7 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
         onDismissSadaqah={() => sadaqah.dismiss()}
         onRetry={home.retry}
       />
+      <OfflineQuranCard />
     </div>
   );
 }

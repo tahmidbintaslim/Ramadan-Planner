@@ -88,7 +88,6 @@ export function MyRamadanPage() {
       ) : (
         <MonthView season={season} />
       )}
-      <p className="rp-caption px-1 text-rp-muted">{t("private")}</p>
     </div>
   );
 }

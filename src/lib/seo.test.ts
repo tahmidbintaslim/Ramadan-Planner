@@ -30,7 +30,7 @@ describe("pageHead", () => {
       { rel: "alternate", hrefLang: "x-default", href: "https://x.test/quran" },
     ]);
     expect(get(h, "property", "og:url")[0].content).toBe("https://x.test/quran");
-    expect(get(h, "property", "og:image")[0].content).toBe("https://x.test/og.jpg?v=6");
+    expect(get(h, "property", "og:image")[0].content).toBe("https://x.test/og.jpg?v=7");
     expect(get(h, "name", "twitter:card")[0].content).toBe("summary_large_image");
   });
 
@@ -100,7 +100,7 @@ describe("JSON-LD", () => {
       name: "Ramadan Planner",
       description: "Plan.",
       url: "https://x.test",
-      image: "https://x.test/og.jpg?v=6",
+      image: "https://x.test/og.jpg?v=7",
       inLanguage: ["bn", "en"],
     });
   });

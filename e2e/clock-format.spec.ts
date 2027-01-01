@@ -48,12 +48,12 @@ test.describe("English", () => {
 });
 
 test.describe("Bengali", () => {
-  test("12-hour without a period by default; the control reads সময়ের ফরম্যাট", async ({ page }) => {
+  test("12-hour without a period by default; the control reads ঘড়ির ধরন", async ({ page }) => {
     await mockHome(page);
     await visit(page, "/today");
     await expect(page.getByTestId("pair-iftar")).toContainText("৫:৫৮");
     await visit(page, "/settings/prayer-times");
-    const group = page.getByRole("group", { name: "সময়ের ফরম্যাট" });
+    const group = page.getByRole("group", { name: "ঘড়ির ধরন" });
     await expect(group.getByRole("button", { name: "১২ ঘণ্টা" })).toHaveAttribute("aria-pressed", "true");
     await expect(group.getByRole("button", { name: "২৪ ঘণ্টা" })).toBeVisible();
   });

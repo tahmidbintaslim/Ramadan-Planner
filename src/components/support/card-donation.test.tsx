@@ -158,7 +158,7 @@ describe("card donations on", () => {
   it("says so plainly when there are no donations yet or the totals fail to load", async () => {
     mockFetch(undefined, { body: { months: [], donorCount: 0, generatedAt: "x" } });
     setup();
-    expect(await screen.findByTestId("transparency-empty")).toHaveTextContent("এখনো কোনো কার্ড অনুদান আসেনি।");
+    expect(await screen.findByTestId("transparency-empty")).toHaveTextContent("এখনো কার্ডে কোনো দান আসেনি।");
     cleanup();
     mockFetch(undefined, { status: 500, body: { ok: false } });
     setup();

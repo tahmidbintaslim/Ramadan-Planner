@@ -50,7 +50,7 @@ test.describe("Quran list (mobile)", () => {
     await expect(card).toContainText("যেখানে থেমেছিলেন");
     await expect(card).toContainText("আল-কাহফ");
     await expect(card).toContainText("আয়াত ১০");
-    const cont = card.getByRole("link", { name: /আজ এখান থেকে আবার শুরু করুন/ });
+    const cont = card.getByRole("link", { name: /এখান থেকেই আবার পড়ুন/ });
     await expect(cont).toHaveAttribute("href", /\/quran\/18#ayah-10$/);
     const box = await cont.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(48);
@@ -71,7 +71,7 @@ test.describe("Support page (mobile)", () => {
     const res = await visit(page, "/support");
     expect(res?.status()).toBe(200);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
-    await expect(page.getByRole("heading", { level: 1, name: "সাপোর্ট ও অবদান" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "সহযোগিতা" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "সবার জন্য বিনামূল্যে থাকুক" })).toBeVisible();
     // No placeholder cost ledger until real numbers exist (#51).
     await expect(page.getByTestId("cost-ledger")).toHaveCount(0);
@@ -102,9 +102,9 @@ test.describe("Support page (mobile)", () => {
     const nav = page.getByRole("navigation", { name: /প্রধান নেভিগেশন|Main navigation/ }).first();
     await nav.getByRole("button", { name: /আরও|More/ }).click();
     await page.getByRole("dialog").getByRole("link", { name: "সেটিংস" }).click();
-    await page.getByRole("main").getByRole("link", { name: "সাপোর্ট ও অবদান" }).click();
+    await page.getByRole("main").getByRole("link", { name: "সহযোগিতা" }).click();
     await expect(page).toHaveURL(/\/support$/);
-    await expect(page.getByRole("heading", { level: 1, name: "সাপোর্ট ও অবদান" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "সহযোগিতা" })).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const last = (await page.getByTestId("share-button").boundingBox())!;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Check, ChevronRight, MapPin } from "lucide-react";
+import { Calculator, Check, ChevronRight, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Chip } from "@/components/ui/chip";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
@@ -92,6 +92,7 @@ export function LocationPrayerCard() {
               onClick={() => setMethodsOpen((v) => !v)}
               className={cn(ROW, "gap-2 sm:gap-4")}
             >
+              <Calculator size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 me-2 sm:me-0 text-rp-icon" />
               <span className="min-w-0 flex-1 break-words text-[1.0625rem]/[1.5]">{t("method")}</span>
               <span className="min-w-0 flex-1 break-words text-end text-[0.9375rem]/[1.5] text-rp-muted" data-testid="calc-method-value">
                 {method === 1 ? t("karachiShort") : methodName(method)}
@@ -132,7 +133,7 @@ export function LocationPrayerCard() {
 
         <div className="space-y-4 rounded-rp-md bg-rp-surface p-4">
         <div className="space-y-2">
-          <p id="calc-asr-title" className="rp-small px-1 text-rp-muted">
+          <p id="calc-asr-title" className="rp-small text-rp-muted">
             {t("asr")}
           </p>
           <div role="group" aria-labelledby="calc-asr-title" className="flex flex-wrap gap-2" data-testid="calc-asr">
@@ -145,7 +146,7 @@ export function LocationPrayerCard() {
         </div>
 
         <div className="space-y-2">
-          <p id="calc-hijri-title" className="rp-small px-1 text-rp-muted">
+          <p id="calc-hijri-title" className="rp-small text-rp-muted">
             {t("hijriAdjust")}
           </p>
           <div role="group" aria-labelledby="calc-hijri-title" className="flex flex-wrap gap-2" data-testid="calc-hijri">
@@ -160,11 +161,11 @@ export function LocationPrayerCard() {
               </Chip>
             ))}
           </div>
-          <p className="rp-small rp-measure px-1 text-rp-muted">{t("hijriAdjustHint")}</p>
+          <p className="rp-small rp-measure text-rp-muted">{t("hijriAdjustHint")}</p>
         </div>
 
         <div className="space-y-2">
-          <p id="calc-clock-title" className="rp-small px-1 text-rp-muted">
+          <p id="calc-clock-title" className="rp-small text-rp-muted">
             {tSettings("clockFormat")}
           </p>
           <div role="group" aria-labelledby="calc-clock-title" className="flex flex-wrap gap-2" data-testid="clock-format">

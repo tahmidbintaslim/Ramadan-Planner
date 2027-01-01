@@ -21,7 +21,7 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/li
 
 **Short description** (Play, 80 characters max)
 - en: `Sehri, iftar and prayer times, amal planner, Quran and duas for Ramadan.` (72)
-- bn: `সেহরি, ইফতার ও নামাজের সময়, আমলের পরিকল্পনা, কুরআন ও দোয়া।`
+- bn: `আপনার রমজানের প্রতিদিনের সঙ্গী: সেহরি-ইফতারের সময়, আমল, কুরআন ও দোয়া`
 
 **App Store subtitle** (30 max)
 - en: `Sehri, iftar & prayer times`
@@ -34,8 +34,8 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/li
 
 > Your Ramadan companion, in Bengali and English. Free, with no ads.
 >
-> • Calculated sehri, iftar and prayer times for Bangladesh districts and cities worldwide, with the method shown.
->   Checked against selected 2026 district schedules from Islamic Foundation Bangladesh. The 2027 timetable is an estimate.
+> • Sehri, iftar and prayer times for all 64 districts of Bangladesh and cities worldwide, with the method shown.
+>   For Ramadan 2027, sehri and iftar in Bangladesh come from the official Islamic Foundation Bangladesh timetable.
 > • The full 30-day Ramadan timetable with the three ashras.
 > • A daily amal planner, prayer and Quran tracking, khatam progress and a private journal.
 > • The Quran with Arabic, Bengali and English translations, and recitation.
@@ -47,18 +47,18 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/li
 
 **Full description** (bn)
 
-> বাংলা ও ইংরেজিতে আপনার রমজানের সঙ্গী। বিনামূল্যে, কোনো বিজ্ঞাপন নেই।
+> আপনার রমজানের প্রতিদিনের সঙ্গী, বাংলা ও ইংরেজিতে। বিনামূল্যে, বিজ্ঞাপন ছাড়া।
 >
-> • বাংলাদেশের জেলা ও বিশ্বের শহরগুলোর সেহরি, ইফতার ও নামাজের হিসাব করা সময়, পদ্ধতিসহ।
->   ইসলামিক ফাউন্ডেশন বাংলাদেশের ২০২৬ সালের কয়েকটি জেলার সময়সূচি দিয়ে যাচাই করা হয়েছে। ২০২৭ সালের সময়সূচি আনুমানিক।
-> • তিন আশরাসহ রমজানের পুরো ৩০ দিনের সময়সূচি।
-> • দৈনিক আমলের পরিকল্পনা, নামাজ ও কুরআনের হিসাব, খতমের অগ্রগতি ও ব্যক্তিগত ডায়েরি।
-> • আরবি, বাংলা ও ইংরেজি অনুবাদ এবং তিলাওয়াতসহ কুরআন।
-> • সূত্রসহ দোয়া, তাসবিহ গণনা ও যাকাত হিসাব।
+> • বাংলাদেশের ৬৪ জেলা ও বিশ্বের নানা শহরের সেহরি, ইফতার ও নামাজের সময়, হিসাবের পদ্ধতিসহ।
+>   ২০২৭ সালের রমজানে বাংলাদেশের সেহরি ও ইফতারের সময় ইসলামিক ফাউন্ডেশন বাংলাদেশের সরকারি সময়সূচি থেকে নেওয়া।
+> • রহমত, মাগফিরাত ও নাজাতের দশক ধরে সাজানো পুরো ৩০ দিনের রমজানের সময়সূচি।
+> • দিনের আমলের তালিকা, নামাজ ও কুরআন পড়ার হিসাব, খতমের পরিকল্পনা ও নিজের রমজান ডায়েরি।
+> • বাংলা ও ইংরেজি অনুবাদ আর তিলাওয়াতসহ পুরো কুরআন।
+> • সূত্রসহ দোয়া, তাসবিহ গোনা ও যাকাতের হিসাব।
 > • সেহরি, ইফতার ও প্রতি ওয়াক্ত নামাজের রিমাইন্ডার।
 >
-> অ্যাকাউন্ট লাগবে না: গেস্ট হিসেবে ব্যবহার করুন, তথ্য আপনার ফোনেই থাকবে। অন্য ডিভাইসেও চাইলে তবেই সাইন ইন করুন।
-> সেটিংস থেকে যেকোনো সময় তথ্য ডাউনলোড বা মুছে ফেলা যায়।
+> অ্যাকাউন্ট ছাড়াই ব্যবহার করা যায়, তখন তথ্য আপনার ফোনেই থাকে। অন্য ডিভাইসেও পেতে চাইলে সাইন ইন করুন।
+> সেটিংস থেকে যেকোনো সময় নিজের তথ্য ডাউনলোড করতে বা মুছে ফেলতে পারবেন।
 
 ## Google Play: Data safety form
 
