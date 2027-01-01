@@ -4,6 +4,7 @@ import { track } from "@/lib/track";
 import { Fragment, useEffect, useState, useCallback, useRef } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
+import { SourceLink } from "@/components/shared/source-link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,6 +42,7 @@ import { useQuranBookmarks } from "@/hooks/use-quran-bookmarks";
 import { toggleBookmark } from "@/lib/quran-bookmarks";
 import { writeLastRead } from "@/lib/quran-last-read";
 import { saveSurah } from "@/lib/quran-offline";
+import { quranUrl } from "@/lib/quran-url";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { ARABIC_SIZE_KEY } from "@/lib/sign-out-cleanup";
 import { useShareText } from "@/hooks/use-share-text";
@@ -464,16 +466,18 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
     reciters.find((r) => String(r.id) === selectedReciter) ?? { id: Number(DEFAULT_RECITER), name: "Mishary Rashid Al Afasy" },
     locale,
   );
+  const ayahReference = (ayah: QuranAyah) =>
+    t("reference", {
+      surah: (showBengaliName && surah.nameBengali) || surah.nameEnglish,
+      n: formatLocalizedNumber(surahNumber, locale),
+      ayah: formatLocalizedNumber(ayah.ayahNo, locale),
+    });
   // The ayah as shown, always with its reference and translators.
   const ayahText = (ayah: QuranAyah) =>
     [
       ayah.textArabic,
       ...translationsFor(ayah, showBengaliName, bothTranslations).map(([, text]) => text),
-      `${t("reference", {
-        surah: (showBengaliName && surah.nameBengali) || surah.nameEnglish,
-        n: formatLocalizedNumber(surahNumber, locale),
-        ayah: formatLocalizedNumber(ayah.ayahNo, locale),
-      })}\n${t("translationCredit")}\n${window.location.origin}/quran/${surahNumber}#ayah-${ayah.ayahNo}`,
+      `${ayahReference(ayah)}\n${t("translationCredit")}\n${window.location.origin}/quran/${surahNumber}#ayah-${ayah.ayahNo}`,
     ].join("\n\n");
   const audioIndex = audioAyah === null ? -1 : surah.ayahs.findIndex((a) => a.ayahNo === audioAyah);
 
@@ -764,6 +768,9 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                     </Fragment>
                   ) : null,
                 )}
+                <p className="rp-caption text-rp-muted">
+                  <SourceLink href={quranUrl(`${surahNumber}:${ayah.ayahNo}`, locale)}>{ayahReference(ayah)} · Quran.com</SourceLink>
+                </p>
               </CardContent>
             </Card>
           );

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
+import { SourceLink } from "@/components/shared/source-link";
 import { useShareText } from "@/hooks/use-share-text";
 import type { Hadith } from "@/lib/hadith";
 import { formatLocalizedNumber } from "@/lib/locale-number";
@@ -83,9 +84,10 @@ export function HadithCard({ hadith: h, lang, headingLevel: Heading = "h2", asDu
   const t = useTranslations("hadith");
   const { copy, share } = useShareText();
   const title = h.title[lang];
-  const reference = `${t("grade", { grade: h.grade[lang] })} · ${t("source", { source: h.source[lang] })}`;
+  const source = `${t("grade", { grade: h.grade[lang] })} · ${t("source", { source: h.source[lang] })}`;
+  const reference = <SourceLink href={h.url}>{source}</SourceLink>;
   // What leaves the app is always the whole hadith with its grade, source and publisher.
-  const text = () => [title, h.arabic, h.text[lang], `${reference}\n${t("credit")}\n${h.url}`].join("\n\n");
+  const text = () => [title, h.arabic, h.text[lang], `${source}\n${t("credit")}\n${h.url}`].join("\n\n");
   return (
     <section
       aria-labelledby={`hadith-${h.id}`}

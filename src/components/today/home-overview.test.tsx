@@ -148,7 +148,7 @@ describe("HomeOverview phase card", () => {
     let card = phaseCard();
     expect(card).toHaveAttribute("data-kind", "iftarDua");
     expect(within(card!).getByRole("heading", { name: "ইফতারের দোয়া" })).toBeInTheDocument();
-    expect(within(card!).getByText("সূত্র: আবু দাউদ ২৩৫৭")).toHaveClass("text-rp-gold-text");
+    expect(within(card!).getByText("সূত্র: আবু দাউদ ২৩৫৭").closest("p")).toHaveClass("text-rp-gold-text");
     // Arabic first, in the Arabic face, then the transliteration and meaning (the /duas order).
     expect(within(card!).getByText(/ذَهَبَ الظَّمَأُ/)).toHaveClass("font-arabic");
     cleanup();

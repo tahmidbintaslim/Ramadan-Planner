@@ -18,6 +18,8 @@ export interface Dua {
   arabic: string;
   /** The Arabic line still needs a scholar's check (shown as written; flagged for the review workflow). */
   arabicReview?: boolean;
+  /** The hadith named in the reference line, on Sunnah.com. */
+  url?: string;
 }
 
 const ALL: readonly Dua[] = [
@@ -27,8 +29,14 @@ const ALL: readonly Dua[] = [
     category: "iftar",
     arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",
     arabicReview: true,
+    url: "https://sunnah.com/abudawud:2357",
   },
-  { id: "qadr", category: "lastTen", arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" },
+  {
+    id: "qadr",
+    category: "lastTen",
+    arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    url: "https://sunnah.com/tirmidhi:3513",
+  },
 ];
 
 export const DUAS: readonly Dua[] = ALL.filter(({ id }) => id !== "niyyah" || featureOn("niyyah"));

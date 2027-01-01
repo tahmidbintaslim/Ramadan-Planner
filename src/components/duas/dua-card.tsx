@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-intl";
+import { SourceLink } from "@/components/shared/source-link";
 import { duaById, type DuaId } from "@/lib/duas";
 import { DuaActions } from "./dua-actions";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,9 @@ export function DuaCard({
       </p>
       <p className="font-reading text-[17px] leading-[30px] font-medium">{t(`items.${id}.translit`)}</p>
       <p className="rp-reading-small text-rp-muted">{t(`items.${id}.meaning`)}</p>
-      <p className="rp-caption text-rp-gold-text">{t(`items.${id}.reference`)}</p>
+      <p className="rp-caption text-rp-gold-text">
+        <SourceLink href={dua.url}>{t(`items.${id}.reference`)}</SourceLink>
+      </p>
       {actions ? (
         <DuaActions
           id={id}

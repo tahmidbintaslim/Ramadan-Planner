@@ -1,7 +1,9 @@
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
+import { SourceLink } from "@/components/shared/source-link";
 import { localizeAsciiDigits } from "@/lib/locale-number";
 import { lastReadHref } from "@/lib/quran-last-read";
+import { quranUrl } from "@/lib/quran-url";
 import type { QuranDua } from "@/lib/quran-duas";
 import { DuaActions } from "./dua-actions";
 
@@ -14,7 +16,8 @@ export function useQuranDuaTitle() {
 export function QuranDuaCard({ dua, headingLevel: Heading }: { dua: QuranDua; headingLevel: "h2" | "h3" }) {
   const t = useTranslations("duas");
   const tQuran = useTranslations("quranReader");
-  const bn = useLocale().startsWith("bn");
+  const locale = useLocale();
+  const bn = locale.startsWith("bn");
   const title = useQuranDuaTitle()(dua);
   const key = bn ? "bengali" : "english";
   const titleId = `quran-dua-${dua.ref}`;
@@ -41,6 +44,9 @@ export function QuranDuaCard({ dua, headingLevel: Heading }: { dua: QuranDua; he
           <p className="rp-reading-small text-rp-muted">{a[key]}</p>
         </div>
       ))}
+      <p className="rp-caption text-rp-gold-text">
+        <SourceLink href={quranUrl(dua.ref, locale)}>{t("fromQuran", { title })} · Quran.com</SourceLink>
+      </p>
       <Link
         href={lastReadHref({ surah: dua.surah, ayah: dua.ayahs[0].ayah })}
         className="rp-small inline-flex min-h-11 items-center self-start rounded-rp-sm font-semibold text-rp-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-rp-focus"
