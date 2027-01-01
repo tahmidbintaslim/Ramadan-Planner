@@ -1,4 +1,4 @@
-import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { useTranslations } from "@/i18n/use-intl";
 import { useCalcSource } from "@/components/prayer/use-calc-source";
 import { Button } from "@/components/ui/button";
 import { PrayerHero } from "@/components/prayer/prayer-hero";
@@ -15,9 +15,7 @@ import {
   todayISOInZone,
   type PhaseTimings,
 } from "@/lib/prayer-phase";
-import { banglaDate } from "@/lib/bangla-date";
 import { MoonNotice } from "@/components/shared/moon-notice";
-import { moonToday } from "@/lib/moon";
 import { DailyAyahCard } from "./daily-ayah-card";
 import { featureOn } from "@/config/features";
 import { ReminderNote } from "./reminder-note";
@@ -63,8 +61,6 @@ export interface HomeOverviewProps {
   tomorrowTimings?: Pick<PhaseTimings, "fajr" | "maghrib" | "sehriEnd"> | null;
   /** Timings came from the offline cache rather than a fresh answer. */
   cached: boolean;
-  /** The district chosen at onboarding; wins over the API's location label. */
-  districtLabel?: string;
   ramadan: RamadanStatus | null;
   now: Date;
   initialNow?: Date;
@@ -93,7 +89,6 @@ export function HomeOverview({
   phaseTimings,
   tomorrowTimings,
   cached,
-  districtLabel,
   ramadan,
   now,
   initialNow,
@@ -109,7 +104,6 @@ export function HomeOverview({
   const calcSource = useCalcSource();
   const tToday = useTranslations("today");
   const tPrayer = useTranslations("prayer");
-  const locale = useLocale();
   const ramadanDay = ramadanDayOf(ramadan);
   const inRamadan = ramadanDay !== null;
   const phase = phaseTimings ? getPrayerPhase(now, phaseTimings).phase : null;
@@ -129,26 +123,14 @@ export function HomeOverview({
     ? (calcSource(timings.calc, timings.source, timings.official, timings.adjusted) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
     : t("sourceUnverified");
   const sourceLine = knownSource ? tPrayer("source", { source }) : tPrayer("sampleSource", { source });
-  const place = districtLabel ?? (timings ? districtOf(timings.location) : undefined);
-  const tMoon = useTranslations("moon");
   const todayISO = todayISOInZone(now, timeZone);
-  const hijriDate = timings ? hijriLabelOf(timings, locale, (v) => t("hijri", v)) : undefined;
-  const hijri = hijriDate && timings?.moon && moonToday(timings.moon, todayISO).expected ? tMoon("expectedDate", { date: hijriDate }) : hijriDate;
-  // The Bangla calendar's date, in Bangla only.
-  const bangla = isBnLocale(locale) ? banglaDate(todayISO) : undefined;
-  const subtitle = [place, longDateOf(now, timeZone, locale), bangla, hijri].filter(Boolean).join(" · ");
   // Times not here yet (and no error): every late section keeps its slot.
   const loading = !(timings && phaseTimings) && status !== "error";
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 min-[1000px]:max-w-none">
-      {/* Large Title (regular); below 835px the header carries the place and date, so the title is read only. */}
-      <div className="sr-only min-[1000px]:not-sr-only min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-1">
-        <h1 className="rp-large-title text-rp-ink">{tToday("title")}</h1>
-        <p className="rp-small text-rp-muted" data-testid="today-subtitle" suppressHydrationWarning>
-          {subtitle}
-        </p>
-      </div>
+      {/* Large Title (regular); the header carries the place and dates, and below 1000px the title is read only. */}
+      <h1 className="rp-large-title sr-only text-rp-ink min-[1000px]:not-sr-only">{tToday("title")}</h1>
       <MoonNotice moon={ramadan?.moon ?? timings?.moon} todayISO={todayISO} />
       {/* Two columns from 1000 px: beside the sidebar, an 835-999 px window (landscape phones, small tablets) left
           ~580 px for both columns and cut the prayer names and tiles. */}
@@ -183,12 +165,13 @@ export function HomeOverview({
             </div>
           )}
           {loading ? (
-            // The prayer list's loaded height (five rows and the source line; taller rows at regular).
-            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[302px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[342px]" />
+            // The prayer list's loaded height (one short row and the source line; five rows at regular).
+            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[126px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[342px]" />
           ) : null}
           {phaseTimings ? (
             <PrayerList
               className="order-2"
+              compact
               timings={phaseTimings}
               timeZone={timeZone}
               reminders={reminders}

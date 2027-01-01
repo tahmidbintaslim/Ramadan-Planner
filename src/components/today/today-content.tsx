@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { useLocale } from "@/i18n/use-intl";
 import { useOnboardingGate } from "@/components/onboarding/use-onboarding-gate";
-import { districtById, districtName } from "@/lib/districts";
 import { readStoredLocation } from "@/lib/user-location";
 import { usePlaceSeed } from "@/lib/place-seed";
 import { usePrayerPhase } from "@/components/prayer/use-prayer-phase";
@@ -37,7 +35,6 @@ function safeTodayISO(now: Date, timeZone: string): string | null {
  * `initialNow` is the server's render time (route loader), so the server and hydrating renders agree.
  */
 export function TodayContent({ initialNow }: { initialNow?: Date }) {
-  const locale = useLocale();
 
   // First-run gate (resolved after hydration, so the server and client renders agree): a device without a
   // chosen location goes to onboarding. Until it clears, the Home shows the server's times
@@ -89,9 +86,6 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
   };
   const { reminders, toggle } = usePrayerReminders();
   const sadaqah = useSadaqahDismissal();
-  // The district chosen at onboarding names the hero's location pill (in the UI language).
-  const chosen = districtById(home.location?.districtId);
-  const districtLabel = chosen ? districtName(chosen, locale) : undefined;
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col">
@@ -104,7 +98,6 @@ export function TodayContent({ initialNow }: { initialNow?: Date }) {
         phaseTimings={phaseTimings}
         tomorrowTimings={tomorrowTimings}
         cached={home.cached}
-        districtLabel={districtLabel}
         ramadan={home.ramadan}
         now={now}
         initialNow={initialNow}

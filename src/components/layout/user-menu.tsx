@@ -8,7 +8,13 @@ export function UserMenu() {
   const t = useTranslations("auth");
   const { signOut } = useClerk();
   return (
-    <UserButton appearance={{ elements: { userButtonPopoverActionButton__signOut: { display: "none" } } }}>
+    <UserButton appearance={{
+        elements: {
+          userButtonPopoverActionButton__signOut: { display: "none" },
+          // The 28 px picture in a 44 px target.
+          userButtonTrigger: { width: "2.75rem", height: "2.75rem", justifyContent: "center" },
+        },
+      }}>
       <UserButton.MenuItems>
         <UserButton.Action
           label={t("logout")}

@@ -42,7 +42,8 @@ const REMINDER_TYPES = [
   "custom",
 ] as const;
 
-type Draft = { rule: ReminderRuleDTO; isNew: boolean; offset: string };
+/** `offset` is the number of minutes as typed; `after` says on which side of the time. */
+type Draft = { rule: ReminderRuleDTO; isNew: boolean; offset: string; after: boolean };
 
 export function RemindersContent() {
   const t = useTranslations("reminders");
@@ -134,12 +135,13 @@ export function RemindersContent() {
       setError(t("chooseChannel"));
       return;
     }
-    // Either digit set ("-১৫" or "-15"); an invalid draft is an error, never a silent default.
-    const offsetMinutes = parseOffsetMinutes(draft.offset);
-    if (offsetMinutes === null) {
+    // Either digit set ("১৫" or "15"); an invalid draft is an error, never a silent default.
+    const minutes = parseOffsetMinutes(draft.offset);
+    if (minutes === null || minutes < 0) {
       setError(t("offsetInvalid", { limit: num(OFFSET_LIMIT) }));
       return;
     }
+    const offsetMinutes = draft.after || minutes === 0 ? minutes : -minutes;
     if (draft.isNew) track("reminder_added");
     persist({ ...draft.rule, label: draft.rule.label.trim(), channels, offsetMinutes }, draft.isNew, () => setDraft(null));
   };
@@ -170,12 +172,13 @@ export function RemindersContent() {
     setDraft({
       rule: { id: crypto.randomUUID(), type: "fajr", label: "", offsetMinutes: -15, channels: ["push"], enabled: true },
       isNew: true,
-      offset: num(-15),
+      offset: num(15),
+      after: false,
     });
   };
   const openRule = (rule: ReminderRuleDTO) => {
     setError(null);
-    setDraft({ rule, isNew: false, offset: num(rule.offsetMinutes) });
+    setDraft({ rule, isNew: false, offset: num(Math.abs(rule.offsetMinutes)), after: rule.offsetMinutes > 0 });
   };
   const patchDraft = (patch: Partial<ReminderRuleDTO>) => setDraft((d) => (d ? { ...d, rule: { ...d.rule, ...patch } } : d));
 
@@ -402,27 +405,37 @@ export function RemindersContent() {
                   <Label htmlFor={fid("offset")} className="rp-small text-rp-ink">
                     {t("offsetLabel")}
                   </Label>
-                  <div className="relative">
-                    <Input
-                      id={fid("offset")}
-                      inputMode="numeric"
-                      autoComplete="off"
-                      value={draft.offset}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="relative">
+                      <Input
+                        id={fid("offset")}
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={draft.offset}
+                        onChange={(e) => {
+                          const offset = e.target.value;
+                          setDraft((d) => (d ? { ...d, offset } : d));
+                        }}
+                        aria-invalid={!((parseOffsetMinutes(draft.offset) ?? -1) >= 0)}
+                        className={cn(fieldClass, "pe-20")}
+                      />
+                      <span aria-hidden="true" className="rp-small pointer-events-none absolute inset-y-0 end-4 flex items-center text-rp-muted">
+                        {t("minutesUnit")}
+                      </span>
+                    </div>
+                    <select
+                      aria-label={t("offsetSide")}
+                      value={draft.after ? "after" : "before"}
                       onChange={(e) => {
-                        const offset = e.target.value;
-                        setDraft((d) => (d ? { ...d, offset } : d));
+                        const after = e.target.value === "after";
+                        setDraft((d) => (d ? { ...d, after } : d));
                       }}
-                      aria-describedby={`${fid("offset")}-hint`}
-                      aria-invalid={parseOffsetMinutes(draft.offset) === null}
-                      className={cn(fieldClass, "pe-20")}
-                    />
-                    <span aria-hidden="true" className="rp-small pointer-events-none absolute inset-y-0 end-4 flex items-center text-rp-muted">
-                      {t("minutesUnit")}
-                    </span>
+                      className={selectClass}
+                    >
+                      <option value="before">{t("before")}</option>
+                      <option value="after">{t("after")}</option>
+                    </select>
                   </div>
-                  <p id={`${fid("offset")}-hint`} className="rp-caption text-rp-muted">
-                    {t("offsetHint", { example: num(-15), minutes: num(15) })}
-                  </p>
                 </div>
               </div>
               <fieldset className="space-y-2">

@@ -31,11 +31,7 @@ export function AccountScreen() {
   const [isPending, startTransition] = useTransition();
 
   const [displayName, setDisplayName] = useState("");
-  const [timezone, setTimezone] = useState("Asia/Dhaka");
-  const [locationLabel, setLocationLabel] = useState("ঢাকা, বাংলাদেশ");
-  const [latitude, setLatitude] = useState("23.8103");
-  const [longitude, setLongitude] = useState("90.4125");
-  // Save stays off until the real profile has loaded: the fields above are placeholders until then (#8).
+  // Save stays off until the real profile has loaded: the name above is empty until then (#8).
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,10 +46,6 @@ export function AccountScreen() {
       }
       setProfileLoaded(true);
       setDisplayName(res.data.displayName);
-      setTimezone(res.data.timezone);
-      setLocationLabel(res.data.locationLabel);
-      setLatitude(String(res.data.latitude));
-      setLongitude(String(res.data.longitude));
     });
   }, [isGuest, loading, t]);
 
@@ -67,24 +59,22 @@ export function AccountScreen() {
   const saveProfile = () => {
     if (isGuest) return;
 
-    const lat = Number.parseFloat(latitude);
-    const lng = Number.parseFloat(longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      setError(t("invalidCoordinates"));
-      return;
-    }
-
     setError(null);
     setStatus(null);
 
     startTransition(async () => {
-      const res = await updateUserProfileAction({
-        displayName: displayName.trim(),
-        timezone: timezone.trim(),
-        locationLabel: locationLabel.trim(),
-        latitude: lat,
-        longitude: lng,
-      });
+      // The place is set in Location & prayer times (or the header): read it again, so saving a name never puts an
+      // older place back.
+      const current = await getUserProfileAction();
+      const res = current.ok
+        ? await updateUserProfileAction({
+            displayName: displayName.trim(),
+            timezone: current.data.timezone,
+            locationLabel: current.data.locationLabel,
+            latitude: current.data.latitude,
+            longitude: current.data.longitude,
+          })
+        : current;
 
       if (!res.ok) {
         setError(t("genericError"));
@@ -108,15 +98,6 @@ export function AccountScreen() {
     );
   }
 
-  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder = label) => (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="rp-small text-rp-ink">
-        {label}
-      </Label>
-      <Input id={id} value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} className={fieldClass} />
-    </div>
-  );
-
   return (
     <>
       <StatusNote error={error} status={status} />
@@ -137,12 +118,11 @@ export function AccountScreen() {
           {t("profileSettings")}
         </h2>
         <div className="space-y-4 rounded-rp-md bg-rp-surface p-4">
-          {field("display-name", t("displayName"), displayName, setDisplayName)}
-          {field("timezone", t("timezone"), timezone, setTimezone, t("timezonePlaceholder"))}
-          {field("location", t("location"), locationLabel, setLocationLabel)}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {field("latitude", t("latitude"), latitude, setLatitude, t("latitudePlaceholder"))}
-            {field("longitude", t("longitude"), longitude, setLongitude, t("longitudePlaceholder"))}
+          <div className="space-y-1.5">
+            <Label htmlFor="display-name" className="rp-small text-rp-ink">
+              {t("displayName")}
+            </Label>
+            <Input id="display-name" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={fieldClass} />
           </div>
           <Button onClick={saveProfile} disabled={isPending || !profileLoaded}>
             {tCommon("save")}

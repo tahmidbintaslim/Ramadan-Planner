@@ -72,7 +72,12 @@ test("reminders: add from the sheet, the row shows when and how, the switch turn
   await page.getByTestId("reminder-add").click();
   const form = page.getByTestId("reminder-form");
   await form.locator("#new-reminder-type").selectOption("iftar");
+  // Minutes and a side, no minus sign to type; a negative number is refused.
   await form.locator("#new-reminder-offset").fill("-10");
+  await form.getByRole("button", { name: "Add Reminder" }).click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await form.locator("#new-reminder-offset").fill("10");
+  await expect(form.getByRole("combobox", { name: "Before or after" })).toHaveValue("before");
   await form.getByRole("button", { name: "Add Reminder" }).click();
   await expect(form).toBeHidden();
 

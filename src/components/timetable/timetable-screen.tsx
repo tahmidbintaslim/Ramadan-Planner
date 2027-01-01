@@ -156,7 +156,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   return (
     <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 min-[1000px]:max-w-none print:max-w-none print:text-black">
       <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
+        <h1 className="rp-h1 text-rp-ink min-[1000px]:rp-large-title print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
         {timetable && range ? (
           <p className="rp-small text-rp-muted print:text-black" data-testid="timetable-caption">
             {t(moonSettled ? "captionConfirmed" : "caption", { location: placeLabel ?? timetable.location, range: formatRange(range, locale) })}
@@ -268,13 +268,14 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
               </Card>
             ) : null}
 
-            <div className="flex flex-wrap gap-3 print:hidden">
+            <div className="flex flex-wrap gap-2 print:hidden [&>button]:grow [&>button]:px-2.5">
               <ShareCardButton card={card ?? null} path={path} />
               <Button variant="soft" onClick={share}>
                 <ShareIcon />
                 {t("share")}
               </Button>
-              <Button variant="outline" onClick={() => window.print()}>
+              {/* Nobody prints from a phone, and there it took a row of its own. */}
+              <Button variant="outline" onClick={() => window.print()} className="max-[639px]:hidden">
                 <PrintIcon />
                 {t("print")}
               </Button>

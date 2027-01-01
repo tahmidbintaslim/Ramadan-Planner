@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from "react";
-import { Circle, CircleCheck } from "lucide-react";
+import { Circle } from "lucide-react";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -9,7 +9,6 @@ import {
   DuaIcon,
   HeartIcon,
   PlanIcon,
-  QuranIcon,
   TasbihIcon,
   ZakatIcon,
   type IconProps,
@@ -55,14 +54,13 @@ export function PhaseCard({ kind, className }: { kind: PhaseCardKind; className?
 
 // ── Feature tiles ─────────────────────────────────────
 
-// Only features that are on (src/config/features.ts) get a tile.
+// The Quran is a tab of its own, so it has no tile. Only features that are on (src/config/features.ts) get a tile.
 type FeatureTile = {
-  key: "tileQuran" | "tileDuas" | "tileTasbih" | "tileZakat";
+  key: "tileDuas" | "tileTasbih" | "tileZakat";
   href: string;
   Icon: ComponentType<IconProps>;
 };
 export const FEATURE_TILES: ReadonlyArray<FeatureTile> = ([
-  { key: "tileQuran", href: "/quran", Icon: QuranIcon },
   { key: "tileDuas", href: "/duas", Icon: DuaIcon },
   { key: "tileTasbih", href: "/tasbih", Icon: TasbihIcon },
   { key: "tileZakat", href: "/zakat", Icon: ZakatIcon },
@@ -73,7 +71,7 @@ export function FeatureTiles({ className }: { className?: string }) {
   return (
     <section aria-labelledby="home-companions" className={cn("flex flex-col gap-3", className)}>
       <SectionHeader title={<span id="home-companions">{t("companions")}</span>} />
-      <ul className="grid grid-cols-4 gap-3">
+      <ul className="grid grid-cols-3 gap-3">
         {FEATURE_TILES.map(({ key, href, Icon }) => (
           <li key={key}>
             <Link
@@ -94,7 +92,6 @@ export function FeatureTiles({ className }: { className?: string }) {
 
 // ── Today's plan preview ──────────────────────────────
 
-export const PLAN_PREVIEW_COUNT = 3;
 export const PLAN_HREF = "/plan";
 
 export interface PlanPreviewRow {
@@ -119,32 +116,22 @@ export interface PlanPreviewState {
   error?: boolean;
 }
 
-/** How many of the day's deeds the Home lists (Figma: five). */
-export const PLAN_PREVIEW_ROWS = 5;
+/** How many open deeds the Home lists; the rest are one tap away. */
+export const PLAN_PREVIEW_ROWS = 3;
 
 /**
  * Today's plan on the Home (v4 "আজকের আমল"): the section header (title with the same count as /plan, and one
- * "See all" link to /plan), then up to five of the day's deeds as an inset-grouped list that shows their state
- * (circle-check done, circle open). Never the checklist itself: ticking and tracking live on /plan only.
+ * "See all" link to /plan), then the next open deeds, each a link to /plan. Never the checklist itself: ticking and
+ * tracking live on /plan only.
  */
 export function PlanPreview({ state, className }: { state: PlanPreviewState; className?: string }) {
   const t = useTranslations("home");
-  const tToday = useTranslations("today");
   const tPrayer = useTranslations("prayer");
   const locale = useLocale();
-  const ordered = planDisplayOrder(state.rows);
-  const next = ordered.find((row) => !row.done);
+  const open = state.ready ? planDisplayOrder(state.rows).filter((row) => !row.done) : [];
   // No count for an empty or failed list ("০/০" reads as a score of nothing).
   const showCount = state.ready && state.total > 0;
-  // A no-break space holds the line before the list is known.
-  const nextText = !state.ready
-    ? " "
-    : next
-      ? t("planNext", { title: next.title })
-      : state.rows.length > 0
-        ? t("planAllDone")
-        : t("planEmpty");
-  const shown = state.ready ? ordered.slice(0, PLAN_PREVIEW_ROWS) : [];
+  const shown = open.slice(0, PLAN_PREVIEW_ROWS);
 
   return (
     <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-2", className)}>
@@ -164,34 +151,28 @@ export function PlanPreview({ state, className }: { state: PlanPreviewState; cla
         }
       />
       <ul className="flex flex-col overflow-hidden rounded-rp-md bg-rp-surface">
-        {shown.map((row) => {
-          const Icon = row.done ? CircleCheck : Circle;
-          return (
-            <li
-              key={row.id}
-              className="relative flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-ink after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden"
+        {shown.map((row) => (
+          <li key={row.id} className="relative after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden">
+            <Link
+              href={PLAN_HREF}
+              className="flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
             >
-              <Icon size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className={cn("shrink-0", row.done ? "text-rp-icon" : "text-rp-muted")} />
+              <Circle size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
               <span className="rp-row min-w-0 flex-1">{row.title}</span>
-              <span className="sr-only">{tToday(row.done ? "statusDone" : "statusPending")}</span>
-            </li>
-          );
-        })}
+            </Link>
+          </li>
+        ))}
         {shown.length === 0 ? (
           <li className="flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-muted">
             {/* Before the list is known the row only holds its place. */}
             {state.ready ? <PlanIcon size={24} className="shrink-0 text-rp-icon" /> : null}
             <span className="rp-row min-w-0 flex-1" data-testid="plan-preview-next">
-              {nextText}
+              {/* A no-break space holds the line before the list is known. */}
+              {!state.ready ? "\u00a0" : state.rows.length > 0 ? t("planAllDone") : t("planEmpty")}
             </span>
           </li>
         ) : null}
       </ul>
-      {shown.length > 0 ? (
-        <p className="rp-caption px-4 text-rp-muted" data-testid="plan-preview-next">
-          {nextText}
-        </p>
-      ) : null}
       {state.error ? (
         <p role="alert" data-testid="plan-preview-error" className="rp-small rounded-rp-md bg-rp-surface px-4 py-3 text-rp-ink">
           {t("planError")}

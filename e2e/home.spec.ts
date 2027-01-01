@@ -62,7 +62,7 @@ test.describe("mobile Home", () => {
     await expect(page.getByTestId("phase-card")).toHaveAttribute("data-kind", "iftarDua");
     await expect(page.locator("li[data-prayer]")).toHaveCount(5);
     await expect(page.locator('li[data-prayer="maghrib"]')).toHaveAttribute("data-state", "next");
-    for (const href of ["/quran", "/duas", "/tasbih", "/zakat"]) {
+    for (const href of ["/duas", "/tasbih", "/zakat"]) {
       await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
     }
     // Mobile order: phase + next prayer, Sehri/Iftar, the five prayers, one contextual card, today's plan link, tiles.
@@ -73,7 +73,7 @@ test.describe("mobile Home", () => {
       await top("li[data-prayer]"),
       await top('[data-testid="phase-card"]'),
       await top('[data-testid="plan-preview"]'),
-      await top('main a[href="/quran"]'),
+      await top('main a[href="/duas"]'),
     ];
     const heroHeight = await page.locator("[data-phase]").first().evaluate((el) => el.getBoundingClientRect().height);
     // v4 next-prayer card: padding 24, top row, Title 2, Display L time (about 176 tall).
@@ -141,6 +141,7 @@ test.describe("mobile Home", () => {
   test("a prayer bell creates a guest reminder rule that survives a reload", async ({ page }) => {
     await mockHome(page, "13:00");
     await visit(page, "/today");
+    await page.getByRole("button", { name: /^(রিমাইন্ডার|Reminders)$/ }).click();
     const bell = page.getByRole("button", { name: /^(আসর নামাজের রিমাইন্ডার|Asr prayer reminder)$/ });
     await expect(bell).toHaveAttribute("aria-pressed", "false");
     await bell.click();
@@ -150,6 +151,7 @@ test.describe("mobile Home", () => {
       expect.objectContaining({ type: "asr", offsetMinutes: -15, channels: ["push"], enabled: true }),
     ]);
     await page.reload({ waitUntil: "load" });
+    await page.getByRole("button", { name: /^(রিমাইন্ডার|Reminders)$/ }).click();
     await expect(page.getByRole("button", { name: /^(আসর নামাজের রিমাইন্ডার|Asr prayer reminder)$/ })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -168,6 +170,7 @@ test.describe("mobile Home", () => {
     });
     await mockHome(page, "13:00");
     await visit(page, "/today");
+    await page.getByRole("button", { name: /^(রিমাইন্ডার|Reminders)$/ }).click();
     await expect(page.getByRole("button", { name: /^(এশা নামাজের রিমাইন্ডার|ইশা নামাজের রিমাইন্ডার|Isha prayer reminder)$/ })).toHaveAttribute(
       "aria-pressed",
       "true",

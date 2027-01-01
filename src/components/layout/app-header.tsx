@@ -93,7 +93,7 @@ export function AppHeader() {
   const todayISO = useLocalTodayISO();
   // Day and month only: the line is short on phones.
   const bangla = locale === "bn" ? banglaDate(todayISO).split(" ", 2).join(" ") : null;
-  // On a narrow phone the line wraps between the dates, never inside one.
+  // With very large text the line wraps between the dates, never inside one.
   const dateLine = caption && [caption, ...[bangla, hijri].map((d) => d?.replaceAll(" ", "\u00a0"))].filter(Boolean).join(" · ");
   const district = useDistrictLabel();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -102,36 +102,42 @@ export function AppHeader() {
   return (
     <header>
       {/* Compact / medium nav header; 688 = the 640 reading column plus its margins, so both share their edges. */}
-      <div className="mx-auto flex min-h-14 max-w-[688px] items-center pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Reserve the date line before mount so the layout does not shift. */}
-          <p className="rp-caption min-h-5 text-rp-muted max-[374px]:min-h-9" data-testid="header-date">
-            {dateLine}
-          </p>
-          {titleKey ? (
-            <p className="rp-greeting truncate text-rp-ink">{tNav(titleKey)}</p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              data-testid="today-location"
-              aria-label={tPrayer("locationChange", { district: placeLabel })}
-              className="-ml-1 flex min-h-11 max-w-full items-center gap-1 self-start rounded-rp-sm px-1 text-rp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
-            >
-              <span aria-hidden="true" className="rp-greeting truncate" suppressHydrationWarning>
-                {placeLabel}
-              </span>
-              <ChevronDown size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0" />
-            </button>
-          )}
+      <div className="mx-auto max-w-[688px] pt-2 pr-1.5 pl-4 medium:pl-6 medium:pr-4 regular:hidden">
+        {/* The dates have the full width to themselves: beside the buttons they took two lines. The height is
+            reserved before mount so the layout does not shift. */}
+        <p className="rp-caption min-h-5 text-rp-muted" data-testid="header-date">
+          {dateLine}
+        </p>
+        <div className="flex min-h-11 items-center">
+          <div className="flex min-w-0 flex-1 flex-col">
+            {titleKey ? (
+              <p className="rp-greeting truncate text-rp-ink">{tNav(titleKey)}</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                data-testid="today-location"
+                aria-label={tPrayer("locationChange", { district: placeLabel })}
+                className="-ml-1 flex min-h-11 max-w-full items-center gap-1 self-start rounded-rp-sm px-1 text-rp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
+              >
+                <span aria-hidden="true" className="rp-greeting truncate" suppressHydrationWarning>
+                  {placeLabel}
+                </span>
+                <ChevronDown size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0" />
+              </button>
+            )}
+          </div>
+          {/* Signed in, the account menu takes its place: text size and theme are also under More › Settings. */}
+          <Show when="signed-out">
+            <TextThemeButton />
+          </Show>
+          <RemindersButton />
+          <Show when="signed-in">
+            <span className="flex size-11 items-center justify-center">
+              <UserMenu />
+            </span>
+          </Show>
         </div>
-        <TextThemeButton />
-        <RemindersButton />
-        <Show when="signed-in">
-          <span className="flex size-11 items-center justify-center">
-            <UserMenu />
-          </span>
-        </Show>
       </div>
 
       {/* Regular toolbar. */}

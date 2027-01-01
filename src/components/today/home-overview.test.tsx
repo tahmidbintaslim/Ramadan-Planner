@@ -217,10 +217,9 @@ describe("HomeOverview core", () => {
     expect(screen.getByRole("region", { name: "নামাজের সময় ও কাউন্টডাউন" })).toBeInTheDocument();
     expect(screen.getByTestId("hero-source")).toHaveTextContent("উৎস: AlAdhan · করাচি · হানাফি আসর");
     expect(screen.getByTestId("hero-source")).not.toHaveTextContent("নমুনা");
-    // The large title's subtitle carries the place, the date and the Hijri date (regular).
     expect(screen.getByRole("heading", { level: 1, name: "আজ" })).toBeInTheDocument();
-    // 1 March 2027 is 16 Falgun 1433 in Bangladesh's calendar.
-    expect(screen.getByTestId("today-subtitle")).toHaveTextContent(/১৬ ফাল্গুন ১৪৩৩ · ২২ রমজান ১৪৪৮$/);
+    // The place and the dates are in the header, once.
+    expect(screen.queryByTestId("today-subtitle")).toBeNull();
     expect(screen.getByTestId("pair-iftar")).toHaveTextContent("৬:০৫");
     expect(document.querySelectorAll("li[data-prayer]")).toHaveLength(5);
   });
@@ -323,13 +322,13 @@ describe("sadaqah dismissal storage", () => {
 });
 
 describe("feature tiles", () => {
-  it("link to Quran, Duas, Tasbih and Zakat under the companions header", async () => {
+  it("link to Duas, Tasbih and Zakat (the Quran has its own tab) under the companions header", async () => {
     await renderHome("13:00");
     const section = screen.getByRole("region", { name: "আরও যা কাজে লাগবে" });
     const links = within(section).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/quran", "/duas", "/tasbih", "/zakat"]);
-    expect(links.map((a) => a.textContent)).toEqual(["কুরআন", "দোয়া", "তাসবিহ", "যাকাত ও ফিতরা"]);
-    expect(FEATURE_TILES).toHaveLength(4);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/duas", "/tasbih", "/zakat"]);
+    expect(links.map((a) => a.textContent)).toEqual(["দোয়া", "তাসবিহ", "যাকাত ও ফিতরা"]);
+    expect(FEATURE_TILES).toHaveLength(3);
   });
 });
 
@@ -347,7 +346,19 @@ describe("today's plan preview (a small link; tracking lives on /plan)", () => {
     expect(within(section).getByRole("heading")).toHaveTextContent("আজকের আমল · ২/৪");
     expect(within(section).queryAllByRole("checkbox")).toHaveLength(0);
     expect(within(section).getByRole("link", { name: "সব দেখুন: আজকের আমল" })).toHaveAttribute("href", "/plan");
-    expect(screen.getByTestId("plan-preview-next")).toHaveTextContent("এরপর: সেহরি খান");
+    // Open deeds only, in the day's order; each one opens the plan (a circle that ignores a tap is a trap).
+    const deeds = within(section).getAllByRole("listitem");
+    expect(deeds.map((li) => li.textContent)).toEqual(["সেহরি খান", "তারাবি"]);
+    for (const li of deeds) expect(within(li).getByRole("link")).toHaveAttribute("href", "/plan");
+  });
+
+  it("lists at most three, and says so when every deed is done", async () => {
+    const open = ["a", "b", "c", "d"].map((id) => row(id, id, false, "sehriToDhuhr"));
+    await renderInRouter(<PlanPreview state={planState(open)} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    cleanup();
+    await renderInRouter(<PlanPreview state={planState(open.map((r) => ({ ...r, done: true })))} />);
+    expect(screen.getByTestId("plan-preview-next")).toHaveTextContent("আলহামদুলিল্লাহ, আজকের সব আমল শেষ হয়েছে");
   });
 
   it("an empty plan shows no ০/০ count and invites a choice", async () => {

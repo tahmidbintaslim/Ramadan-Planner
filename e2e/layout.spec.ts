@@ -73,6 +73,21 @@ test("desktop: the side menu fits the 1280x800 desktop app window, and Settings 
   }
 });
 
+test("phones: every date, with the Hijri one, is on one line", async ({ page }) => {
+  // The longest weekday and month of the season: Thursday 11 February 2027, 3 Ramadan.
+  await page.clock.setFixedTime(new Date("2027-02-11T06:00:00Z"));
+  for (const appLocale of ["bn", "en"]) {
+    await page.context().addCookies([{ name: "NEXT_LOCALE", value: appLocale, url: test.info().project.use.baseURL! }]);
+    for (const width of [320, 360, 393, 430]) {
+      await page.setViewportSize({ width, height: 740 });
+      await visit(page, "/today");
+      const date = page.getByTestId("header-date");
+      await expect(date).toContainText("১৪৪৮".replace(/./g, (d) => (appLocale === "bn" ? d : String("০১২৩৪৫৬৭৮৯".indexOf(d)))));
+      expect((await date.boundingBox())!.height, `${appLocale} ${width}`).toBeLessThanOrEqual(21);
+    }
+  }
+});
+
 test("320: the header shows the whole date, and segmented buttons are 44 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.route("**/api/timings?*", (r) =>
