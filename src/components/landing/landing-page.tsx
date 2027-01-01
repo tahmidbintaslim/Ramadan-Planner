@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { usePlaceNameLanguage } from "@/hooks/use-place-name-language";
 import { LazyMotion, domAnimation } from "motion/react";
 import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
@@ -120,6 +121,7 @@ export function LandingPage({
   const dateLine = [weekday, hijri, place].filter(Boolean).join(" · ");
   const repo = SUPPORT_CONFIG.repoUrl;
   const section = marketingSection;
+  usePlaceNameLanguage();
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -208,7 +210,7 @@ export function LandingPage({
         </section>
 
         {/* 02 Feature demos */}
-        <section id="features" ref={features} tabIndex={-1} aria-labelledby="features-title" className={cn(section, "scroll-mt-16 focus:outline-none")}>
+        <section id="features" ref={features} tabIndex={-1} aria-labelledby="features-title" className={cn(section, "scroll-mt-16 pt-8 focus:outline-none regular:pt-8")}>
           <SectionHead id="features-title" title={t("featTitle")} sub={t("featSub")} />
           <FeatureTour />
         </section>

@@ -225,7 +225,7 @@ describe("HomeOverview core", () => {
 
   it("labels cached timings as sample", async () => {
     await renderHome("13:00", { cached: true });
-    expect(screen.getByTestId("hero-source")).toHaveTextContent("নমুনা সময় · উৎস: যাচাই সাপেক্ষে");
+    expect(screen.getByTestId("hero-source")).toHaveTextContent("নমুনা সময় · উৎস: যাচাই বাকি");
   });
 
   it("shows a skeleton while loading and a retry on error", async () => {

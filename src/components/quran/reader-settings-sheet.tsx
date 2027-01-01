@@ -21,6 +21,8 @@ export interface ReaderSettings {
   sleep: (typeof SLEEP_MINUTES)[number];
   transliteration: boolean;
   words: boolean;
+  /** Both translations under each ayah, not only the UI language's. */
+  both: boolean;
 }
 
 function Choice<T extends number>({ label, hint, options, value, onChange, text }: {
@@ -58,13 +60,15 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
   );
 }
 
-export function ReaderSettingsSheet({ open, onOpenChange, settings, onChange }: {
+export function ReaderSettingsSheet({ open, onOpenChange, settings, onChange, reciterPicker }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   settings: ReaderSettings;
   onChange: (patch: Partial<ReaderSettings>) => void;
+  reciterPicker: ReactNode;
 }) {
   const t = useTranslations("quranSettings");
+  const tReader = useTranslations("quranReader");
   const locale = useLocale();
   const n = (value: number) => formatLocalizedNumber(value, locale);
   return (
@@ -82,12 +86,17 @@ export function ReaderSettingsSheet({ open, onOpenChange, settings, onChange }: 
             onChange={(arabicSize) => onChange({ arabicSize })}
             text={(px) => t(`size.${px}`)}
           />
+          <Toggle label={tReader("bothTranslations")} checked={settings.both} onChange={(both) => onChange({ both })} />
           {featureOn("wordByWord") ? (
             <>
               <Toggle label={t("transliteration")} hint={t("transliterationHint")} checked={settings.transliteration} onChange={(transliteration) => onChange({ transliteration })} />
               <Toggle label={t("words")} checked={settings.words} onChange={(words) => onChange({ words })} />
             </>
           ) : null}
+          <div className="space-y-2">
+            <p className="rp-row font-semibold text-rp-ink">{tReader("reciter")}</p>
+            {reciterPicker}
+          </div>
           <Choice
             label={t("speed")}
             options={SPEEDS}

@@ -140,8 +140,8 @@ describe("ChecklistCards", () => {
     expect(a).toHaveAttribute("aria-busy", "true");
     expect(b).toBeEnabled();
     // The locked row has no actions; the other one has both (revealed by a swipe or by focusing them).
-    expect(screen.queryByRole("button", { name: "সেহরি ও নিয়ত সম্পাদনা করুন" })).toBeNull();
-    const edit = screen.getByRole("button", { name: "তারাবি সম্পাদনা করুন" });
+    expect(screen.queryByRole("button", { name: "সেহরি ও নিয়ত বদলান" })).toBeNull();
+    const edit = screen.getByRole("button", { name: "তারাবি বদলান" });
     fireEvent.focus(edit);
     expect(edit.closest("li")).toHaveAttribute("data-open", "true");
     fireEvent.click(edit);

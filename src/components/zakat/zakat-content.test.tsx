@@ -23,7 +23,7 @@ describe("ZakatContent", () => {
       expect(input.value, id).toBe("");
       expect(input.placeholder, id).not.toMatch(/^[০0]$/);
     }
-    expect(screen.getByLabelText(/নিসাব সীমা/)).toHaveAttribute("placeholder", "আজকের দাম অনুযায়ী লিখুন");
+    expect(screen.getByLabelText(/নিসাবের পরিমাণ/)).toHaveAttribute("placeholder", "আজকের দাম অনুযায়ী লিখুন");
   });
 
   it("states the nisab basis without assuming a price, and calls nothing due until nisab is entered", () => {

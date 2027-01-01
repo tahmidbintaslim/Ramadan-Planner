@@ -8,7 +8,7 @@ import { getSiteUrl } from "@/server/site-url";
 export interface SurahPageData {
   surahNumber: number;
   /** Null when the surah could not be loaded (DB and external API both failed): head() falls back to "Surah N". */
-  surah: { surahNo: number; nameEnglish: string; nameBengali: string; totalAyah: number } | null;
+  surah: { surahNo: number; nameEnglish: string; nameBengali: string; totalAyah: number; revelationPlace: string } | null;
   /** Public origin without trailing slash, "" when not configured. */
   siteUrl: string;
   /** The surah's text without audio URLs, so the server renders the ayahs (SEO); the client then loads audio. */
@@ -31,6 +31,7 @@ export async function getSurahPageDataImpl(surahNumber: number): Promise<SurahPa
           nameEnglish: surah.nameEnglish,
           nameBengali: surah.nameBengali,
           totalAyah: surah.totalAyah,
+          revelationPlace: surah.revelationPlace,
         }
       : null,
     siteUrl: getSiteUrl(),

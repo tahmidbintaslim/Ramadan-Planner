@@ -38,12 +38,16 @@ export const Route = createFileRoute("/_app/quran/$surah")({
     // One script per title: Bengali names and digits in bn, English in en (search snippets show these).
     const en = rootData(matches)?.locale === "en";
     const num = (v: number) => formatLocalizedNumber(v, en ? "en" : "bn");
+    const surahName = surah.nameBengali?.startsWith("সূরা") ? surah.nameBengali : `সূরা ${surah.nameBengali || surah.nameEnglish}`;
+    const meccan = surah.revelationPlace === "Mecca";
     const h = pageHead({
       matches,
-      fullTitle: en ? `${surah.nameEnglish} · Surah ${surah.surahNo}` : `${surah.nameBengali} · সূরা ${num(surah.surahNo)}`,
+      fullTitle: en
+        ? `Surah ${surah.nameEnglish}: translation and recitation (Surah ${surah.surahNo})`
+        : `${surahName}: বাংলা অনুবাদ ও তিলাওয়াত (সূরা ${num(surah.surahNo)})`,
       description: en
-        ? `${surah.nameEnglish} (${surah.nameBengali}) · ${surah.totalAyah} ayahs`
-        : `${surah.nameBengali} (${surah.nameEnglish}) · ${num(surah.totalAyah)} আয়াত`,
+        ? `Read Surah ${surah.nameEnglish} (${surah.nameBengali}) in Arabic with English and Bengali translation, and listen to the recitation. ${surah.totalAyah} ayahs, ${meccan ? "Meccan" : "Medinan"}.`
+        : `${surahName} (${surah.nameEnglish}) আরবি ও বাংলা অনুবাদসহ পড়ুন, তিলাওয়াত শুনুন। ${num(surah.totalAyah)} আয়াত, ${meccan ? "মাক্কি" : "মাদানি"}।`,
       canonicalPath: `/quran/${surahNumber}`,
     });
     // Overrides the `_app` noindex (the old page did the same): surah pages are public and in the sitemap.

@@ -13,7 +13,7 @@ const SITE = "https://x.test";
 const rootLoaderData = {
   locale: "bn",
   siteUrl: SITE,
-  messages: { common: { appName: "Ramadan Planner", metaTitle: "Ramadan Planner" }, nav: { quran: "Quran", hadith: "Hadith" },
+  messages: { common: { appName: "Ramadan Planner", metaTitle: "Ramadan Planner" }, nav: { quran: "Quran", hadith: "Hadith" }, quranReader: { metaTitle: "Quran with translation", subtitle: "All 114 surahs" },
     timetablePage: { metaTitle: "Ramadan timetable", metaDescription: "30-day Sehri and Iftar timetable" },
     supportPage: { metaTitle: "Sadaqah & contribute", metaDescription: "Free forever; give sadaqah or your time" },
     duas: { metaTitle: "Ramadan duas", metaDescription: "Sourced Ramadan duas" },
@@ -22,7 +22,7 @@ const rootLoaderData = {
 const surahData = (n: number) => ({
   surahNumber: n,
   siteUrl: SITE,
-  surah: { surahNo: n, nameEnglish: `Surah ${n}`, nameBengali: `সূরা ${n}`, totalAyah: 7 },
+  surah: { surahNo: n, nameEnglish: `Surah ${n}`, nameBengali: `সূরা ${n}`, totalAyah: 7, revelationPlace: "Mecca" },
 });
 
 const districtData = (id: string) => ({
@@ -81,13 +81,13 @@ describe("surah page head", () => {
   it("uses the shared pageHead tags with the Bengali surah title and digits (no app-name suffix)", () => {
     const { meta } = mergedHead("/quran/2");
     const last = (key: string, val: string) => meta.filter((m) => m[key] === val).at(-1);
-    expect(meta.filter((m) => m.title).at(-1)?.title).toBe("সূরা 2 · সূরা ২");
-    expect(last("property", "og:title")?.content).toBe("সূরা 2 · সূরা ২");
+    expect(meta.filter((m) => m.title).at(-1)?.title).toBe("সূরা 2: বাংলা অনুবাদ ও তিলাওয়াত (সূরা ২)");
+    expect(last("property", "og:title")?.content).toBe("সূরা 2: বাংলা অনুবাদ ও তিলাওয়াত (সূরা ২)");
     expect(last("name", "twitter:card")?.content).toBe("summary_large_image");
     expect(last("property", "og:site_name")?.content).toBe("Ramadan Planner");
     expect(last("property", "og:type")?.content).toBe("website");
     expect(last("property", "og:url")?.content).toBe(`${SITE}/quran/2`);
-    expect(last("property", "og:image")?.content).toBe(`${SITE}/og.jpg?v=6`);
-    expect(last("name", "description")?.content).toBe("সূরা 2 (Surah 2) · ৭ আয়াত");
+    expect(last("property", "og:image")?.content).toBe(`${SITE}/og.jpg?v=7`);
+    expect(last("name", "description")?.content).toBe("সূরা 2 (Surah 2) আরবি ও বাংলা অনুবাদসহ পড়ুন, তিলাওয়াত শুনুন। ৭ আয়াত, মাক্কি।");
   });
 });

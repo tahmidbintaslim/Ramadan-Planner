@@ -17,7 +17,13 @@ export const Route = createFileRoute("/_app/quran/")({
   },
   // Public, in the sitemap: overrides the `_app` noindex like the surah pages do.
   head: ({ matches }) => {
-    const h = pageHead({ matches, title: msg(rootData(matches), "nav", "quran", "Quran"), canonicalPath: "/quran" });
+    const root = rootData(matches);
+    const h = pageHead({
+      matches,
+      title: msg(root, "quranReader", "metaTitle", "Quran"),
+      description: msg(root, "quranReader", "subtitle"),
+      canonicalPath: "/quran",
+    });
     return { ...h, meta: [...h.meta, { name: "robots", content: "index, follow" }] };
   },
   // In the browser the shared data cache answers a revisit (and a link-intent preload) without a request.

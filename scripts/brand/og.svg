@@ -22,11 +22,11 @@
   <g fill="#fff">
     <rect x="80" y="84" width="56" height="56" rx="14" fill="#fff" fill-opacity="0.14"/>
     <text x="156" y="124" font-family="RP Sans" font-weight="600" font-size="30" fill-opacity="0.92">রমজান প্ল্যানার</text>
-    <text font-family="RP Display" font-size="68">
-      <tspan x="80" y="262">সেহরি থেকে ইফতার,</tspan>
+    <text font-family="RP Display" font-weight="600" font-size="68">
+      <tspan x="80" y="262">আপনার রমজানের</tspan>
       <tspan x="80" y="356">প্রতিদিনের সঙ্গী</tspan>
     </text>
-    <text x="80" y="440" font-family="RP Sans" font-size="30" fill-opacity="0.9">সেহরি, ইফতার ও নামাজের সময় · দিনের আমল · কুরআন ও দোয়া</text>
+    <text x="80" y="440" font-family="RP Sans" font-size="30" fill-opacity="0.9">সেহরি-ইফতারের সময় · দিনের আমল · কুরআন ও দোয়া</text>
     <text x="80" y="540" font-family="RP Sans" font-weight="600" font-size="26" fill="#E0C27A">বিনামূল্যে · বিজ্ঞাপন নেই · অ্যাকাউন্ট লাগে না</text>
   </g>
   <!-- Lantern mark (Figma brand file, node 44:359) -->

@@ -13,7 +13,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -49,7 +48,6 @@ import { useShareText } from "@/hooks/use-share-text";
 import { useStoredChoice } from "@/hooks/use-stored-choice";
 import { toast } from "sonner";
 import { ARABIC_SIZES, SPEEDS, ReaderSettingsSheet, type ReaderSettings } from "./reader-settings-sheet";
-import { Switch } from "@/components/ui/switch";
 import { featureOn } from "@/config/features";
 import type { AyahWord } from "@/lib/quran-extras";
 import { AyahWords, TafsirSheet, useQuranExtra } from "./quran-extras";
@@ -520,7 +518,6 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           </p>
           {/* The meaning exists in English only, so the Bengali page leaves it out. */}
           {showBengaliName ? null : <p className="text-sm text-muted-foreground">{surah.nameTranslation}</p>}
-          <p className="text-xs text-muted-foreground">{t("translationCredit")}</p>
           {showTransliteration || showWords ? <p className="text-xs text-muted-foreground">{t("wordsCredit")}</p> : null}
           {ayahWords.failed ? <p role="alert" className="rp-small text-rp-ink">{t("extraError")}</p> : null}
           <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
@@ -530,54 +527,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
             <Badge variant="outline">
               {surah.revelationPlace === "Mecca" ? t("meccan") : t("medinan")}
             </Badge>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  aria-haspopup="listbox"
-                >
-                  <span className="hidden sm:inline">{t("reciter")}:</span>
-                  <span className="inline-block align-middle">
-                    {reciterName}
-                  </span>
-                  <ChevronDown className="h-4 w-4 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                className="w-[min(95vw,18rem)] sm:w-72"
-              >
-                <DropdownMenuLabel>{t("reciter")}</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={selectedReciter}
-                  onValueChange={handleReciterChange}
-                >
-                  {(reciters.length > 0
-                    ? reciters
-                    : [
-                        {
-                          id: Number(DEFAULT_RECITER),
-                          name: "Mishary Rashid Al Afasy",
-                        },
-                      ]
-                  ).map((reciter) => (
-                    <DropdownMenuRadioItem
-                      key={reciter.id}
-                      value={String(reciter.id)}
-                    >
-                      {localReciterName(reciter, locale)}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
           </div>
-          <label className="mt-2 flex items-center justify-center gap-3 rp-small text-rp-muted">
-            {t("bothTranslations")}
-            <Switch checked={bothTranslations} onCheckedChange={(on) => setBoth(on ? "1" : "0")} data-testid="both-translations" />
-          </label>
         </div>
       </div>
 
@@ -660,7 +610,7 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       <ReaderSettingsSheet
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
-        settings={{ arabicSize, speed, repeat, sleep, transliteration: transliteration === "1", words: words === "1" }}
+        settings={{ arabicSize, speed, repeat, sleep, transliteration: transliteration === "1", words: words === "1", both: bothTranslations }}
         onChange={(patch) => {
           if (patch.arabicSize !== undefined) setArabicSize(patch.arabicSize);
           if (patch.speed !== undefined) setSpeed(patch.speed);
@@ -668,7 +618,51 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           if (patch.sleep !== undefined) setSleep(patch.sleep);
           if (patch.transliteration !== undefined) setTransliteration(patch.transliteration ? "1" : "0");
           if (patch.words !== undefined) setWords(patch.words ? "1" : "0");
+          if (patch.both !== undefined) setBoth(patch.both ? "1" : "0");
         }}
+        reciterPicker={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="default"
+                className="w-full justify-between"
+                aria-haspopup="listbox"
+              >
+                <span className="inline-block align-middle">
+                  {reciterName}
+                </span>
+                <ChevronDown className="h-4 w-4 ml-1" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="w-[min(95vw,18rem)] sm:w-72"
+            >
+              <DropdownMenuRadioGroup
+                value={selectedReciter}
+                onValueChange={handleReciterChange}
+              >
+                {(reciters.length > 0
+                  ? reciters
+                  : [
+                      {
+                        id: Number(DEFAULT_RECITER),
+                        name: "Mishary Rashid Al Afasy",
+                      },
+                    ]
+                ).map((reciter) => (
+                  <DropdownMenuRadioItem
+                    key={reciter.id}
+                    value={String(reciter.id)} className="min-h-11"
+                  >
+                    {localReciterName(reciter, locale)}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
       />
       {featureOn("tafsir") ? <TafsirSheet surah={surahNumber} ayah={tafsirAyah} onClose={() => setTafsirAyah(null)} /> : null}
 
@@ -812,6 +806,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           );
         })}
       </div>
+
+      <p className="rp-caption text-center text-rp-muted">{t("translationCredit")}</p>
 
       {/* Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3 py-6">
