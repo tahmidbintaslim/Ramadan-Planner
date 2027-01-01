@@ -53,10 +53,9 @@ describe("DuasPage", () => {
     }
     expect(within(screen.getByTestId("dua-iftar")).getByText("সূত্র: আবু দাউদ ২৩৫৭")).toBeInTheDocument();
     expect(within(screen.getByTestId("dua-qadr")).getByText("সূত্র: তিরমিজি ৩৫১৩")).toBeInTheDocument();
-    // The reference opens the hadith it names.
-    for (const [id, url] of [["iftar", "https://sunnah.com/abudawud:2357"], ["qadr", "https://sunnah.com/tirmidhi:3513"]]) {
-      expect(within(screen.getByTestId(`dua-${id}`)).getByRole("link", { name: /সূত্র: .*নতুন ট্যাবে খোলে/ })).toHaveAttribute("href", url);
-    }
+    // The reference opens the hadith it names; the Laylatul Qadr one waits for a scholar to compare the wording.
+    expect(within(screen.getByTestId("dua-iftar")).getByRole("link", { name: /সূত্র: .*নতুন ট্যাবে খোলে/ })).toHaveAttribute("href", "https://sunnah.com/abudawud:2357");
+    expect(within(screen.getByTestId("dua-qadr")).queryByRole("link", { name: /সূত্র/ })).toBeNull();
   });
 
   it("works in English", () => {

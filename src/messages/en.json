@@ -701,7 +701,17 @@
         "copyAyah": "Copy",
         "shareAyah": "Share",
         "reference": "Quran, {surah} {n}:{ayah}",
-        "audioError": "The recitation could not play. It needs a connection; check yours and try again."
+        "audioError": "The recitation could not play. It needs a connection; check yours and try again.",
+        "tafsir": "Tafsir",
+        "tafsirOf": "Tafsir of ayah {n}",
+        "tafsirLanguage": "The tafsir is in Bengali only.",
+        "tafsirShort": "Short tafsir",
+        "tafsirShortCredit": "Al-Mukhtasar in Interpreting the Noble Quran, Bengali V1.0.0, QuranEnc.com",
+        "tafsirDamaged": "The short tafsir of this ayah is damaged at its source, so it is not shown.",
+        "tafsirNotes": "Translation and notes",
+        "tafsirNotesCredit": "Abu Bakr Zakaria, QuranEnc.com",
+        "extraError": "This could not load. It needs a connection; please try again.",
+        "wordsCredit": "Pronunciation and word-by-word meaning: Quran Foundation (Quran.com). Learn the correct sounds by listening or from a teacher."
     },
     "hadith": {
         "title": "Hadith",
@@ -1318,7 +1328,10 @@
         "sleep": "Sleep timer",
         "sleepHint": "The recitation pauses after this time.",
         "minutes": "{n} min",
-        "off": "Off"
+        "off": "Off",
+        "transliteration": "Show pronunciation",
+        "transliterationHint": "In English letters, under each ayah.",
+        "words": "Show word-by-word meaning"
     },
     "shareText": {
         "copied": "Copied",

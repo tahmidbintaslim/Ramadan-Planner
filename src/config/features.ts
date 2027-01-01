@@ -31,6 +31,10 @@ export const FEATURES = {
   reminders: true,
   support: true,
   settings: true,
+  /** Quran reader: the Bengali tafsir of an ayah. Off until a scholar approves the sources (docs/quran-extras.md). */
+  tafsir: false,
+  /** Quran reader: pronunciation and word-by-word meaning. As above, and they need QF_CLIENT_ID and QF_CLIENT_SECRET. */
+  wordByWord: false,
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

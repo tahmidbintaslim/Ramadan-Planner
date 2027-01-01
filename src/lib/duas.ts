@@ -2,7 +2,7 @@
 // page all read them from here. Each has Arabic, a transliteration, a meaning and a reference line (messages
 // `duas.items.<id>.*`); nothing here is new religious text.
 //
-// - Laylatul Qadr: the Arabic was already in the app (Tirmidhi 3513).
+// - Laylatul Qadr: the Arabic was already in the app (Tirmidhi 3513). No link: a scholar compares the wording there first.
 // - Iftar dua and niyyah: the transliteration, meaning and reference were already in the app; the Arabic lines are
 //   the original script of those same transliterations and are marked `arabicReview: true` until a scholar has
 //   checked them (the niyyah's reference line already says it is pending scholar review).
@@ -35,7 +35,6 @@ const ALL: readonly Dua[] = [
     id: "qadr",
     category: "lastTen",
     arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
-    url: "https://sunnah.com/tirmidhi:3513",
   },
 ];
 

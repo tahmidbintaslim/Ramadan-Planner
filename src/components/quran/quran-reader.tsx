@@ -50,9 +50,14 @@ import { useStoredChoice } from "@/hooks/use-stored-choice";
 import { toast } from "sonner";
 import { ARABIC_SIZES, SPEEDS, ReaderSettingsSheet, type ReaderSettings } from "./reader-settings-sheet";
 import { Switch } from "@/components/ui/switch";
+import { featureOn } from "@/config/features";
+import type { AyahWord } from "@/lib/quran-extras";
+import { AyahWords, TafsirSheet, useQuranExtra } from "./quran-extras";
 
 const BOTH_TRANSLATIONS_KEY = "rp_quran_both_translations";
 const SPEED_KEY = "rp_quran_speed";
+const TRANSLITERATION_KEY = "rp_quran_transliteration";
+const WORDS_KEY = "rp_quran_words";
 
 /** The translations to show: the UI language's (the other if it is missing), plus the other when both are on. */
 export function translationsFor(
@@ -104,6 +109,12 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
   const [repeat, setRepeat] = useState<ReaderSettings["repeat"]>(1);
   const [sleep, setSleep] = useState<ReaderSettings["sleep"]>(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [transliteration, setTransliteration] = useStoredChoice(TRANSLITERATION_KEY, ["0", "1"], "0");
+  const [words, setWords] = useStoredChoice(WORDS_KEY, ["0", "1"], "0");
+  const [tafsirAyah, setTafsirAyah] = useState<number | null>(null);
+  const showTransliteration = featureOn("wordByWord") && transliteration === "1";
+  const showWords = featureOn("wordByWord") && words === "1";
+  const ayahWords = useQuranExtra<Record<number, AyahWord[]>>(showTransliteration || showWords ? `surah=${surahNumber}&extra=words&lang=${showBengaliName ? "bn" : "en"}` : null);
   const { copy, share } = useShareText();
   const bookmarks = useQuranBookmarks();
   const bookmarked = new Set(bookmarks.filter((b) => b.surah === surahNumber).map((b) => b.ayah));
@@ -510,6 +521,8 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
           {/* The meaning exists in English only, so the Bengali page leaves it out. */}
           {showBengaliName ? null : <p className="text-sm text-muted-foreground">{surah.nameTranslation}</p>}
           <p className="text-xs text-muted-foreground">{t("translationCredit")}</p>
+          {showTransliteration || showWords ? <p className="text-xs text-muted-foreground">{t("wordsCredit")}</p> : null}
+          {ayahWords.failed ? <p role="alert" className="rp-small text-rp-ink">{t("extraError")}</p> : null}
           <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline">
               {formatLocalizedNumber(surah.totalAyah, locale)} {t("ayahs")}
@@ -647,14 +660,17 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
       <ReaderSettingsSheet
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
-        settings={{ arabicSize, speed, repeat, sleep }}
+        settings={{ arabicSize, speed, repeat, sleep, transliteration: transliteration === "1", words: words === "1" }}
         onChange={(patch) => {
           if (patch.arabicSize !== undefined) setArabicSize(patch.arabicSize);
           if (patch.speed !== undefined) setSpeed(patch.speed);
           if (patch.repeat !== undefined) setRepeat(patch.repeat);
           if (patch.sleep !== undefined) setSleep(patch.sleep);
+          if (patch.transliteration !== undefined) setTransliteration(patch.transliteration ? "1" : "0");
+          if (patch.words !== undefined) setWords(patch.words ? "1" : "0");
         }}
       />
+      {featureOn("tafsir") ? <TafsirSheet surah={surahNumber} ayah={tafsirAyah} onClose={() => setTafsirAyah(null)} /> : null}
 
       {/* Bismillah (for all surahs except At-Tawba #9) */}
       {surahNumber !== 9 && surahNumber !== 1 && (
@@ -756,6 +772,12 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                 >
                   {ayah.textArabic}
                 </p>
+                {showTransliteration && ayahWords.data?.[ayah.ayahNo] ? (
+                  <p lang="ar-Latn" className="rp-reading-small text-rp-muted [overflow-wrap:anywhere]">
+                    {ayahWords.data[ayah.ayahNo].map((w) => w.sound).join(" ")}
+                  </p>
+                ) : null}
+                {showWords && ayahWords.data?.[ayah.ayahNo] ? <AyahWords words={ayahWords.data[ayah.ayahNo]} /> : null}
 
                 {/* Translations: the UI language only, or first when both are on (#31). */}
                 {translationsFor(ayah, showBengaliName, bothTranslations).map(([lang, text], i) =>
@@ -768,6 +790,17 @@ export function QuranReader({ surahNumber, initialText = null }: QuranReaderProp
                     </Fragment>
                   ) : null,
                 )}
+                {featureOn("tafsir") ? (
+                  <Button
+                    variant="ghost"
+                    className="-ms-3 min-h-11 text-rp-accent"
+                    onClick={() => setTafsirAyah(ayah.ayahNo)}
+                    aria-label={t("tafsirOf", { n: formatLocalizedNumber(ayah.ayahNo, locale) })}
+                  >
+                    <BookOpen className="size-4" aria-hidden />
+                    {t("tafsir")}
+                  </Button>
+                ) : null}
                 <p className="rp-caption text-rp-muted">
                   <SourceLink href={quranUrl(`${surahNumber}:${ayah.ayahNo}`, locale)}>{ayahReference(ayah)} · Quran.com</SourceLink>
                 </p>

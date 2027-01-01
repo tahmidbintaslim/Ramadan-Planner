@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Chip } from "@/components/ui/chip";
+import { Switch } from "@/components/ui/switch";
+import { featureOn } from "@/config/features";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 
@@ -17,6 +19,8 @@ export interface ReaderSettings {
   speed: (typeof SPEEDS)[number];
   repeat: (typeof REPEATS)[number];
   sleep: (typeof SLEEP_MINUTES)[number];
+  transliteration: boolean;
+  words: boolean;
 }
 
 function Choice<T extends number>({ label, hint, options, value, onChange, text }: {
@@ -39,6 +43,18 @@ function Choice<T extends number>({ label, hint, options, value, onChange, text 
         ))}
       </div>
     </div>
+  );
+}
+
+function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 items-center justify-between gap-4">
+      <span>
+        <span className="rp-row block font-semibold text-rp-ink">{label}</span>
+        {hint ? <span className="rp-small block text-rp-muted">{hint}</span> : null}
+      </span>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </label>
   );
 }
 
@@ -66,6 +82,12 @@ export function ReaderSettingsSheet({ open, onOpenChange, settings, onChange }: 
             onChange={(arabicSize) => onChange({ arabicSize })}
             text={(px) => t(`size.${px}`)}
           />
+          {featureOn("wordByWord") ? (
+            <>
+              <Toggle label={t("transliteration")} hint={t("transliterationHint")} checked={settings.transliteration} onChange={(transliteration) => onChange({ transliteration })} />
+              <Toggle label={t("words")} checked={settings.words} onChange={(words) => onChange({ words })} />
+            </>
+          ) : null}
           <Choice
             label={t("speed")}
             options={SPEEDS}

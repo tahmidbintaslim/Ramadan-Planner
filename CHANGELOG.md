@@ -56,6 +56,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Terms of use page.
 - Privacy page, "Download my data" and "Delete account" in Settings.
 - Settings is a list of rows with their current value, each opening its own screen.
+- iPhone and Mac apps (new builds): the device itself keeps the reminders of the next 7 days, also with the app closed or offline.
+- The source under an ayah and under the iftar dua opens the original page.
 - Sign-in and sign-up in the app's own colours, light and dark, with full-size buttons.
 - Tablet and desktop layouts: the timetable, amal and zakat screens use two columns where there is room; the text size
   setting changes the text everywhere the shared type styles are used.
