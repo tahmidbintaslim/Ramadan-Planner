@@ -71,7 +71,7 @@ export function MyRamadanPage() {
         : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4" data-phase={season?.phase}>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-phase={season?.phase}>
       <div className="space-y-1">
         <h1 className="rp-large-title text-rp-ink">{t("title")}</h1>
         <p className={cn("rp-small text-rp-muted", season?.phase !== "before" && "min-h-[22px]")} data-testid="progress-caption">

@@ -64,23 +64,27 @@ function calendarRamadan(year: number, adjustment: number): { startISO: string; 
   return { startISO, days: calendarHijri(shiftISO(startISO, 29), adjustment).month === 9 ? 30 : 29 };
 }
 
+// Below, `decisions` left out means a country whose sightings nobody enters: the calendar counts as it is.
+
 /** Ramadan of a Hijri year: as decided, else from the calendar's first day. Only a sighting ends it before its 30th day. */
-export function ramadanOf(year: number, adjustment: number, decisions: readonly MoonDecision[]): { startISO: string; days: number } {
+export function ramadanOf(year: number, adjustment: number, decisions?: readonly MoonDecision[]): { startISO: string; days: number } {
+  if (!decisions) return calendarRamadan(year, adjustment);
   const decided = decisions.find((d) => d.year === year);
   if (decided) return { startISO: decided.startISO, days: decided.days ?? 30 };
   return { startISO: calendarRamadan(year, adjustment).startISO, days: 30 };
 }
 
 /** The Ramadan being fasted, else the next one. */
-export function currentRamadan(dateISO: string, adjustment: number, decisions: readonly MoonDecision[]): { year: number; startISO: string; days: number } {
+export function currentRamadan(dateISO: string, adjustment: number, decisions?: readonly MoonDecision[]): { year: number; startISO: string; days: number } {
   let { year } = calendarHijri(dateISO, adjustment);
   if (daysBetween(ramadanOf(year, adjustment, decisions).startISO, dateISO) >= ramadanOf(year, adjustment, decisions).days) year += 1;
   return { year, ...ramadanOf(year, adjustment, decisions) };
 }
 
 /** The Hijri date: the calendar moved by `adjustment`, following that year's Ramadan (decided or not) from Sha'ban on. */
-export function hijriOn(dateISO: string, adjustment: number, decisions: readonly MoonDecision[]): HijriDay {
+export function hijriOn(dateISO: string, adjustment: number, decisions?: readonly MoonDecision[]): HijriDay {
   const onCalendar = calendarHijri(dateISO, adjustment);
+  if (!decisions) return onCalendar;
   const { year } = onCalendar;
   const { startISO, days } = ramadanOf(year, adjustment, decisions);
   const roza = daysBetween(startISO, dateISO) + 1;

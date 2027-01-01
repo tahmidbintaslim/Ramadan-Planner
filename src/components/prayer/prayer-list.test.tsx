@@ -110,6 +110,18 @@ describe("PrayerList", () => {
     expect(onToggle).toHaveBeenCalledWith("isha", true);
   });
 
+  it("on a phone the Home shows one short row; the bells open and close with the reminders button", async () => {
+    await renderList({ compact: true, onToggleReminder: vi.fn(), reminders: { asr: true } });
+    const list = screen.getByRole("list");
+    const open = screen.getByRole("button", { name: "রিমাইন্ডার" });
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(open).toHaveAttribute("aria-controls", list.id);
+    expect(list).toHaveAttribute("data-compact", "true");
+    fireEvent.click(open);
+    expect(open).toHaveAttribute("aria-expanded", "true");
+    expect(list).not.toHaveAttribute("data-compact");
+  });
+
   it("renders English names and Latin digits in en", async () => {
     await renderList({}, "en");
     expect(screen.getByRole("heading", { name: "Today's prayer times" })).toBeInTheDocument();

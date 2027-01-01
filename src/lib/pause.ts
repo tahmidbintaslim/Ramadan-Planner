@@ -37,13 +37,15 @@ export function parsePause(raw: string | null): Pause {
   }
 }
 
-export function writePause(next: Pause): void {
+/** False when storage is blocked or full: nothing changed. */
+export function writePause(next: Pause): boolean {
   try {
     localStorage.setItem(PAUSE_KEY, JSON.stringify(parsePause(JSON.stringify(next))));
   } catch {
-    return; // storage blocked or full: nothing changes
+    return false;
   }
   window.dispatchEvent(new Event(PAUSE_EVENT));
+  return true;
 }
 
 /** Every paused date up to today (a pause without a start date, from before dates were kept, counts for today only). */

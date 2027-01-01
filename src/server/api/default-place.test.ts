@@ -44,7 +44,7 @@ describe("one place asked for under two names", () => {
       const day = { timings, date: { gregorian: { date: `10-${String(month).padStart(2, "0")}-${year}`, weekday: { en: "Wednesday" } }, hijri: { day: "1", year: "1448", month: { number: 9, en: "Ramadan", ar: "" } } } };
       return Response.json({ code: 200, data: [day] });
     }));
-    const ask = (label: string) => fetchRamadanTimetable(51.5, -0.12, "", "Europe/London", label);
+    const ask = (label: string) => fetchRamadanTimetable(51.5, -0.12, "Europe/London", label);
     expect((await ask("12 Private Road")).location).toBe("12 Private Road");
     expect((await ask("London")).location).toBe("London");
   });

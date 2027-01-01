@@ -168,7 +168,7 @@ function AmalForm({
           <span id={`${ids}-window`} className="sr-only">
             {t("amalWindow")}
           </span>
-          <div role="radiogroup" aria-labelledby={`${ids}-window`} className="grid min-h-12 grid-cols-3 rounded-rp-sm bg-rp-accent-tint p-0.5">
+          <div role="radiogroup" aria-labelledby={`${ids}-window`} className="grid min-h-[50px] grid-cols-3 rounded-rp-sm border border-rp-input bg-rp-accent-tint p-0.5">
             {PLAN_WINDOWS.map((w) => (
               <button
                 key={w}
@@ -178,7 +178,7 @@ function AmalForm({
                 onClick={() => setWin(w)}
                 className={cn(
                   "rp-small rounded-[6px] px-1 outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
-                  chosenWindow === w ? "bg-rp-surface font-semibold text-rp-ink shadow-rp-soft" : "text-rp-muted hover:text-rp-ink",
+                  chosenWindow === w ? "bg-rp-surface font-semibold text-rp-ink shadow-rp-soft ring-1 ring-rp-accent" : "text-rp-muted hover:text-rp-ink",
                 )}
               >
                 {t(`windowsShort.${w}`)}

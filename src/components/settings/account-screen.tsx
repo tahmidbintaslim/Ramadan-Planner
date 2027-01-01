@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useClerk } from "@clerk/tanstack-react-start";
-import { LogIn, LogOut, UserPlus } from "lucide-react";
+import { ChevronRight, KeyRound, LogIn, LogOut, UserPlus } from "lucide-react";
 import { getUserProfileAction, updateUserProfileAction } from "@/actions/planner";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -14,6 +14,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslations } from "@/i18n/use-intl";
 import { clearPersonalDeviceData } from "@/lib/sign-out-cleanup";
 import { track } from "@/lib/track";
+import { usePause } from "@/hooks/use-pause";
+import { useLocalTodayISO } from "@/hooks/use-local-day";
+import { togglePause, writePause } from "@/lib/pause";
+import { syncPausedReminders } from "@/lib/pause-reminders";
 import { cn } from "@/lib/utils";
 import { GuestImportCard } from "@/components/today/guest-import-card";
 import { AccountDataRows } from "./account-data-rows";
@@ -26,16 +30,16 @@ export function AccountScreen() {
   const t = useTranslations("settings");
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
-  const { signOut } = useClerk();
+  const { signOut, openUserProfile } = useClerk();
   const { user, isGuest, loading } = useAuth();
   const [isPending, startTransition] = useTransition();
+  const tPause = useTranslations("pause");
+  const { pause } = usePause();
+  const todayISO = useLocalTodayISO();
+  const signOutWarned = useRef(false);
 
   const [displayName, setDisplayName] = useState("");
-  const [timezone, setTimezone] = useState("Asia/Dhaka");
-  const [locationLabel, setLocationLabel] = useState("ঢাকা, বাংলাদেশ");
-  const [latitude, setLatitude] = useState("23.8103");
-  const [longitude, setLongitude] = useState("90.4125");
-  // Save stays off until the real profile has loaded: the fields above are placeholders until then (#8).
+  // Save stays off until the real profile has loaded: the name above is empty until then (#8).
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,15 +54,19 @@ export function AccountScreen() {
       }
       setProfileLoaded(true);
       setDisplayName(res.data.displayName);
-      setTimezone(res.data.timezone);
-      setLocationLabel(res.data.locationLabel);
-      setLatitude(String(res.data.latitude));
-      setLongitude(String(res.data.longitude));
     });
   }, [isGuest, loading, t]);
 
   const handleLogout = () => {
     startTransition(async () => {
+      // The pause is known to this device only. It ends here, or the account's prayer reminders would stay off with
+      // nothing left to bring them back. Not saved (offline): say so once; a second tap signs out anyway.
+      if (pause.paused) writePause(togglePause(pause, todayISO));
+      if (!(await syncPausedReminders(false)) && !signOutWarned.current) {
+        signOutWarned.current = true;
+        setError(tPause("signOutFailed"));
+        return;
+      }
       await clearPersonalDeviceData();
       await signOut({ redirectUrl: "/" });
     });
@@ -67,25 +75,12 @@ export function AccountScreen() {
   const saveProfile = () => {
     if (isGuest) return;
 
-    const lat = Number.parseFloat(latitude);
-    const lng = Number.parseFloat(longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      setError(t("invalidCoordinates"));
-      return;
-    }
-
     setError(null);
     setStatus(null);
 
     startTransition(async () => {
-      const res = await updateUserProfileAction({
-        displayName: displayName.trim(),
-        timezone: timezone.trim(),
-        locationLabel: locationLabel.trim(),
-        latitude: lat,
-        longitude: lng,
-      });
-
+      // The name alone: the place is set in Location & prayer times and must not be sent back from here.
+      const res = await updateUserProfileAction({ displayName: displayName.trim() });
       if (!res.ok) {
         setError(t("genericError"));
         return;
@@ -108,21 +103,19 @@ export function AccountScreen() {
     );
   }
 
-  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder = label) => (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="rp-small text-rp-ink">
-        {label}
-      </Label>
-      <Input id={id} value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} className={fieldClass} />
-    </div>
-  );
-
   return (
     <>
       <StatusNote error={error} status={status} />
       <ul className={GROUP}>
         <li className={cn(DIVIDER, ROW, "hover:bg-transparent")}>
           <span className="min-w-0 flex-1 truncate text-rp-muted">{user?.email}</span>
+        </li>
+        <li className={DIVIDER}>
+          <button type="button" onClick={() => openUserProfile()} className={ROW}>
+            <KeyRound size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
+            <span className="min-w-0 flex-1">{t("signInAndSecurity")}</span>
+            <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
+          </button>
         </li>
         <li className={DIVIDER}>
           <FocusSafeButton type="button" onClick={handleLogout} disabled={isPending} className={cn(ROW, "text-destructive")}>
@@ -137,12 +130,11 @@ export function AccountScreen() {
           {t("profileSettings")}
         </h2>
         <div className="space-y-4 rounded-rp-md bg-rp-surface p-4">
-          {field("display-name", t("displayName"), displayName, setDisplayName)}
-          {field("timezone", t("timezone"), timezone, setTimezone, t("timezonePlaceholder"))}
-          {field("location", t("location"), locationLabel, setLocationLabel)}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {field("latitude", t("latitude"), latitude, setLatitude, t("latitudePlaceholder"))}
-            {field("longitude", t("longitude"), longitude, setLongitude, t("longitudePlaceholder"))}
+          <div className="space-y-1.5">
+            <Label htmlFor="display-name" className="rp-small text-rp-ink">
+              {t("displayName")}
+            </Label>
+            <Input id="display-name" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={fieldClass} />
           </div>
           <Button onClick={saveProfile} disabled={isPending || !profileLoaded}>
             {tCommon("save")}

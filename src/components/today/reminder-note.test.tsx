@@ -22,7 +22,7 @@ afterEach(() => {
 it("signed in, allowed but not subscribed: says notifications are off, until this browser is subscribed", async () => {
   vi.stubGlobal("Notification", { permission: "granted" });
   render(<ReminderNote />);
-  expect((await screen.findByTestId("reminder-note")).textContent).toContain("pushOffTitle");
+  expect((await screen.findByTestId("reminder-note")).textContent).toContain("pushOffShort");
   push.hasPushSubscription.mockResolvedValue(true);
   act(() => void window.dispatchEvent(new Event(PERMISSION_EVENT)));
   await waitFor(() => expect(screen.queryByTestId("reminder-note")).toBeNull());
@@ -31,5 +31,5 @@ it("signed in, allowed but not subscribed: says notifications are off, until thi
 it("signed in and not allowed: says notifications are off at once", () => {
   vi.stubGlobal("Notification", { permission: "default" });
   render(<ReminderNote />);
-  expect(screen.getByTestId("reminder-note").textContent).toContain("pushOffTitle");
+  expect(screen.getByTestId("reminder-note").textContent).toContain("pushOffShort");
 });

@@ -11,9 +11,9 @@ const m = vi.hoisted(() => ({
 vi.mock("@clerk/tanstack-react-start", () => ({ useUser: () => ({ user: m.user }) }));
 vi.mock("@/actions/account", () => ({ setNewsletterAction: m.set }));
 vi.mock("@/lib/account-wall", () => ({ accountRequired: () => import.meta.env.VITE_ACCOUNT_REQUIRED === "true" }));
-import { NewsletterCard, NewsletterRow } from "./newsletter";
+import { NewsletterRow } from "./newsletter";
 
-const show = () => render(<WithIntl locale="en"><NewsletterCard /><NewsletterRow /></WithIntl>);
+const show = () => render(<WithIntl locale="en"><NewsletterRow /></WithIntl>);
 beforeEach(() => {
   vi.stubEnv("VITE_ACCOUNT_REQUIRED", "true");
   m.user.publicMetadata = {};
@@ -28,28 +28,26 @@ afterEach(() => {
 it("shows nothing while accounts are optional", () => {
   vi.stubEnv("VITE_ACCOUNT_REQUIRED", "");
   show();
-  expect(screen.queryByTestId("newsletter-card")).toBeNull();
   expect(screen.queryByRole("switch")).toBeNull();
 });
 
-it("starts off, asks once, and saves only what was tapped", async () => {
+it("starts off and saves only what was tapped", async () => {
   show();
   expect(screen.getByRole("switch", { name: "Newsletter" })).not.toBeChecked();
   expect(m.set).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Yes, send it" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Newsletter" }));
   await waitFor(() => expect(m.user.reload).toHaveBeenCalled());
   expect(m.set).toHaveBeenCalledExactlyOnceWith(true);
   cleanup();
   m.user.publicMetadata = { newsletter: { optedIn: true } };
   show();
-  expect(screen.queryByTestId("newsletter-card")).toBeNull();
   fireEvent.click(screen.getByRole("switch", { name: "Newsletter" }));
   await waitFor(() => expect(m.set).toHaveBeenLastCalledWith(false));
 });
 
 it("says so when saving failed", async () => {
   m.set.mockResolvedValue({ ok: false, error: "request_failed" });
-  render(<WithIntl locale="en"><NewsletterCard /></WithIntl>);
-  fireEvent.click(screen.getByRole("button", { name: "No, thanks" }));
+  render(<WithIntl locale="en"><NewsletterRow /></WithIntl>);
+  fireEvent.click(screen.getByRole("switch", { name: "Newsletter" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("wasn't saved");
 });

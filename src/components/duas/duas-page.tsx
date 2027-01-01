@@ -25,7 +25,7 @@ const CATEGORY_ICONS: Record<DuaCategory, ComponentType<IconProps>> = {
 
 const TILE =
   // h-full via flex: a two-line label ("সেহরি ও নিয়ত" at 360 px) made one card taller than its row.
-  "flex min-h-[96px] flex-1 flex-col items-center justify-center gap-1.5 rounded-rp-md bg-rp-surface px-2 py-3 text-center text-rp-ink shadow-rp-soft outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring";
+  "flex min-h-[96px] flex-1 flex-col items-center justify-center gap-1.5 rounded-rp-md border border-rp-input bg-rp-surface px-2 py-3 text-center text-rp-ink shadow-rp-soft outline-none transition-colors hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring";
 
 /**
  * /duas: the app's sourced Ramadan duas by moment (সেহরি ও নিয়ত, ইফতার, শেষ দশক) and, once a scholar has approved them,
@@ -75,8 +75,8 @@ export function DuasPage({ quranDuas = [], dailyDuas = [] }: DuasPageProps) {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <DuasTabs current="/duas" intro={t("intro")} />
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <DuasTabs current="/duas" />
 
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-0 flex-[1_1_220px]">

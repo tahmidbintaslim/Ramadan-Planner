@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -15,7 +15,7 @@ import type { TimingData } from "@/types/database";
 import type { RamadanStatus } from "@/lib/ramadan-date";
 import { TIMINGS, TZ, WithIntl, at } from "@/components/prayer/test-utils";
 import { HomeOverview, districtOf, hijriLabelOf, isEidOf, ramadanDayOf, type HomeOverviewProps } from "./home-overview";
-import { FEATURE_TILES, PlanPreview, SupportCard, phaseCardKind } from "./home-sections";
+import { PlanPreview, SupportCard, phaseCardKind } from "./home-sections";
 import { SADAQAH_DISMISSED_KEY, parseDismissedAt, useSadaqahDismissal } from "./sadaqah-dismissal";
 import type { PlanPreviewRow, PlanPreviewState } from "./home-sections";
 
@@ -212,15 +212,13 @@ describe("HomeOverview phase card", () => {
 
 describe("HomeOverview core", () => {
 
-  it("renders the hero, pair and prayer list with the source line and Hijri date", async () => {
+  it("renders the hero, pair and prayer list without a source line for verified times", async () => {
     await renderHome("13:00");
     expect(screen.getByRole("region", { name: "নামাজের সময় ও কাউন্টডাউন" })).toBeInTheDocument();
-    expect(screen.getByTestId("hero-source")).toHaveTextContent("উৎস: AlAdhan · করাচি · হানাফি আসর");
-    expect(screen.getByTestId("hero-source")).not.toHaveTextContent("নমুনা");
-    // The large title's subtitle carries the place, the date and the Hijri date (regular).
+    expect(screen.queryByTestId("hero-source")).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "আজ" })).toBeInTheDocument();
-    // 1 March 2027 is 16 Falgun 1433 in Bangladesh's calendar.
-    expect(screen.getByTestId("today-subtitle")).toHaveTextContent(/১৬ ফাল্গুন ১৪৩৩ · ২২ রমজান ১৪৪৮$/);
+    // The place and the dates are in the header, once.
+    expect(screen.queryByTestId("today-subtitle")).toBeNull();
     expect(screen.getByTestId("pair-iftar")).toHaveTextContent("৬:০৫");
     expect(document.querySelectorAll("li[data-prayer]")).toHaveLength(5);
   });
@@ -322,18 +320,7 @@ describe("sadaqah dismissal storage", () => {
   });
 });
 
-describe("feature tiles", () => {
-  it("link to Quran, Duas, Tasbih and Zakat under the companions header", async () => {
-    await renderHome("13:00");
-    const section = screen.getByRole("region", { name: "আরও যা কাজে লাগবে" });
-    const links = within(section).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/quran", "/duas", "/tasbih", "/zakat"]);
-    expect(links.map((a) => a.textContent)).toEqual(["কুরআন", "দোয়া", "তাসবিহ", "যাকাত ও ফিতরা"]);
-    expect(FEATURE_TILES).toHaveLength(4);
-  });
-});
-
-describe("today's plan preview (a small link; tracking lives on /plan)", () => {
+describe("today's plan preview", () => {
   const rows = [
     row("a", "কুরআন পড়ুন", true, "dhuhrToIftar"),
     row("b", "তারাবি", false, "afterIftar"),
@@ -341,13 +328,45 @@ describe("today's plan preview (a small link; tracking lives on /plan)", () => {
     row("d", "ফজর", true, "sehriToDhuhr"),
   ];
 
-  it("is one link to /plan with the /plan count and the next open deed, no checkboxes", async () => {
+  it("links to /plan, shows the /plan count and the next open deeds", async () => {
     await renderInRouter(<PlanPreview state={planState(rows)} />);
     const section = screen.getByTestId("plan-preview");
     expect(within(section).getByRole("heading")).toHaveTextContent("আজকের আমল · ২/৪");
-    expect(within(section).queryAllByRole("checkbox")).toHaveLength(0);
     expect(within(section).getByRole("link", { name: "সব দেখুন: আজকের আমল" })).toHaveAttribute("href", "/plan");
-    expect(screen.getByTestId("plan-preview-next")).toHaveTextContent("এরপর: সেহরি খান");
+    // Open deeds only, in the day's order; each circle ticks its deed here.
+    expect(within(section).getAllByRole("checkbox").map((c) => c.textContent)).toEqual(["সেহরি খান", "তারাবি"]);
+  });
+
+  it("a tick saves through the plan and stays in view, so it can be taken back", async () => {
+    const toggleRow = vi.fn();
+    const Ticking = () => {
+      const [list, setList] = useState(rows);
+      return (
+        <PlanPreview
+          state={planState(list, {
+            toggleRow: (r, done) => {
+              toggleRow(r.id, done);
+              setList((l) => l.map((x) => (x.id === r.id ? { ...x, done } : x)));
+            },
+          })}
+        />
+      );
+    };
+    await renderInRouter(<Ticking />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "সেহরি খান" }));
+    expect(toggleRow).toHaveBeenCalledWith("c", true);
+    expect(screen.getByRole("checkbox", { name: "সেহরি খান" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "সেহরি খান" }));
+    expect(toggleRow).toHaveBeenLastCalledWith("c", false);
+  });
+
+  it("lists at most three, and says so when every deed is done", async () => {
+    const open = ["a", "b", "c", "d"].map((id) => row(id, id, false, "sehriToDhuhr"));
+    await renderInRouter(<PlanPreview state={planState(open)} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    cleanup();
+    await renderInRouter(<PlanPreview state={planState(open.map((r) => ({ ...r, done: true })))} />);
+    expect(screen.getByTestId("plan-preview-next")).toHaveTextContent("আলহামদুলিল্লাহ, আজকের সব আমল শেষ হয়েছে");
   });
 
   it("an empty plan shows no ০/০ count and invites a choice", async () => {

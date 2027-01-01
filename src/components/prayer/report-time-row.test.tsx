@@ -1,24 +1,20 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { WithIntl } from "./test-utils";
 
-vi.mock("@/components/layout/app-header", () => ({ useDistrictLabel: () => "সিলেট" }));
-vi.mock("@/components/shared/link", () => ({ Link: (p: React.ComponentProps<"a">) => <a {...p} /> }));
-import { ReportTimeLink } from "./report-time-link";
+import { ReportTimeRow } from "./report-time-row";
 
 afterEach(cleanup);
 
-describe("ReportTimeLink", () => {
+describe("ReportTimeRow", () => {
   it("renders a plain mailto (same on server and client), and fills place, date and source on tap", () => {
     render(
       <WithIntl>
-        <ReportTimeLink source="AlAdhan · করাচি" />
+        <ReportTimeRow place="সিলেট" source={() => "AlAdhan · করাচি"} />
       </WithIntl>,
     );
-    // The person's own fix comes first.
-    expect(screen.getByTestId("adjust-time")).toHaveAttribute("href", "/settings/prayer-times");
     const link = screen.getByTestId("report-time");
     expect(link).toHaveTextContent("সময় ভুল? জানান");
     expect(link.getAttribute("href")).toBe("mailto:contact@tahmid.space");

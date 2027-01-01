@@ -365,7 +365,7 @@ export function SupportPage({
             href="https://hugeicons.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-6 items-center font-semibold text-rp-accent underline-offset-4 hover:underline"
+            className="relative font-semibold text-rp-accent underline underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-3.5"
           >
             Hugeicons
             <span className="sr-only"> ({t("opensNewTab")})</span>

@@ -1,5 +1,4 @@
-import { useLocale, useTranslations } from "@/i18n/use-intl";
-import { useCalcSource } from "@/components/prayer/use-calc-source";
+import { useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
 import { PrayerHero } from "@/components/prayer/prayer-hero";
 import { SehriIftarPair } from "@/components/prayer/sehri-iftar-pair";
@@ -15,13 +14,11 @@ import {
   todayISOInZone,
   type PhaseTimings,
 } from "@/lib/prayer-phase";
-import { banglaDate } from "@/lib/bangla-date";
 import { MoonNotice } from "@/components/shared/moon-notice";
-import { moonToday } from "@/lib/moon";
 import { DailyAyahCard } from "./daily-ayah-card";
 import { featureOn } from "@/config/features";
 import { ReminderNote } from "./reminder-note";
-import { FeatureTiles, PhaseCard, PlanPreview, SupportCard, phaseCardKind, type PlanPreviewState } from "./home-sections";
+import { PhaseCard, PlanPreview, SupportCard, phaseCardKind, type PlanPreviewState } from "./home-sections";
 
 /** Ramadan day (1-30) from the Ramadan status, or null outside Ramadan. */
 export function ramadanDayOf(status: RamadanStatus | null | undefined): number | null {
@@ -63,8 +60,6 @@ export interface HomeOverviewProps {
   tomorrowTimings?: Pick<PhaseTimings, "fajr" | "maghrib" | "sehriEnd"> | null;
   /** Timings came from the offline cache rather than a fresh answer. */
   cached: boolean;
-  /** The district chosen at onboarding; wins over the API's location label. */
-  districtLabel?: string;
   ramadan: RamadanStatus | null;
   now: Date;
   initialNow?: Date;
@@ -79,12 +74,12 @@ export interface HomeOverviewProps {
 }
 
 /**
- * The Today overview (v4, Figma page 10).
- * Compact / medium (one column, DOM order): next-prayer card, Sehri/Iftar pair, today's prayers with the source
- * line, then the one contextual card (niyyah / iftar dua, else the day's ayah), today's amal, companions, support.
+ * The Today overview (v4, Figma page 17).
+ * Compact / medium (one column, DOM order): next-prayer card, Sehri/Iftar pair, today's prayers (with a
+ * source line only when the times are unverified), then the one contextual card (niyyah / iftar dua, else the day's ayah), today's amal, support. Duas, Tasbih and Zakat are under More.
  * All five prayers clear the tab bar at 390x844.
  * Regular (>=835px): the large title with the place, date and Hijri date, then two columns: left = card, pair and
- * prayers; right = today's amal and the ayah (or phase card), companions, support. The column wrappers are
+ * prayers; right = today's amal and the ayah (or phase card), support. The column wrappers are
  * `display: contents` below 835px and `order` restores the compact sequence there.
  */
 export function HomeOverview({
@@ -93,7 +88,6 @@ export function HomeOverview({
   phaseTimings,
   tomorrowTimings,
   cached,
-  districtLabel,
   ramadan,
   now,
   initialNow,
@@ -106,10 +100,8 @@ export function HomeOverview({
   onRetry,
 }: HomeOverviewProps) {
   const t = useTranslations("home");
-  const calcSource = useCalcSource();
   const tToday = useTranslations("today");
   const tPrayer = useTranslations("prayer");
-  const locale = useLocale();
   const ramadanDay = ramadanDayOf(ramadan);
   const inRamadan = ramadanDay !== null;
   const phase = phaseTimings ? getPrayerPhase(now, phaseTimings).phase : null;
@@ -124,36 +116,21 @@ export function HomeOverview({
     shouldShowSadaqah(now, phaseTimings, { ramadanDay, isEid: isEidOf(ramadan), dismissedAt: sadaqahDismissedAt });
 
   const timeZone = timings?.timezone ?? "Asia/Dhaka";
-  const knownSource = !cached && timings?.source;
-  const source = knownSource
-    ? (calcSource(timings.calc, timings.source, timings.official, timings.adjusted) ?? t(timings.source === "islamicapi" ? "sourceIslamicApi" : "sourceAladhan"))
-    : t("sourceUnverified");
-  const sourceLine = knownSource ? tPrayer("source", { source }) : tPrayer("sampleSource", { source });
-  const place = districtLabel ?? (timings ? districtOf(timings.location) : undefined);
-  const tMoon = useTranslations("moon");
+  // Where the times come from is in Settings; here only a copy that could not be checked is marked.
+  const sourceLine = cached || !timings?.source ? tPrayer("sampleSource", { source: t("sourceUnverified") }) : undefined;
   const todayISO = todayISOInZone(now, timeZone);
-  const hijriDate = timings ? hijriLabelOf(timings, locale, (v) => t("hijri", v)) : undefined;
-  const hijri = hijriDate && timings?.moon && moonToday(timings.moon, todayISO).expected ? tMoon("expectedDate", { date: hijriDate }) : hijriDate;
-  // The Bangla calendar's date, in Bangla only.
-  const bangla = isBnLocale(locale) ? banglaDate(todayISO) : undefined;
-  const subtitle = [place, longDateOf(now, timeZone, locale), bangla, hijri].filter(Boolean).join(" · ");
   // Times not here yet (and no error): every late section keeps its slot.
   const loading = !(timings && phaseTimings) && status !== "error";
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 min-[1000px]:max-w-none">
-      {/* Large Title (regular); below 835px the header carries the place and date, so the title is read only. */}
-      <div className="sr-only min-[1000px]:not-sr-only min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-1">
-        <h1 className="rp-large-title text-rp-ink">{tToday("title")}</h1>
-        <p className="rp-small text-rp-muted" data-testid="today-subtitle" suppressHydrationWarning>
-          {subtitle}
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-8 min-[1000px]:max-w-none">
+      {/* Large Title (regular); the header carries the place and dates, and below 1000px the title is read only. */}
+      <h1 className="rp-large-title sr-only text-rp-ink min-[1000px]:not-sr-only">{tToday("title")}</h1>
       <MoonNotice moon={ramadan?.moon ?? timings?.moon} todayISO={todayISO} />
       {/* Two columns from 1000 px: beside the sidebar, an 835-999 px window (landscape phones, small tablets) left
           ~580 px for both columns and cut the prayer names and tiles. */}
-      <div className="flex flex-col gap-6 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-6">
-        <div className="contents min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-6">
+      <div className="flex flex-col gap-8 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-6">
+        <div className="contents min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-8">
           {timings && phaseTimings ? (
             <div className="order-1 flex flex-col gap-4">
               <PrayerHero timings={phaseTimings} timeZone={timeZone} ramadan={fastAhead} now={frozenNow} initialNow={initialNow} />
@@ -183,12 +160,13 @@ export function HomeOverview({
             </div>
           )}
           {loading ? (
-            // The prayer list's loaded height (five rows and the source line; taller rows at regular).
-            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[302px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[342px]" />
+            // The prayer list's loaded height (one short row; five rows at regular).
+            <div aria-hidden="true" data-testid="prayers-skeleton" className="order-2 h-[113px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:h-[318px]" />
           ) : null}
           {phaseTimings ? (
             <PrayerList
               className="order-2"
+              compact
               timings={phaseTimings}
               timeZone={timeZone}
               reminders={reminders}
@@ -209,14 +187,13 @@ export function HomeOverview({
               <DailyAyahCard className="order-3 min-[1000px]:order-2" ramadanDay={ramadanDay} />
             ) : null
           ) : loading && featureOn("dailyContent") ? (
-            // The ayah card's height (title and the fallback ayah), in its own slot: the plan preview and tiles stay put.
+            // The ayah card's height (title and the fallback ayah), in its own slot: the plan preview stays put.
             <div aria-hidden="true" data-testid="ayah-skeleton" className="order-3 h-[208px] rounded-rp-md bg-rp-surface motion-safe:animate-pulse min-[1000px]:order-2" />
           ) : null}
           <PlanPreview className="order-4 min-[1000px]:order-1" state={plan} />
-          <FeatureTiles className="order-5 min-[1000px]:order-3" />
           {showSupport ? (
             <SupportCard
-              className="order-6 min-[1000px]:order-4"
+              className="order-5 min-[1000px]:order-3"
               lastTen={ramadanDay !== null && ramadanDay >= LAST_TEN_FROM_DAY}
               onDismiss={onDismissSadaqah}
             />

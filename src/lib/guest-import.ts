@@ -1,6 +1,7 @@
 // What someone kept as a guest, added to their account when they sign in and say yes (GuestImportCard). It uses the
 // same server functions as the screens. Each part leaves the device only after the account has it, so a lost connection
 // costs nothing and a second try goes on from there. What the account has stays: gaps are filled, journal texts joined.
+import { movePausedReminder } from "@/lib/pause-reminders";
 import {
   createPlanTaskAction,
   createPrayerGoalAction,
@@ -165,10 +166,15 @@ async function importReminders(): Promise<boolean> {
   if (mine.length === 0) return true;
   const theirs = await listReminderRulesAction();
   if (!theirs.ok) return false;
-  for (const { type, label, offsetMinutes, channels, enabled } of mine) {
-    if (theirs.data.some((x) => x.type === type && x.offsetMinutes === offsetMinutes && x.label === label)) continue;
+  for (const { id, type, label, offsetMinutes, channels, enabled } of mine) {
+    const same = theirs.data.find((x) => x.type === type && x.offsetMinutes === offsetMinutes && x.label === label);
+    if (same) {
+      movePausedReminder(id, same.id);
+      continue;
+    }
     const res = await createReminderRuleAction({ type, label, offsetMinutes, channels, enabled });
     if (!res.ok) return false;
+    movePausedReminder(id, res.data.id);
   }
   clearList(GUEST_REMINDER_RULES_KEY);
   return true;

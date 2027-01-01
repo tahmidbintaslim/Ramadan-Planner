@@ -1,6 +1,5 @@
 "use client";
 
-import { ReportTimeLink } from "@/components/prayer/report-time-link";
 import { track } from "@/lib/track";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useClockWhen } from "@/components/prayer/use-prayer-phase";
@@ -24,6 +23,7 @@ import { ShareCardButton } from "@/components/prayer/share-card-button";
 import { MoonNotice } from "@/components/shared/moon-notice";
 import { moonOfMonth, moonToday } from "@/lib/moon";
 import { usePlaceSeed } from "@/lib/place-seed";
+import { ReportTimeRow } from "@/components/prayer/report-time-row";
 import { usePlaceSaved } from "@/hooks/use-place-saved";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { useClockFormat } from "@/hooks/use-clock-format";
@@ -154,15 +154,14 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
   }
 
   return (
-    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-4 min-[1000px]:max-w-none print:max-w-none print:text-black">
+    <div data-timetable-print className="mx-auto w-full max-w-2xl space-y-6 min-[1000px]:max-w-none print:max-w-none print:text-black">
       <div className="space-y-1">
-        <h1 className="rp-large-title text-rp-ink print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
+        <h1 className="rp-h1 text-rp-ink min-[1000px]:rp-large-title print:text-black">{district ? t("districtTitle", { district: placeLabel!, year: digits(days[0]?.gregorianDate.slice(-4) ?? "", locale) }) : t("title")}</h1>
         {timetable && range ? (
           <p className="rp-small text-rp-muted print:text-black" data-testid="timetable-caption">
             {t(moonSettled ? "captionConfirmed" : "caption", { location: placeLabel ?? timetable.location, range: formatRange(range, locale) })}
           </p>
         ) : null}
-        {timetable && !duringRamadan ? <p className="rp-small text-rp-muted print:hidden">{t("nextRamadan")}</p> : null}
         <p className="hidden rp-small print:block">{timetable ? t("printHeading", { year: digits(timetable.hijriYear, locale) }) : null}</p>
       </div>
       <MoonNotice moon={moon} todayISO={todayISO} />
@@ -191,7 +190,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
           <div className="min-w-0 space-y-4">
             {/* HIG segmented control (Figma page 12, D4): the visible label is the short name, the accessible name the
                 full one (it starts with the visible text). */}
-            <div role="group" aria-label={t("decades")} className="relative grid min-h-12 grid-cols-3 rounded-rp-input bg-rp-accent-tint p-0.5 print:hidden">
+            <div role="group" aria-label={t("decades")} className="relative grid min-h-[50px] grid-cols-3 rounded-rp-input border border-rp-input bg-rp-accent-tint p-0.5 print:hidden">
               <SegmentThumb index={activeDecade} count={DECADES.length} />
               {DECADES.map((d, i) => (
                 <button
@@ -214,7 +213,7 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
             <Card className="gap-0 overflow-hidden rounded-rp-lg py-0 print:rounded-none print:shadow-none">
               <div
                 aria-hidden="true"
-                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-4 py-2 text-rp-muted print:text-black")}
+                className={cn(TIMETABLE_GRID, "rp-caption grid gap-x-2 border-b min-[360px]:gap-x-3 border-rp-rule px-3 min-[360px]:px-4 py-2 text-rp-muted print:text-black")}
               >
                 <span>{t("rozaShort")}</span>
                 <span>{t("date")}</span>
@@ -239,13 +238,11 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
               ))}
             </Card>
 
-            <p className="rp-caption rp-measure text-rp-muted print:max-w-none print:text-black">
-              {t("tableNote")}{" "}
-              {t(moonSettled ? "sourceConfirmed" : "source", { source })}
-              {calculated.length > 0 ? <> {t("calculatedNote", { dates: calculated.join(", ") })}</> : null}
-              <span className="print:hidden"> · </span>
-              <ReportTimeLink source={source} />
-            </p>
+            {calculated.length > 0 ? (
+              <p className="rp-caption rp-measure text-rp-muted print:max-w-none print:text-black">{t("calculatedNote", { dates: calculated.join(", ") })}</p>
+            ) : null}
+            {/* On paper there is no Settings page to look it up. */}
+            <p className="hidden rp-caption print:block">{t(moonSettled ? "sourceConfirmed" : "source", { source })}</p>
           </div>
 
           <aside aria-label={card?.title} className="min-w-0 space-y-4 min-[1000px]:sticky min-[1000px]:top-8 print:hidden">
@@ -268,13 +265,14 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
               </Card>
             ) : null}
 
-            <div className="flex flex-wrap gap-3 print:hidden">
+            <div className="flex flex-wrap gap-2 print:hidden [&>button]:grow [&>button]:px-2.5">
               <ShareCardButton card={card ?? null} path={path} />
               <Button variant="soft" onClick={share}>
                 <ShareIcon />
                 {t("share")}
               </Button>
-              <Button variant="outline" onClick={() => window.print()}>
+              {/* Nobody prints from a phone, and there it took a row of its own. */}
+              <Button variant="outline" onClick={() => window.print()} className="max-[639px]:hidden">
                 <PrintIcon />
                 {t("print")}
               </Button>
@@ -289,6 +287,12 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
                 {t("allDistricts")}
               </Link>
             </div>
+            {/* A district's public page: its reader may never open the app's Settings, where this row is. */}
+            {district ? (
+              <div className="overflow-hidden rounded-rp-md bg-rp-surface print:hidden">
+                <ReportTimeRow place={placeLabel!} source={() => source} />
+              </div>
+            ) : null}
           </aside>
         </div>
       ) : null}

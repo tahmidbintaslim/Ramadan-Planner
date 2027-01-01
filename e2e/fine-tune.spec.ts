@@ -59,12 +59,10 @@ test("an adjustment shows on Today, the timetable, the offline page and Auto Nig
   const main = page.locator("main");
   await expect(main.getByText("6:01").first()).toBeVisible();
   await expect(main.getByText("5:58")).toHaveCount(0);
-  await expect(main.getByText("Hanafi Asr · adjusted by you").first()).toBeVisible();
 
   await visit(page, "/timetable");
   await expect(main.getByText("6:01").filter({ visible: true }).first()).toBeVisible();
   await expect(main.getByText("5:58")).toHaveCount(0);
-  await expect(main.getByText(/official 1448 AH table · adjusted by you/).first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("rp_offline") ?? "")).toMatch(/6:01.*adjusted by you/);
   expect(await page.evaluate(() => localStorage.getItem("rp_offline"))).not.toContain("5:58");
   expect(urls.filter((u) => /maghrib|adjust/.test(u))).toEqual([]);

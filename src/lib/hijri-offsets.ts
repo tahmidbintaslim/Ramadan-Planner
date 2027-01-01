@@ -134,11 +134,6 @@ export function getHijriOffsetForCoordinates(
   return HIJRI_TIMEZONE_OFFSETS.DEFAULT;
 }
 
-export function getHijriAdjustmentParams(offset: number): string {
-  if (offset === 0) return "";
-  return `&calendarMethod=MATHEMATICAL&adjustment=${offset}`;
-}
-
 // A small timezone -> country mapping for common timezones we care about.
 // This helps when the API caller provides only a tz string (e.g. Asia/Bangkok).
 const TIMEZONE_TO_COUNTRY: Record<string, string> = {

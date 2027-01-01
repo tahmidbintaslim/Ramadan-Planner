@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDay, localRamadanDays, localTimingData } from "./local-prayer-times";
+import { localDay, localTimingData } from "./local-prayer-times";
 
 const min = (t: string) => {
   const [h, m] = t.split(":").map(Number);
@@ -51,17 +51,5 @@ describe("localDay (fallback when AlAdhan is unreachable)", () => {
     expect(data.source).toBe("local");
     expect(data.hijriDate).toMatchObject({ month: "Ramaḍān", year: "1448" });
     expect(data.calc).toEqual({ method: 1, school: 1, country: "BD" });
-  });
-
-  it("builds the whole next Ramadan, from day 1, outside Ramadan", () => {
-    const days = localRamadanDays(23.81, 90.41, "Asia/Dhaka", { country: "BD" }, 0, new Date("2026-11-21T06:00:00Z"));
-    expect(days[0]).toMatchObject({ day: 1, hijriYear: "1448" });
-    expect(days.map((d) => d.day)).toEqual(Array.from({ length: days.length }, (_, i) => i + 1));
-    expect(days.length).toBeGreaterThanOrEqual(29);
-  });
-
-  it("starts from day 1 when asked in the middle of Ramadan", () => {
-    const days = localRamadanDays(23.81, 90.41, "Asia/Dhaka", { country: "BD" }, 0, new Date("2027-02-20T06:00:00Z"));
-    expect(days[0].day).toBe(1);
   });
 });

@@ -12,7 +12,7 @@ const getDistrictTimetableFn = createServerFn({ method: "GET" })
     const district = districtById(id);
     if (!district) return null;
     const { fetchRamadanTimetable } = await import("@/lib/ramadan-timetable");
-    return fetchRamadanTimetable(district.lat, district.lng, "", BD_TIME_ZONE, district.en, { country: "BD" });
+    return fetchRamadanTimetable(district.lat, district.lng, BD_TIME_ZONE, district.en, { country: "BD" });
   });
 
 export async function getDistrictTimetable(id: string): Promise<RamadanTimetable | null> {

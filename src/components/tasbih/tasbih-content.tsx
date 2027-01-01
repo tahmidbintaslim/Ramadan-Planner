@@ -44,7 +44,6 @@ function readTasbihState(key: string): TasbihState {
 }
 
 export function TasbihContent() {
-  const tLanding = useTranslations("landing");
   const tTasbih = useTranslations("tasbih");
   const locale = useLocale();
   // The local day (live): at local midnight the counter switches to the new day's entry.
@@ -139,8 +138,8 @@ export function TasbihContent() {
   const round = Math.floor((reached ? count - 1 : count) / target) + 1;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <DuasTabs current="/tasbih" intro={tLanding("featureTasbihDesc")} />
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <DuasTabs current="/tasbih" />
 
       {/* Target presets above the counter (Figma page 12, D8). */}
       <div role="group" aria-label={tTasbih("targetTitle")} className="flex flex-wrap gap-2">

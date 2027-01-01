@@ -1,5 +1,5 @@
-import { useState, type ComponentType } from "react";
-import { Circle, CircleCheck } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { SectionHeader } from "@/components/design/section-header";
@@ -9,16 +9,13 @@ import {
   DuaIcon,
   HeartIcon,
   PlanIcon,
-  QuranIcon,
-  TasbihIcon,
-  ZakatIcon,
-  type IconProps,
 } from "@/components/icons/islamic-icons";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { IFTAR_WINDOW_MS, type PhaseTimings, type PrayerPhase } from "@/lib/prayer-phase";
 import { cn } from "@/lib/utils";
-import { featureOn, isHiddenPath } from "@/config/features";
+import { featureOn } from "@/config/features";
 import { DuaCard } from "@/components/duas/dua-card";
+import { ChecklistCards } from "@/components/plan/checklist";
 import { planDisplayOrder, type PlanWindow } from "@/components/plan/plan-logic";
 
 // ── Phase card: Sehri niyyah / Iftar dua ──────────────
@@ -53,48 +50,8 @@ export function PhaseCard({ kind, className }: { kind: PhaseCardKind; className?
   );
 }
 
-// ── Feature tiles ─────────────────────────────────────
-
-// Only features that are on (src/config/features.ts) get a tile.
-type FeatureTile = {
-  key: "tileQuran" | "tileDuas" | "tileTasbih" | "tileZakat";
-  href: string;
-  Icon: ComponentType<IconProps>;
-};
-export const FEATURE_TILES: ReadonlyArray<FeatureTile> = ([
-  { key: "tileQuran", href: "/quran", Icon: QuranIcon },
-  { key: "tileDuas", href: "/duas", Icon: DuaIcon },
-  { key: "tileTasbih", href: "/tasbih", Icon: TasbihIcon },
-  { key: "tileZakat", href: "/zakat", Icon: ZakatIcon },
-] as FeatureTile[]).filter((tile) => !isHiddenPath(tile.href));
-
-export function FeatureTiles({ className }: { className?: string }) {
-  const t = useTranslations("home");
-  return (
-    <section aria-labelledby="home-companions" className={cn("flex flex-col gap-3", className)}>
-      <SectionHeader title={<span id="home-companions">{t("companions")}</span>} />
-      <ul className="grid grid-cols-4 gap-3">
-        {FEATURE_TILES.map(({ key, href, Icon }) => (
-          <li key={key}>
-            <Link
-              href={href}
-              className="flex h-full min-h-[100px] flex-col items-center justify-center gap-2 rounded-rp-md bg-rp-surface px-1 py-4 text-rp-ink transition-colors outline-none hover:bg-rp-accent-tint/60 focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              <span className="flex size-11 items-center justify-center rounded-rp-full bg-rp-accent-tint text-rp-accent">
-                <Icon size={24} />
-              </span>
-              <span className="rp-caption text-center">{t(key)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 // ── Today's plan preview ──────────────────────────────
 
-export const PLAN_PREVIEW_COUNT = 3;
 export const PLAN_HREF = "/plan";
 
 export interface PlanPreviewRow {
@@ -119,35 +76,30 @@ export interface PlanPreviewState {
   error?: boolean;
 }
 
-/** How many of the day's deeds the Home lists (Figma: five). */
-export const PLAN_PREVIEW_ROWS = 5;
+/** How many open deeds the Home lists; the rest are one tap away. */
+export const PLAN_PREVIEW_ROWS = 3;
 
 /**
  * Today's plan on the Home (v4 "আজকের আমল"): the section header (title with the same count as /plan, and one
- * "See all" link to /plan), then up to five of the day's deeds as an inset-grouped list that shows their state
- * (circle-check done, circle open). Never the checklist itself: ticking and tracking live on /plan only.
+ * "See all" link to /plan), then the next three open deeds, ticked here or on /plan: the same saves and counts.
  */
 export function PlanPreview({ state, className }: { state: PlanPreviewState; className?: string }) {
   const t = useTranslations("home");
-  const tToday = useTranslations("today");
   const tPrayer = useTranslations("prayer");
   const locale = useLocale();
-  const ordered = planDisplayOrder(state.rows);
-  const next = ordered.find((row) => !row.done);
+  const ordered = state.ready ? planDisplayOrder(state.rows) : [];
+  // The deeds open when the list arrived: a tick stays in view (and can be taken back) until the next visit.
+  const rowSet = ordered.map((row) => row.id).join();
+  const [picked, setPicked] = useState({ rowSet: "", ids: [] as string[] });
+  if (picked.rowSet !== rowSet) {
+    setPicked({ rowSet, ids: ordered.filter((row) => !row.done).slice(0, PLAN_PREVIEW_ROWS).map((row) => row.id) });
+  }
+  const shown = ordered.filter((row) => picked.ids.includes(row.id));
   // No count for an empty or failed list ("০/০" reads as a score of nothing).
   const showCount = state.ready && state.total > 0;
-  // A no-break space holds the line before the list is known.
-  const nextText = !state.ready
-    ? " "
-    : next
-      ? t("planNext", { title: next.title })
-      : state.rows.length > 0
-        ? t("planAllDone")
-        : t("planEmpty");
-  const shown = state.ready ? ordered.slice(0, PLAN_PREVIEW_ROWS) : [];
 
   return (
-    <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-2", className)}>
+    <section aria-labelledby="home-plan" data-testid="plan-preview" className={cn("flex flex-col gap-3", className)}>
       <SectionHeader
         title={
           <span id="home-plan">
@@ -160,38 +112,26 @@ export function PlanPreview({ state, className }: { state: PlanPreviewState; cla
         action={
           <Link href={PLAN_HREF} aria-label={t("planAllLabel")}>
             {tPrayer("seeAll")}
+            <ChevronRight size={18} strokeWidth={LUCIDE_STROKE} aria-hidden />
           </Link>
         }
       />
-      <ul className="flex flex-col overflow-hidden rounded-rp-md bg-rp-surface">
-        {shown.map((row) => {
-          const Icon = row.done ? CircleCheck : Circle;
-          return (
-            <li
-              key={row.id}
-              className="relative flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-ink after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden"
-            >
-              <Icon size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className={cn("shrink-0", row.done ? "text-rp-icon" : "text-rp-muted")} />
-              <span className="rp-row min-w-0 flex-1">{row.title}</span>
-              <span className="sr-only">{tToday(row.done ? "statusDone" : "statusPending")}</span>
-            </li>
-          );
-        })}
-        {shown.length === 0 ? (
-          <li className="flex min-h-[52px] items-center gap-4 px-4 py-3 text-rp-muted">
-            {/* Before the list is known the row only holds its place. */}
-            {state.ready ? <PlanIcon size={24} className="shrink-0 text-rp-icon" /> : null}
-            <span className="rp-row min-w-0 flex-1" data-testid="plan-preview-next">
-              {nextText}
-            </span>
-          </li>
-        ) : null}
-      </ul>
       {shown.length > 0 ? (
-        <p className="rp-caption px-4 text-rp-muted" data-testid="plan-preview-next">
-          {nextText}
+        <ChecklistCards
+          labelledBy="home-plan"
+          items={shown}
+          pending={state.pending}
+          onToggle={({ id }, done) => state.toggleRow(shown.find((row) => row.id === id)!, done)}
+        />
+      ) : (
+        <p className="flex min-h-[52px] items-center gap-4 rounded-rp-md bg-rp-surface px-4 py-3 text-rp-muted">
+          {/* Before the list is known the row only holds its place (a no-break space holds the line). */}
+          {state.ready ? <PlanIcon size={24} className="shrink-0 text-rp-icon" /> : null}
+          <span className="rp-row min-w-0 flex-1" data-testid="plan-preview-next">
+            {!state.ready ? "\u00a0" : state.rows.length > 0 ? t("planAllDone") : t("planEmpty")}
+          </span>
         </p>
-      ) : null}
+      )}
       {state.error ? (
         <p role="alert" data-testid="plan-preview-error" className="rp-small rounded-rp-md bg-rp-surface px-4 py-3 text-rp-ink">
           {t("planError")}

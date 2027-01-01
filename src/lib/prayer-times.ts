@@ -7,7 +7,7 @@ import { hijriDateOf, localTimingData } from "./local-prayer-times";
 import { loadMoonDecisions } from "./moon-decisions";
 import { MOON_COUNTRY, hijriOn, moonMonth, shiftDecisions } from "./moon";
 import { officialTimes } from "./official-times";
-import { getHijriAdjustmentParams, hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
+import { hijriOffsetWithAdjust, resolveCountryCode } from "./hijri-offsets";
 
 // AlAdhan API response types
 interface AlAdhanTiming {
@@ -61,7 +61,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 function cacheKey(lat: number, lng: number, date: string, timezone: string, upstream: string): string {
     // Round to 2 decimal places for sensible cache hits. The timezone is part of the key: the upstream answers
     // in that zone's wall-clock times, so the same coordinates asked with another tz must not share an entry.
-    // So are the method, school, tune and Hijri adjustment (`upstream`).
+    // So are the method, school and tune (`upstream`); the Hijri date is set afterwards (`moonOf`).
     return `${lat.toFixed(2)},${lng.toFixed(2)},${date},${timezone},${upstream}`;
 }
 
@@ -108,13 +108,12 @@ export async function fetchPrayerTimes(
     };
 }
 
-/** Bangladesh: the Hijri date as the founder's moon decisions put it (the same as AlAdhan's without one). */
+/** The Hijri date as every other screen counts it, not AlAdhan's; in Bangladesh as the founder's moon decisions put it. */
 async function moonOf(country: string | undefined, dateISO: string, hijriAdjust = 0): Promise<Partial<TimingData>> {
-    if (country !== MOON_COUNTRY) return {};
-    const decisions = shiftDecisions(await loadMoonDecisions(country), hijriAdjust);
+    const decisions = country === MOON_COUNTRY ? shiftDecisions(await loadMoonDecisions(country), hijriAdjust) : undefined;
     const adjustment = hijriOffsetWithAdjust(country, hijriAdjust);
     const { day, month, year } = hijriOn(dateISO, adjustment, decisions);
-    const moon = moonMonth(dateISO, adjustment, decisions);
+    const moon = decisions && moonMonth(dateISO, adjustment, decisions);
     return { hijriDate: hijriDateOf({ day: String(day).padStart(2, "0"), month, year: String(year) }), ...(moon ? { moon } : {}) };
 }
 
@@ -128,13 +127,12 @@ async function fetchCalculatedTimes(
     country: string | undefined,
 ): Promise<TimingData> {
     const methodParams = aladhanParams({ ...calc, country });
-    const adjustmentParams = getHijriAdjustmentParams(hijriOffsetWithAdjust(country, calc.hijriAdjust));
-    const key = cacheKey(latitude, longitude, date, timezone, methodParams + adjustmentParams);
+    const key = cacheKey(latitude, longitude, date, timezone, methodParams);
     const cached = getFromCache(key);
     // The times are shared, the label is the caller's own: it can be an address someone typed.
     if (cached) return { ...cached, location: locationLabel };
 
-    const url = `${ALADHAN_BASE}/${date}?latitude=${latitude}&longitude=${longitude}&${methodParams}&timezonestring=${encodeURIComponent(timezone)}${adjustmentParams}`;
+    const url = `${ALADHAN_BASE}/${date}?latitude=${latitude}&longitude=${longitude}&${methodParams}&timezonestring=${encodeURIComponent(timezone)}`;
     let json: AlAdhanResponse;
     try {
         const res = await cachedFetch(url, 86400); // cached 24h

@@ -679,14 +679,8 @@ export async function updateUserProfileImpl(
     return { ok: false, error: "invalid_input" };
   }
 
-  // latitude/longitude arrive rounded to 2 decimals (updateProfileSchema).
-  const fields = {
-    displayName: parsed.data.displayName,
-    timezone: parsed.data.timezone,
-    latitude: parsed.data.latitude,
-    longitude: parsed.data.longitude,
-    locationLabel: parsed.data.locationLabel,
-  };
+  // latitude/longitude arrive rounded to 2 decimals (updateProfileSchema); a field that was not sent keeps its value.
+  const fields = parsed.data;
   try {
     const row = await prisma.userProfile.upsert({
       where: { id: userId },

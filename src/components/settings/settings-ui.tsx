@@ -29,7 +29,8 @@ export function SettingsRow({
     <li className={DIVIDER}>
       <Link href={href} onClick={onClick} className={cn(ROW, "py-2")}>
         <Icon size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
-        <span className="min-w-0 flex-1">{label}</span>
+        {/* Never narrower than its longest word: the value gives way instead. */}
+        <span className="min-w-min flex-1">{label}</span>
         {value ? <span className="rp-callout max-w-[45%] truncate text-end text-rp-muted">{value}</span> : null}
         <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
       </Link>
@@ -48,7 +49,7 @@ export function SettingsScreen({ title, children }: { title: string; children: R
   const t = useTranslations("settings");
   const router = useRouter();
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-8">
       <div>
         <Link
           href="/settings"

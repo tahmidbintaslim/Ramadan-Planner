@@ -7,6 +7,7 @@ import { Input, fieldClass } from "@/components/ui/input";
 import { localizeAsciiDigits, toAsciiDigits } from "@/lib/locale-number";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { useGuestData } from "@/hooks/use-guest-data";
 import { useLocalDayKey, useLocalTodayISO } from "@/hooks/use-local-day";
@@ -227,6 +228,9 @@ export function QuranTracker({ day }: { day: number }) {
     setDirty(true);
   };
 
+  // "Continue from here" only helps when today's entry is somewhere else.
+  const sameAsLast = lastRead !== null && (["para", "surah", "ayah", "pages"] as const).every((k) => (lastRead[k] ?? "") === data[k].trim());
+
   const activeSummary = data.surah.trim().length > 0
     ? `${t("surah")} ${data.surah}${data.ayah ? ` • ${t("ayah")} ${localizeAsciiDigits(data.ayah, locale)}` : ""}`
     : data.para
@@ -239,7 +243,8 @@ export function QuranTracker({ day }: { day: number }) {
         <CardHeader className="gap-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="rp-h2 text-rp-ink">{tToday("quranTracker")}</h2>
-            {!isGuest && (
+            {/* Never "all saved" over an entry that is not loaded or not saved. */}
+            {!isGuest && !locked && !saveFailed && (
               <Badge variant="outline" aria-live="polite">
                 {saveState === "saving"
                   ? t("saveStatusSaving")
@@ -263,7 +268,7 @@ export function QuranTracker({ day }: { day: number }) {
               <Progress value={paraProgress} aria-label={t("progress")} />
             </div>
           </div>
-          {lastRead ? (
+          {lastRead && !locked && !sameAsLast ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-rp-md border border-dashed border-rp-rule p-4">
               <div className="space-y-0.5">
                 <p className="rp-caption text-rp-muted">{t("lastReadTitle")}</p>
@@ -285,24 +290,26 @@ export function QuranTracker({ day }: { day: number }) {
               <Label htmlFor="para" className="rp-small text-rp-ink">
                 {t("para")}
               </Label>
-              <Input
-                disabled={locked}
-                id="para"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={`${num(1)}-${num(30)}`}
-                value={num(data.para)}
-                onChange={(e) => updateField("para", e.target.value)}
-                className={fieldClass}
-              />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  disabled={locked}
+                  id="para"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={`${num(1)}-${num(30)}`}
+                  value={num(data.para)}
+                  onChange={(e) => updateField("para", e.target.value)}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
+                />
                 <Button
                   type="button"
                   variant="soft"
+                  className="w-12 shrink-0 px-0"
+                  aria-label={`+${num(1)} ${t("para")}`}
                   onClick={() => incrementNumberField("para", 1)}
                   disabled={locked}
                 >
-                  +{num(1)} {t("para")}
+                  +{num(1)}
                 </Button>
               </div>
             </div>
@@ -323,24 +330,26 @@ export function QuranTracker({ day }: { day: number }) {
               <Label htmlFor="ayah" className="rp-small text-rp-ink">
                 {t("ayah")}
               </Label>
-              <Input
-                disabled={locked}
-                id="ayah"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={t("ayah")}
-                value={num(data.ayah)}
-                onChange={(e) => updateField("ayah", e.target.value)}
-                className={fieldClass}
-              />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  disabled={locked}
+                  id="ayah"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t("ayah")}
+                  value={num(data.ayah)}
+                  onChange={(e) => updateField("ayah", e.target.value)}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
+                />
                 <Button
                   type="button"
                   variant="soft"
+                  className="w-12 shrink-0 px-0"
+                  aria-label={`+${num(1)} ${t("ayah")}`}
                   onClick={() => incrementNumberField("ayah", 1)}
                   disabled={locked}
                 >
-                  +{num(1)} {t("ayah")}
+                  +{num(1)}
                 </Button>
               </div>
             </div>
@@ -348,24 +357,26 @@ export function QuranTracker({ day }: { day: number }) {
               <Label htmlFor="pages" className="rp-small text-rp-ink">
                 {t("page")}
               </Label>
-              <Input
-                disabled={locked}
-                id="pages"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={t("page")}
-                value={num(data.pages)}
-                onChange={(e) => updateField("pages", e.target.value)}
-                className={fieldClass}
-              />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  disabled={locked}
+                  id="pages"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t("page")}
+                  value={num(data.pages)}
+                  onChange={(e) => updateField("pages", e.target.value)}
+                  className={cn(fieldClass, "min-w-0 flex-1 max-[379px]:px-2")}
+                />
                 <Button
                   type="button"
                   variant="soft"
+                  className="w-12 shrink-0 px-0"
+                  aria-label={`+${num(1)} ${t("page")}`}
                   onClick={() => incrementNumberField("pages", 1)}
                   disabled={locked}
                 >
-                  +{num(1)} {t("page")}
+                  +{num(1)}
                 </Button>
               </div>
             </div>

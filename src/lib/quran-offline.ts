@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import quranFont from "@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2?url";
 import type { SurahDetail } from "@/lib/quran";
 import { ayahsOf, indexAyahs, type AyahIndex } from "@/lib/quran-search";
+import { QURAN_OFFLINE_KEY } from "@/lib/sign-out-cleanup";
 import { hasAllTranslations, textOnly } from "@/lib/quran-text";
 
 /** Not "ramadan-planner-…": the service worker deletes those with every new version. Bump when the text changes. */
@@ -107,20 +108,34 @@ async function fetchSurahText(surah: number, signal: AbortSignal): Promise<Respo
       return await load();
     } catch (error) {
       if (signal.aborted) throw error;
-      await new Promise((resolve) => setTimeout(resolve, wait));
+      await new Promise((resolve) => {
+        setTimeout(resolve, wait);
+        signal.addEventListener("abort", resolve, { once: true });
+      });
     }
   }
   return load();
 }
 
+/** Keeps the whole Quran here from now on: the reader asked for it. */
+export function downloadQuran(): Promise<void> {
+  setQuranWanted(true);
+  return fetchMissing();
+}
+
 /** Downloads the surahs that are not here yet, so an interrupted download goes on where it stopped. */
-export async function downloadQuran(): Promise<void> {
+async function fetchMissing(): Promise<void> {
   if (controller || !supported()) return;
   const own = new AbortController();
   controller = own;
   set({ running: true, failed: false });
   let failed = false;
-  try {
+  const fail = (error: unknown) => {
+    failed ||= !own.signal.aborted;
+    // A full device would fail again on every visit.
+    if ((error as Error)?.name === "QuotaExceededError") setQuranWanted(false);
+  };
+  const run = async () => {
     // Asks the browser not to clear this copy when space runs low; a "no" changes nothing here.
     navigator.storage?.persist?.().catch(() => {});
     const cache = await caches.open(QURAN_CACHE);
@@ -138,28 +153,61 @@ export async function downloadQuran(): Promise<void> {
       Array.from({ length: PARALLEL }, async () => {
         try {
           for (let n = queue.shift(); n !== undefined && !own.signal.aborted; n = queue.shift()) {
-            await cache.put(surahTextUrl(n), await fetchSurahText(n, own.signal));
+            const text = await fetchSurahText(n, own.signal);
+            if (declined()) return own.abort(); // cancelled or removed in another tab
+            await cache.put(surahTextUrl(n), text);
             set({ saved: (state.saved ?? 0) + 1 });
           }
-        } catch {
-          failed ||= !own.signal.aborted;
+        } catch (error) {
+          fail(error);
           own.abort();
         }
       }),
     );
     await refresh(cache);
-  } catch {
-    failed = !own.signal.aborted;
+  };
+  try {
+    // One tab at a time; the next one finds the files already here.
+    await (navigator.locks ? navigator.locks.request("rp-quran-download", { signal: own.signal }, run) : run());
+  } catch (error) {
+    fail(error);
   }
   controller = null;
   set({ running: false, failed });
 }
 
-export const cancelQuranDownload = () => controller?.abort();
+export function cancelQuranDownload(): void {
+  setQuranWanted(false);
+  controller?.abort();
+}
+
+const declined = () => {
+  try {
+    return localStorage.getItem(QURAN_OFFLINE_KEY) === "no";
+  } catch {
+    return false;
+  }
+};
+
+export function setQuranWanted(wanted: boolean): void {
+  try {
+    localStorage.setItem(QURAN_OFFLINE_KEY, wanted ? "yes" : "no");
+  } catch {
+    // Storage blocked: the files could not be kept either.
+  }
+}
+
+/** Starts or goes on with the download that was asked for (onboarding, an app closed halfway, back online). */
+export async function resumeQuranDownload(): Promise<void> {
+  if (!supported() || controller) return;
+  const have = await caches.open(QURAN_CACHE).then(savedNumbers, () => null);
+  if (have && have.size < SURAH_COUNT && !declined()) await fetchMissing();
+}
 
 /** Removes every saved surah, the ones kept by opening them included. */
 export async function deleteSavedQuran(): Promise<void> {
   try {
+    setQuranWanted(false);
     await caches.delete(QURAN_CACHE);
     set({ saved: 0, failed: false });
   } catch {

@@ -167,8 +167,8 @@ export function AccessibilityControls({ className }: { className?: string }) {
               className={cn(
                 "flex min-h-12 flex-col items-center justify-center gap-1 rounded-rp-input px-2 py-2 transition-colors",
                 mounted && theme === option.value
-                  ? "bg-rp-live text-rp-on-live"
-                  : "bg-rp-accent-tint text-rp-ink hover:text-rp-accent",
+                  ? "border border-rp-accent bg-rp-live text-rp-on-live"
+                  : "border border-rp-input bg-rp-accent-tint text-rp-ink hover:text-rp-accent",
               )}
               aria-label={option.label}
             >

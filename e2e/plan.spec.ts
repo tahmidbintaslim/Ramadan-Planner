@@ -123,7 +123,6 @@ test.describe("day plan (mobile)", () => {
 
     // Edit: rename and move a deed, then delete another.
     // Row actions (mouse device): shown on hover or keyboard focus. The touch swipe is tested below.
-    await expect(page.getByText("সারির ওপর মাউস রাখলে সম্পাদনা ও মুছে ফেলার অপশন আসে।")).toBeVisible();
     await page.getByRole("checkbox", { name: /^পরিবারের সাথে দোয়া/ }).hover();
     await page.getByRole("button", { name: "পরিবারের সাথে দোয়া সম্পাদনা করুন" }).click();
     await expect(sheet.getByRole("heading", { name: "আমল সম্পাদনা" })).toBeVisible();
@@ -253,10 +252,12 @@ test.describe("Home plan preview matches /plan", () => {
 
     await visit(page, "/today");
     await expect(preview.getByRole("heading", { level: 2 })).toHaveText("আজকের আমল · ১/৫");
-    // The Home only links to the plan (the next open deed); ticking happens on /plan.
-    await expect(preview.getByRole("checkbox")).toHaveCount(0);
-    await expect(preview.getByTestId("plan-preview-next")).toHaveText("এরপর: সকালের যিকির");
-    await expect(preview.getByRole("link")).toHaveAttribute("href", "/plan");
+    // The next three open deeds, ticked here or there.
+    await expect(preview.getByRole("checkbox")).toHaveCount(3);
+    await preview.getByRole("checkbox", { name: "সকালের যিকির" }).click();
+    await expect(preview.getByRole("heading", { level: 2 })).toHaveText("আজকের আমল · ২/৫");
+    await visit(page, "/plan");
+    await expect(page.getByRole("checkbox", { name: /সকালের যিকির/ })).toBeChecked();
     expect(appErrors()).toEqual([]);
   });
 });

@@ -127,7 +127,8 @@ left for after launch, because it needs sign-in tested by hand.
 ## Design
 
 Figma file `obgy329uiFD871GV1NbuF8` (https://www.figma.com/design/obgy329uiFD871GV1NbuF8) is the design source:
-research, foundations, screens (pages 04–05, 10–12), brand and logo (13–14) and the admin dashboard (15).
+the app's screens (17), the component system (12), homepage (11), brand and logo (13–14) and the admin dashboard (15).
+Everything under the page "Archive · old explorations" is kept for history only.
 
 - **Tokens:** variable collections "v4 · Color" (Light, Dark) and "v4 · Layout" match `src/styles/globals.css`; each
   variable that has a CSS counterpart carries it as WEB code syntax (`var(--rp-…)`). Text styles "v4/bn", "v4/en" and
@@ -135,6 +136,9 @@ research, foundations, screens (pages 04–05, 10–12), brand and logo (13–14
 - **Page "16 Handover · Design system = code"** shows every colour token in Light and Dark, the radii and the type
   ramp, all bound to those variables and styles. Checked against the code on 23 December 2026: values matched;
   `bg/inverse`, `text/on-inverse` and `state/done` were added to Figma.
+- **Page "17 App · clean journey (current)"** holds the phone screens, each in Bengali and English, Light and Dark. The
+  rules: 32 px between sections, 12 px under a heading, a visible edge on every control, no source or help lines unless
+  the reader must act on them. Change a screen there first, then in the code.
 - Change a token in both places.
 
 ## Working rules the project has followed

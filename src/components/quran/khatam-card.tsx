@@ -54,8 +54,8 @@ export function KhatamCard() {
                 aria-label={t("juz", { n: n(juz) })}
                 onClick={() => toggleJuz(juz, todayISO)}
                 className={cn(
-                  "min-h-11 rounded-rp-md text-[0.9375rem] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
-                  done ? "bg-rp-primary text-rp-on-primary" : "bg-rp-accent-tint text-rp-accent",
+                  "min-h-11 rounded-rp-md border text-[0.9375rem] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring",
+                  done ? "border-rp-primary bg-rp-primary text-rp-on-primary" : "border-rp-input bg-rp-accent-tint text-rp-accent",
                   juz === plan.next && "ring-2 ring-inset ring-rp-accent",
                 )}
               >

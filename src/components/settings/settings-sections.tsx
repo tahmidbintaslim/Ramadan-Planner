@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { Info, Mail, Sparkles } from "lucide-react";
+import { FileText, Info, Mail, Sparkles } from "lucide-react";
 import { version } from "../../../package.json";
 import { useLocaleSwitch } from "@/components/layout/shell-actions";
 import { AccessibilityControls } from "@/components/shared/accessibility-sidebar";
@@ -45,7 +45,6 @@ function TimeFormatScreen() {
   const t = useTranslations("settings");
   const [format, setFormat] = useClockFormat();
   return (
-    <div className="space-y-2">
       <ChoiceRows
         name="clock-format"
         label={t("clockFormat")}
@@ -53,8 +52,6 @@ function TimeFormatScreen() {
         options={CLOCK_FORMATS.map((f) => ({ value: f, label: t(f === "12h" ? "clockFormat12" : "clockFormat24") }))}
         onChange={setFormat}
       />
-      {format === "12h" ? <p className="rp-small rp-measure px-4 text-rp-muted">{t("clockFormatHint")}</p> : null}
-    </div>
   );
 }
 
@@ -71,6 +68,7 @@ function AboutScreen() {
       <ul className={GROUP}>
         <SettingsRow href="/features" icon={Sparkles} label={t("features")} />
         <SettingsRow href="/contact" icon={Mail} label={t("contact")} />
+        <SettingsRow href="/terms" icon={FileText} label={t("terms")} />
         <li className={cn(DIVIDER, ROW, "hover:bg-transparent")}>
           <Info size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
           <span className="min-w-0 flex-1">{t("version")}</span>

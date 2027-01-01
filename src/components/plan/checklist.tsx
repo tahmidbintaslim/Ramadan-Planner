@@ -157,7 +157,7 @@ function SwipeRow({
           className={cn(
             "flex",
             hover
-              ? "order-last opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none"
+              ? "absolute inset-y-0 right-0 z-10 bg-rp-surface opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none"
               : // Transparent until revealed: the red otherwise fringes the card's rounded corners.
                 cn("absolute inset-y-0 right-0", !open && drag === null && "opacity-0"),
           )}

@@ -34,9 +34,6 @@ async function run(request: Request): Promise<Response> {
   const lng = parseFloat(
     searchParams.get("lng") ?? String(TIMEZONE_DEFAULT_COORDS[timezone]?.longitude ?? DHAKA_DEFAULTS.longitude),
   );
-  // Hijri year is auto-detected by the timetable service now
-  const hijriYear = searchParams.get("year") ?? "";
-
   // Derive location label: prefer explicit `location`, then timezone-derived label, then Dhaka fallback
   const location =
     searchParams.get("location") ??
@@ -50,7 +47,7 @@ async function run(request: Request): Promise<Response> {
   if ("error" in parsed) return json({ error: parsed.error }, { status: 400 });
 
   try {
-    const timetable = await fetchRamadanTimetable(lat, lng, hijriYear, timezone, location, parsed.calc);
+    const timetable = await fetchRamadanTimetable(lat, lng, timezone, location, parsed.calc);
     const cacheControl = timetable.moon ? MOON_CACHE_CONTROL : timetable.source === "local" ? "public, max-age=60, s-maxage=300" : RAMADAN_TIMETABLE_CACHE_CONTROL;
     return json(timetable, { headers: { "Cache-Control": cacheControl } });
   } catch (error) {

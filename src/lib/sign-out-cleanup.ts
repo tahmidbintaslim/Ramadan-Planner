@@ -8,6 +8,8 @@ import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 
 /** Also read by public/offline-quran.html. */
 export const ARABIC_SIZE_KEY = "rp_quran_arabic_size";
+/** "yes": this device keeps the whole Quran to read offline (src/lib/quran-offline.ts); "no"; absent: not asked yet. */
+export const QURAN_OFFLINE_KEY = "rp_quran_offline";
 
 /**
  * Device settings that stay (place, clock, Arabic text size, cached public data); every other rp_* key is personal
@@ -21,6 +23,7 @@ const KEEP = new Set([
   DATA_CACHE_KEY,
   OFFLINE_SNAPSHOT_KEY,
   ARABIC_SIZE_KEY,
+  QURAN_OFFLINE_KEY,
 ]);
 
 export function personalStorageKeys(keys: string[]): string[] {

@@ -487,6 +487,10 @@ describe("user profile", () => {
     expect(args.where).toEqual({ id: USER });
     expect(args.create).toEqual({ id: USER, ...fields });
     expect(args.update).toEqual(fields);
+    // A name on its own leaves the place alone: an unset account must not turn into "Dhaka, chosen".
+    m.prisma.userProfile.upsert.mockResolvedValueOnce(row);
+    await updateUserProfileImpl(USER, { displayName: "Rafi" });
+    expect(m.prisma.userProfile.upsert.mock.calls[1][0].update).toEqual({ displayName: "Rafi" });
     await expect(updateUserProfileImpl(USER, { ...input, latitude: 91 })).resolves.toEqual({
       ok: false,
       error: "invalid_input",

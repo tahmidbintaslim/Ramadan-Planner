@@ -3,7 +3,7 @@
 import { track } from "@/lib/track";
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
-import { Bell, BellOff, Plus } from "lucide-react";
+import { Bell, BellOff, ChevronRight, Plus } from "lucide-react";
 import { requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
 import { Link } from "@/components/shared/link";
 import { hasPushSubscription, pushSupported, subscribeToPush } from "@/lib/push-subscribe";
@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
+import { REMINDERS_CHANGED_EVENT } from "@/lib/pause-reminders";
+import { usePause } from "@/hooks/use-pause";
 import {
   createReminderRuleAction,
   deleteReminderRuleAction,
@@ -42,7 +44,8 @@ const REMINDER_TYPES = [
   "custom",
 ] as const;
 
-type Draft = { rule: ReminderRuleDTO; isNew: boolean; offset: string };
+/** `offset` is the number of minutes as typed; `after` says on which side of the time. */
+type Draft = { rule: ReminderRuleDTO; isNew: boolean; offset: string; after: boolean };
 
 export function RemindersContent() {
   const t = useTranslations("reminders");
@@ -77,6 +80,8 @@ export function RemindersContent() {
       if (result === "ok") track("push_enabled");
       if (result === "error" || result === "missing-key") setError(t("genericError"));
     });
+  const tPause = useTranslations("pause");
+  const { pause, toggle: togglePaused, busy: pausing, remindersFailed } = usePause();
   const rules = isGuest ? guestRules : serverRules;
   const notifyTrackerUpdate = () => {
     if (typeof window !== "undefined") {
@@ -88,14 +93,18 @@ export function RemindersContent() {
     if (loading) return;
     if (isGuest) return;
 
-    startTransition(async () => {
-      const res = await listReminderRulesAction();
-      if (!res.ok) {
-        setError(t("genericError"));
-        return;
-      }
-      setServerRules(res.data);
-    });
+    const load = () =>
+      startTransition(async () => {
+        const res = await listReminderRulesAction();
+        if (!res.ok) {
+          setError(t("genericError"));
+          return;
+        }
+        setServerRules(res.data);
+      });
+    load();
+    window.addEventListener(REMINDERS_CHANGED_EVENT, load);
+    return () => window.removeEventListener(REMINDERS_CHANGED_EVENT, load);
   }, [isGuest, loading, t]);
 
   /** Create or update one rule (guest: on the device; signed in: on the server). */
@@ -134,12 +143,13 @@ export function RemindersContent() {
       setError(t("chooseChannel"));
       return;
     }
-    // Either digit set ("-১৫" or "-15"); an invalid draft is an error, never a silent default.
-    const offsetMinutes = parseOffsetMinutes(draft.offset);
-    if (offsetMinutes === null) {
+    // Either digit set ("১৫" or "15"); an invalid draft is an error, never a silent default.
+    const minutes = parseOffsetMinutes(draft.offset);
+    if (minutes === null || minutes < 0) {
       setError(t("offsetInvalid", { limit: num(OFFSET_LIMIT) }));
       return;
     }
+    const offsetMinutes = draft.after || minutes === 0 ? minutes : -minutes;
     if (draft.isNew) track("reminder_added");
     persist({ ...draft.rule, label: draft.rule.label.trim(), channels, offsetMinutes }, draft.isNew, () => setDraft(null));
   };
@@ -170,12 +180,13 @@ export function RemindersContent() {
     setDraft({
       rule: { id: crypto.randomUUID(), type: "fajr", label: "", offsetMinutes: -15, channels: ["push"], enabled: true },
       isNew: true,
-      offset: num(-15),
+      offset: num(15),
+      after: false,
     });
   };
   const openRule = (rule: ReminderRuleDTO) => {
     setError(null);
-    setDraft({ rule, isNew: false, offset: num(rule.offsetMinutes) });
+    setDraft({ rule, isNew: false, offset: num(Math.abs(rule.offsetMinutes)), after: rule.offsetMinutes > 0 });
   };
   const patchDraft = (patch: Partial<ReminderRuleDTO>) => setDraft((d) => (d ? { ...d, rule: { ...d.rule, ...patch } } : d));
 
@@ -250,7 +261,7 @@ export function RemindersContent() {
   const fid = (name: string) => (draft?.isNew ? `new-reminder-${name}` : `rule-${draft?.rule.id}-${name}`);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className="rp-large-title text-rp-ink">{tNav("remindersShort")}</h1>
 
       {/* Guests: browser notifications while the app is open (after permission); an account adds server push. */}
@@ -322,12 +333,15 @@ export function RemindersContent() {
                   <button
                     type="button"
                     onClick={() => openRule(rule)}
-                    className="flex min-h-[60px] min-w-0 flex-1 flex-col items-stretch justify-center px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
+                    className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-rp-accent-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus"
                   >
+                    <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn("rp-row truncate", rule.enabled ? "text-rp-ink" : "text-rp-muted")}>
                       {rule.label || typeLabel(rule.type)}
                     </span>
                     <span className="rp-small text-rp-muted">{ruleSummary(rule)}</span>
+                    </span>
+                    <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />
                   </button>
                   <Switch
                     checked={rule.enabled}
@@ -341,9 +355,18 @@ export function RemindersContent() {
                 </li>
               ))}
             </ul>
-            <p className="rp-small px-4 text-rp-muted">{t("rowHint")}</p>
           </>
         )}
+      </section>
+
+      {/* For anyone, and for any reason: the app neither asks nor stores why. */}
+      <section className="flex items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-pause">
+        <div className="min-w-0 flex-1">
+          <h2 id="reminder-pause" className="rp-row text-rp-ink">{tPause("remindersTitle")}</h2>
+          <p id="reminder-pause-body" className="rp-small rp-measure text-rp-muted">{tPause(pause.paused ? "remindersOn" : "remindersBody")}</p>
+          {remindersFailed ? <p role="alert" className="rp-small text-destructive">{tPause("remindersFailed")}</p> : null}
+        </div>
+        <Switch checked={pause.paused} onCheckedChange={togglePaused} disabled={pausing} aria-labelledby="reminder-pause" aria-describedby="reminder-pause-body" />
       </section>
 
       <ul className="overflow-hidden rounded-rp-md bg-rp-surface">
@@ -402,27 +425,37 @@ export function RemindersContent() {
                   <Label htmlFor={fid("offset")} className="rp-small text-rp-ink">
                     {t("offsetLabel")}
                   </Label>
-                  <div className="relative">
-                    <Input
-                      id={fid("offset")}
-                      inputMode="numeric"
-                      autoComplete="off"
-                      value={draft.offset}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="relative">
+                      <Input
+                        id={fid("offset")}
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={draft.offset}
+                        onChange={(e) => {
+                          const offset = e.target.value;
+                          setDraft((d) => (d ? { ...d, offset } : d));
+                        }}
+                        aria-invalid={!((parseOffsetMinutes(draft.offset) ?? -1) >= 0)}
+                        className={cn(fieldClass, "pe-20")}
+                      />
+                      <span aria-hidden="true" className="rp-small pointer-events-none absolute inset-y-0 end-4 flex items-center text-rp-muted">
+                        {t("minutesUnit")}
+                      </span>
+                    </div>
+                    <select
+                      aria-label={t("offsetSide")}
+                      value={draft.after ? "after" : "before"}
                       onChange={(e) => {
-                        const offset = e.target.value;
-                        setDraft((d) => (d ? { ...d, offset } : d));
+                        const after = e.target.value === "after";
+                        setDraft((d) => (d ? { ...d, after } : d));
                       }}
-                      aria-describedby={`${fid("offset")}-hint`}
-                      aria-invalid={parseOffsetMinutes(draft.offset) === null}
-                      className={cn(fieldClass, "pe-20")}
-                    />
-                    <span aria-hidden="true" className="rp-small pointer-events-none absolute inset-y-0 end-4 flex items-center text-rp-muted">
-                      {t("minutesUnit")}
-                    </span>
+                      className={selectClass}
+                    >
+                      <option value="before">{t("before")}</option>
+                      <option value="after">{t("after")}</option>
+                    </select>
                   </div>
-                  <p id={`${fid("offset")}-hint`} className="rp-caption text-rp-muted">
-                    {t("offsetHint", { example: num(-15), minutes: num(15) })}
-                  </p>
                 </div>
               </div>
               <fieldset className="space-y-2">

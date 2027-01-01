@@ -1,5 +1,6 @@
 "use client";
 
+import { usePausedRemindersSync } from "@/hooks/use-pause";
 import { useEffect } from "react";
 
 import { DesktopSidebar, SIDEBAR_WIDTH_CLASS } from "@/components/layout/desktop-sidebar";
@@ -8,6 +9,7 @@ import { OfflineSnapshot } from "@/components/layout/offline-snapshot";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { useTranslations } from "@/i18n/use-intl";
 import { prefetchAppData } from "@/lib/prefetch-app-data";
+import { QURAN_OFFLINE_KEY } from "@/lib/sign-out-cleanup";
 import { track } from "@/lib/track";
 import { useRouter } from "@tanstack/react-router";
 import { usePlaceNameLanguage } from "@/hooks/use-place-name-language";
@@ -17,6 +19,29 @@ import { useGuestLocalReminders } from "@/components/reminders/use-guest-local-r
  *  changes do not re-render the shell). */
 function GuestLocalReminders() {
   useGuestLocalReminders();
+  usePausedRemindersSync();
+  return null;
+}
+
+/** Renders nothing: downloads the whole Quran when this device was asked to keep it, and goes on after a break. */
+function OfflineQuran() {
+  useEffect(() => {
+    const go = () => {
+      try {
+        if (localStorage.getItem(QURAN_OFFLINE_KEY) !== "yes") return;
+      } catch {
+        return;
+      }
+      void import("@/lib/quran-offline").then((m) => m.resumeQuranDownload()).catch(() => {});
+    };
+    // After the screen's own requests.
+    const id = window.setTimeout(go, 3000);
+    window.addEventListener("online", go);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("online", go);
+    };
+  }, []);
   return null;
 }
 
@@ -76,6 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <PageViews />
       <PlaceNameLanguage />
       <OfflineSnapshot />
+      <OfflineQuran />
     </div>
   );
 }

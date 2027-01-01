@@ -187,12 +187,13 @@ export const updateReminderSchema = z.object({
   enabled: z.boolean(),
 });
 
+/** Only what is sent changes: saving a name never touches the place. */
 export const updateProfileSchema = z.object({
   displayName: z.string().trim().max(120),
   // A real IANA zone: the push dispatcher formats dates in it.
-  timezone: z.string().trim().refine(isValidTimeZone, "invalid time zone"),
-  locationLabel: z.string().trim().min(1).max(180),
+  timezone: z.string().trim().refine(isValidTimeZone, "invalid time zone").optional(),
+  locationLabel: z.string().trim().min(1).max(180).optional(),
   // Rounded to 2 decimals (about 1 km): enough for prayer times, and no precise position is stored.
-  latitude: z.number().min(-90).max(90).transform(coarse2),
-  longitude: z.number().min(-180).max(180).transform(coarse2),
+  latitude: z.number().min(-90).max(90).transform(coarse2).optional(),
+  longitude: z.number().min(-180).max(180).transform(coarse2).optional(),
 });

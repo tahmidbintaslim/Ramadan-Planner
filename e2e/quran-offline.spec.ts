@@ -159,13 +159,11 @@ test("the whole Quran downloads, stops on a failure, continues where it stopped,
   expect(saved).toBeGreaterThan(50);
   expect(saved).toBeLessThan(114);
 
-  // A reload in between: the rest only.
+  // A reload in between: it goes on by itself, with the rest only.
   api.opts.fail = undefined;
   api.asked.length = 0;
   await page.reload();
-  await expect(card).toContainText(`${saved} of 114 surahs saved`);
-  await card.getByRole("button", { name: "Download the rest" }).click();
-  await expect(card).toContainText("The whole Quran is on this device");
+  await expect(card).toContainText("The whole Quran is on this device", { timeout: 15_000 });
   expect(api.asked).toHaveLength(114 - saved);
   await expect(card.getByRole("button", { name: /Download/ })).toHaveCount(0);
 
@@ -192,4 +190,28 @@ test("a download can be cancelled", async ({ page, context }) => {
   const asked = api.asked.length;
   await page.waitForTimeout(500);
   expect(api.asked).toHaveLength(asked);
+});
+
+test.describe("the question in onboarding", () => {
+  test.use({ onboarded: false });
+
+  test("on by default: the whole Quran downloads after the first screen", async ({ page, context }) => {
+    await quranApi(context);
+    await visit(page, "/welcome");
+    await expect(page.getByRole("switch", { name: "Read the Quran offline?" })).toBeChecked();
+    await page.getByRole("button", { name: /Not now/ }).click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect.poll(() => savedCount(page), { timeout: 20_000 }).toBe(114);
+  });
+
+  test("switched off: nothing downloads", async ({ page, context }) => {
+    const api = await quranApi(context);
+    await visit(page, "/welcome");
+    await page.getByRole("switch", { name: "Read the Quran offline?" }).click();
+    await page.getByRole("button", { name: /Not now/ }).click();
+    await expect(page).toHaveURL(/\/today$/);
+    await page.waitForTimeout(4000); // the download would start after 3 s
+    expect(api.asked).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem("rp_quran_offline"))).toBe("no");
+  });
 });
