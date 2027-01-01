@@ -42,9 +42,9 @@ const makeMonth = (startISO: string, days: number): RamadanMonth => ({
   year: hijriYearForDate(shiftISO(startISO, 14)),
 });
 
-/** The nearest Ramadan on the calendar the app's dates use: this one, else forwards or backwards. */
-export function nearestRamadan(fromISO: string, adjustment: number, direction: 1 | -1): RamadanMonth {
-  const inRamadan = (iso: string) => hijriOn(iso, adjustment, []).month === 9;
+/** The nearest Ramadan on the calendar the app's dates use: this one, else forwards or backwards. `sighted`: the country's sightings are entered. */
+export function nearestRamadan(fromISO: string, adjustment: number, direction: 1 | -1, sighted = true): RamadanMonth {
+  const inRamadan = (iso: string) => hijriOn(iso, adjustment, sighted ? [] : undefined).month === 9;
   let iso = fromISO;
   while (!inRamadan(iso)) iso = shiftISO(iso, direction);
   let start = iso;
@@ -59,7 +59,7 @@ function adjustmentOf(status: Partial<RamadanStatus>, todayISO: string): number 
   const day = Number(status.hijriDay);
   return (
     [0, -1, 1, -2, 2, -3, 3, -4, 4].find((adj) => {
-      const h = hijriOn(todayISO, adj, []);
+      const h = hijriOn(todayISO, adj, status.decisions && []);
       return h.day === day && h.month === status.hijriMonth;
     }) ?? null
   );
@@ -85,7 +85,7 @@ export function ramadanSeason(
     const length = validLength(status.ramadanTotalDays)
       ? status.ramadanTotalDays
       : known !== null
-        ? nearestRamadan(todayISO, known, 1).days
+        ? nearestRamadan(todayISO, known, 1, !!status.decisions).days
         : 30;
     return { phase: "during", month: makeMonth(shiftISO(todayISO, 1 - day), Math.max(length, day)), day, daysLeft: null };
   }
@@ -95,18 +95,18 @@ export function ramadanSeason(
   const month =
     start && validLength(status.ramadanTotalDays)
       ? makeMonth(`${start[3]}-${start[2]}-${start[1]}`, status.ramadanTotalDays)
-      : nearestRamadan(todayISO, adj, after ? -1 : 1);
+      : nearestRamadan(todayISO, adj, after ? -1 : 1, !!status.decisions);
   if (after) return { phase: "after", month, day: null, daysLeft: null };
   return { phase: "before", month, day: null, daysLeft: Math.max(0, daysBetween(todayISO, month.startISO)) };
 }
 
 /** The Ramadan before `month`: as the moon decided it (`decisions`, moved by the person's own adjustment), else by the calendar. */
-export const previousRamadan = (month: RamadanMonth, decisions: readonly MoonDecision[] = []): RamadanMonth => {
-  const decided = decisions.find((d) => d.year === month.year - 1);
+export const previousRamadan = (month: RamadanMonth, decisions?: readonly MoonDecision[]): RamadanMonth => {
+  const decided = decisions?.find((d) => d.year === month.year - 1);
   if (decided) return makeMonth(decided.startISO, decided.days ?? 30);
   // Same offset as `month`: the one that puts its first day on 1 Ramadan.
   const adj = adjustmentOf({ hijriDay: "1", hijriMonth: 9 }, month.startISO) ?? 0;
-  return nearestRamadan(shiftISO(month.startISO, -40), adj, -1);
+  return nearestRamadan(shiftISO(month.startISO, -40), adj, -1, !!decisions);
 };
 
 /** The recap opens for the last three days (roza 27 or 28 on) and stays after Ramadan. */

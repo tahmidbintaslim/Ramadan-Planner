@@ -129,7 +129,7 @@ export function useRamadanSeason(): (RamadanSeason & { previous: RamadanMonth })
     if (!status) return null;
     const adjust = readHijriAdjust();
     const season = ramadanSeason(status, todayISO, placeOffset() + adjust);
-    return { ...season, previous: previousRamadan(season.month, shiftDecisions(status.decisions ?? [], adjust)) };
+    return { ...season, previous: previousRamadan(season.month, status.decisions && shiftDecisions(status.decisions, adjust)) };
   }, [status, todayISO]);
 }
 

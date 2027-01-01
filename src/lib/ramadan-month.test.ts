@@ -3,7 +3,7 @@ import { localRamadanStatus, type RamadanStatus } from "./ramadan-date";
 import { dateOfRoza, nearestRamadan, previousRamadan, ramadanSeason, recapOpen, rozaOfDate } from "./ramadan-month";
 
 // Bangladesh (-1): Ramadan 1448 is 9 February to 10 March 2027 (30 days).
-const at = (iso: string, adj = -1) => ramadanSeason(localRamadanStatus(iso, adj), iso, adj);
+const at = (iso: string, adj = -1) => ramadanSeason({ ...localRamadanStatus(iso, adj, []), decisions: [] }, iso, adj);
 
 describe("ramadanSeason", () => {
   it("before Ramadan: the month ahead and the days left", () => {
@@ -35,7 +35,7 @@ describe("ramadanSeason", () => {
   });
 
   it("uses the app's day number even when the source sends no dates or length", () => {
-    const official = { phase: "ramadan", currentDay: 12, ramadanTotalDays: null, hijriDay: "12", hijriMonth: 9 } as Partial<RamadanStatus>;
+    const official = { phase: "ramadan", currentDay: 12, ramadanTotalDays: null, hijriDay: "12", hijriMonth: 9, decisions: [] } as Partial<RamadanStatus>;
     expect(ramadanSeason(official, "2027-02-20", -1)).toMatchObject({ day: 12, month: { startISO: "2027-02-09", days: 30 } });
     // A 30th day on a month said to have 29: the day is real.
     expect(ramadanSeason({ ...official, currentDay: 30, ramadanTotalDays: 29 }, "2027-03-10", -1).month.days).toBe(30);

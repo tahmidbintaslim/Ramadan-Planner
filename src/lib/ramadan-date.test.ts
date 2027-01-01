@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRamadanStatus, localRamadanStatus } from "./ramadan-date";
+import { getRamadanStatus, localRamadanStatus, ramadanStatusFor } from "./ramadan-date";
 
 describe("getRamadanStatus", () => {
   afterEach(() => {
@@ -103,12 +103,13 @@ describe("when the source is down", () => {
       hijriDay: "14",
       hijriYear: "1448",
       ramadanTotalDays: 30,
+      decisions: [],
     });
   });
 
   it("knows the first and last day of Ramadan and the days around them", () => {
     const at = (iso: string) => {
-      const s = localRamadanStatus(iso, -1);
+      const s = localRamadanStatus(iso, -1, []);
       return [s.phase, s.currentDay, s.daysUntil, s.ramadanStartGregorian];
     };
     expect(at("2027-02-08")).toEqual(["pre-ramadan", null, 1, "09-02-2027"]);
@@ -116,6 +117,23 @@ describe("when the source is down", () => {
     expect(at("2027-03-10")).toEqual(["ramadan", 30, null, "09-02-2027"]);
     expect(at("2027-03-11")).toEqual(["post-ramadan", null, null, null]);
     expect(at("2026-06-20")[0]).toBe("pre-ramadan");
+  });
+});
+
+describe("abroad, where no sighting is recorded", () => {
+  it.each([["SA", 0], ["GB", 0]])("%s follows the Umm al-Qura calendar through Eid and Arafah", (country, offset) => {
+    const at = (iso: string) => {
+      const s = ramadanStatusFor(country, iso, offset, 0, []);
+      return [s.hijriDay, s.hijriMonth];
+    };
+    expect(at("2027-03-08")).toEqual(["29", 9]);
+    expect(at("2027-03-09")).toEqual(["1", 10]);
+    expect(at("2027-05-15")).toEqual(["9", 12]);
+    expect(ramadanStatusFor(country, "2027-02-10", offset, 0, []).ramadanTotalDays).toBe(29);
+  });
+
+  it("Bangladesh keeps its 30th day until the founder confirms the moon", () => {
+    expect(ramadanStatusFor("BD", "2027-03-10", -1, 0, [])).toMatchObject({ hijriDay: "30", hijriMonth: 9, ramadanTotalDays: 30 });
   });
 });
 

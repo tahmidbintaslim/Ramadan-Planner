@@ -19,6 +19,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Fine-tune each prayer time by up to 30 minutes for your own mosque; the source line says when times are adjusted.
 - Next-prayer countdown on Today; 12- or 24-hour clock with Bengali day periods.
 - Until the moon is sighted the app says that the first fast, and Eid, are expected; the confirmed dates then reach everyone within minutes.
+- Outside Bangladesh the Hijri date follows the Umm al-Qura calendar all year, the same on every screen.
 - The countdown to Ramadan and the Hijri date stay correct when the prayer-time source cannot be reached.
 
 ### Worship

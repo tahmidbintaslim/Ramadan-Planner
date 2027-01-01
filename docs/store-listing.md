@@ -71,7 +71,7 @@ today (see `/privacy`, `src/server/account-impl.ts`, `src/lib/track.ts`, `src/li
   - Location → *Approximate location* (rounded to about 1 km). Optional, stored only with an account.
   - Personal info → *Name*, *Email address*. Only with an account (sign-in).
   - App activity → *Other user-generated content* (planner, journal). Only with an account.
-  - App activity → *App interactions* (anonymous usage counts; also *Analytics*). Skipped under Do Not Track.
+  - App activity → *App interactions* (usage counts, linked to the account when signed in; also *Analytics*). Skipped under Do Not Track.
   - App info and performance → *Crash logs*, *Diagnostics* (Sentry error reports and page-load times; no name, email or
     cookies). Microsoft Clarity never runs in the apps, so there is nothing to declare for it.
 - **Ads:** No. **Target audience:** 13 and over. **Content rating:** answer the questionnaire as a reference/lifestyle

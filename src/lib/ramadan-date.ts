@@ -65,7 +65,7 @@ export interface RamadanStatus {
     ramadanTotalDays: number | null;
     /** Around Ramadan in Bangladesh: what is confirmed about its start and end (moonToday says what that means today). */
     moon?: MoonMonth;
-    /** The founder's decisions as stored, so a device without a network can go on counting with them. */
+    /** Bangladesh: the founder's decisions as stored (maybe none yet), so a device without a network can go on counting with them. */
     decisions?: MoonDecision[];
 }
 
@@ -111,18 +111,18 @@ export function ramadanStatusFor(
     return {
         ...localRamadanStatus(dateISO, adjustment, own),
         ...(moon ? { moon } : {}),
-        ...(decisions.length > 0 ? { decisions } : {}),
+        decisions,
     };
 }
 
 /** The status on the calendar moved by `adjustment`, with `decisions` (already moved by the person's own part of it). */
-export function localRamadanStatus(todayISO: string, adjustment: number, decisions: readonly MoonDecision[] = []): RamadanStatus {
+export function localRamadanStatus(todayISO: string, adjustment: number, decisions?: readonly MoonDecision[]): RamadanStatus {
     const { day, month, year } = hijriOn(todayISO, adjustment, decisions);
     const phase = month === 9 ? "ramadan" : month < 9 ? "pre-ramadan" : "post-ramadan";
     const { startISO, days } = ramadanOf(year, adjustment, decisions);
     const gregorian = (iso: string) => iso.split("-").reverse().join("-");
     // Afterwards the calendar tells the month again, unless a decision moved it.
-    const known = phase !== "post-ramadan" || decisions.some((d) => d.year === year);
+    const known = phase !== "post-ramadan" || !!decisions?.some((d) => d.year === year);
     return {
         phase,
         currentDay: month === 9 ? day : null,
