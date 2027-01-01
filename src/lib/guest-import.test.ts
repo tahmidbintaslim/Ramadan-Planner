@@ -98,6 +98,18 @@ describe("guest records at first sign-in", () => {
     expect(JSON.parse(localStorage.getItem("rp_plan_item_meta_v1")!).s).toEqual({ window: "iftar", doneOn: today });
   });
 
+  it("adds the khatam's days, offers them once and keeps the marks", async () => {
+    put("rp_quran_khatam", { 1: "2027-02-10", 2: "2027-02-10", 3: today, 4: "2027-01-05" });
+    expect(hasGuestRecords([month], today)).toBe(true);
+    expect(await importGuestRecords([month], today)).toBe(true);
+    expect(m.saveDailyLogAction.mock.calls.map(([x]) => [x.day, x.logDate, x.quran.para])).toEqual([
+      [2, "2027-02-10", "2"],
+      [4, today, "3"],
+    ]);
+    expect(hasGuestRecords([month], today)).toBe(false);
+    expect(JSON.parse(localStorage.getItem("rp_quran_khatam")!)[3]).toBe(today);
+  });
+
   it("outside Ramadan today's entry is saved as day 1, as the trackers do", async () => {
     put("rp_salah_2026-12-26", { fajr: true });
     await importGuestRecords([month], "2026-12-26");

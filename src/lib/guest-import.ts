@@ -16,12 +16,13 @@ import {
   type PlanTaskDTO,
   type PrayerGoalDTO,
 } from "@/actions/planner";
+import { claimKhatamDay, syncKhatamLog, unclaimedKhatamDates } from "@/components/quran/khatam-log";
 import { PLAN_ITEM_META_KEY, type ItemNotes } from "@/components/plan/plan-item-meta";
 import { EMPTY_DAY, readGuestDay, type DayRecord } from "@/lib/day-records";
 import { GUEST_PLAN_GOALS_KEY, GUEST_PLAN_TASKS_KEY } from "@/lib/guest-plan";
 import { GUEST_REMINDER_RULES_KEY, readGuestReminderRules } from "@/lib/guest-reminders";
 import { CHECKLIST_MAX_ITEMS, JOURNAL_MAX } from "@/lib/planner-limits";
-import { rozaOfDate, type RamadanMonth } from "@/lib/ramadan-month";
+import { logDayOfDate, type RamadanMonth } from "@/lib/ramadan-month";
 
 const DAY_KEY = /^rp_(?:salah|quran|amal|journal)_(\d{4}-\d{2}-\d{2})$/;
 const anyText = (o: Record<string, string>) => Object.values(o).some((v) => v.trim() !== "");
@@ -46,11 +47,15 @@ const hasContent = (r: DayRecord) =>
 function guestDays(months: RamadanMonth[], todayISO: string): { dateISO: string; day: number; record: DayRecord }[] {
   const dates = new Set(Object.keys(localStorage).flatMap((k) => DAY_KEY.exec(k)?.[1] ?? []));
   return [...dates].sort().flatMap((dateISO) => {
-    const day = months.map((m) => rozaOfDate(m, dateISO)).find((d) => d !== null) ?? (dateISO === todayISO ? 1 : null);
+    const day = logDayOfDate(months, dateISO, todayISO);
     const record = readGuestDay(dateISO);
     return day !== null && hasContent(record) ? [{ dateISO, day, record }] : [];
   });
 }
+
+/** The khatam's marks stay on the device; only the days are added. */
+const khatamDates = (months: RamadanMonth[], todayISO: string) =>
+  unclaimedKhatamDates().filter((dateISO) => logDayOfDate(months, dateISO, todayISO) !== null);
 
 export function hasGuestRecords(months: RamadanMonth[], todayISO: string): boolean {
   try {
@@ -58,7 +63,8 @@ export function hasGuestRecords(months: RamadanMonth[], todayISO: string): boole
       storedList(GUEST_PLAN_TASKS_KEY).length > 0 ||
       storedList(GUEST_PLAN_GOALS_KEY).length > 0 ||
       readGuestReminderRules().length > 0 ||
-      guestDays(months, todayISO).length > 0
+      guestDays(months, todayISO).length > 0 ||
+      khatamDates(months, todayISO).length > 0
     );
   } catch {
     return false; // storage blocked: nothing kept either
@@ -197,6 +203,8 @@ export function importGuestRecords(months: RamadanMonth[], todayISO: string): Pr
 async function importAll(months: RamadanMonth[], todayISO: string): Promise<boolean> {
   let all = true;
   for (const day of guestDays(months, todayISO)) all = (await importDay(day)) && all;
+  khatamDates(months, todayISO).forEach(claimKhatamDay);
+  all = (await syncKhatamLog(months, todayISO)) && all;
   for (const part of [importTasks, importGoals, importReminders]) all = (await part()) && all;
   return all;
 }

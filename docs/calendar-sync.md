@@ -2,9 +2,9 @@
 
 ## ICS Sync (Implemented)
 
-- Generate a private ICS link from Settings.
+- Generate a private ICS link on the Reminders page.
 - Feed URL format: `/api/calendar/ics/:secret`
-- Only the SHA-256 of the secret is stored (`calendar_links.ics_secret_hash`, migration `008_ics_secret_hash.sql`). The link is shown once, when generated; Settings then reports it as active. To see a link again, revoke it and generate a new one.
+- Only the SHA-256 of the secret is stored (`calendar_links.ics_secret_hash`, migration `008_ics_secret_hash.sql`). The link is shown once, when generated; the Reminders page then reports it as active. To see a link again, revoke it and generate a new one.
 - Legacy rows that still hold a plaintext `ics_secret` keep working: the feed matches the hash or the plaintext and rewrites the row to the hash on first use.
 - Revoke clears the secret, so new requests for the old link fail at once: responses are `Cache-Control: private, no-store` (never CDN-cached).
 
@@ -15,7 +15,7 @@ Routes:
 - `GET /api/calendar/google/connect`
 - `GET /api/calendar/google/callback`
 
-Settings actions:
+Reminders page actions:
 
 - Connect Google Calendar
 - Sync reminder events now

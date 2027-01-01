@@ -198,6 +198,7 @@ const CLERK_APPEARANCE = {
       ...EDGE,
       fontSize: "1rem",
       "&:focus": { boxShadow: "0 0 0 2px var(--rp-border-focus) !important" },
+      "&[aria-invalid=true]": { boxShadow: "0 0 0 2px var(--destructive) !important" },
     },
     formFieldInputShowPasswordButton: { minHeight: "2.75rem", minWidth: "2.75rem" },
     footerActionLink: { color: "var(--rp-text-accent)", paddingBlock: "0.75rem", whiteSpace: "nowrap" },

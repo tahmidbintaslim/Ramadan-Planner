@@ -13,7 +13,7 @@ Must include:
 - Cards: Ayah, Hadith, Dua (BN + Arabic; EN optional)
 - Trackers:
   - Salah grid: Fajr, Dhuhr, Asr, Maghrib, Isha, Taraweeh, Tahajjud
-  - Quran: Para/Surah/Ayah
+  - Quran: the 30-para khatam plan
   - Checklist: morning dhikr, evening dhikr, 70x istighfar, charity, good deeds
 - "Day task/challenge"
 - Journal: Reflection + "My Dua"

@@ -33,6 +33,10 @@ export function rozaOfDate(month: RamadanMonth, dateISO: string): number | null 
   return day >= 1 && day <= month.days ? day : null;
 }
 
+/** The day a date's log is kept under: its roza, or 1 for today outside Ramadan (as on the trackers). Null: no place for it. */
+export const logDayOfDate = (months: RamadanMonth[], dateISO: string, todayISO: string): number | null =>
+  months.map((m) => rozaOfDate(m, dateISO)).find((d) => d !== null) ?? (dateISO === todayISO ? 1 : null);
+
 /** The middle of the month: no moon-sighting offset can move it into another Hijri year or month. */
 export const midMonthISO = (month: RamadanMonth): string => shiftISO(month.startISO, 14);
 

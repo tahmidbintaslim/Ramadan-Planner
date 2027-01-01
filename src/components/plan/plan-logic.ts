@@ -271,11 +271,6 @@ export function bnOrdinal(n: number): string {
   return `${toBengaliDigits(n)}${suffix}`;
 }
 
-/** The para to read next: one after the last read (capped at 30), or the first. */
-export function nextPara(lastPara: number | null): number {
-  return lastPara === null ? 1 : Math.min(30, lastPara + 1);
-}
-
 /**
  * The night view is offered while the last ten nights are on (lastTenVisible) and the current night is one of
  * Ramadan's (<= 30): after the fajr of roza 30 the next night would be the 31st, which is Eid night.

@@ -643,7 +643,8 @@
         "juz": "Juz {n}",
         "read": "Read juz {n}",
         "restart": "Start a new khatam",
-        "note": "Saved on this device only."
+        "note": "Saved on this device only.",
+        "noteSignedIn": "Each day's juz is noted in your account. The marks here stay on this device until you sign out."
     },
     "quranReader": {
         "translationCredit": "Translations: Saheeh International (English) and Muhiuddin Khan (Bengali), from Tanzil.",
