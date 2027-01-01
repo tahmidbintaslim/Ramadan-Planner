@@ -31,7 +31,8 @@ export function WelcomeScreen() {
     }
     // Replace the entry: back from Today must not land inside a finished onboarding.
     await router.navigate({ to: "/today", replace: true });
-    placeSaved(loc);
+    // A second or borrowed device must not move the account's reminders to another city.
+    placeSaved(loc, { onlyIfUnset: true });
   }
   const picker = useLocationPicker({ onSubmit: finish });
 

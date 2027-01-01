@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WithIntl } from "@/components/prayer/test-utils";
 import { PEACE_API_URL } from "@/config/peace-api";
+import { BENGALI_WITHHELD } from "@/lib/quran-text";
 import { MeaningSearch } from "./meaning-search";
 
 // The results link to the reader; these tests need no router.
@@ -59,6 +60,13 @@ describe("MeaningSearch", () => {
     expect(screen.getByText(/তানযিল থেকে/)).toBeInTheDocument();
     // Hadith wait for a scholar: never shown, even if the API returns one.
     expect(screen.queryByText("Whoever tries to be patient")).not.toBeInTheDocument();
+  });
+
+  it("withholds a damaged Bengali translation, as the reader does", async () => {
+    stubFetch({ matches: [{ ...AYAH, bengali: "হে 2453;মুমিনগণ" }] });
+    search();
+    fireEvent.click(screen.getByRole("button", { name: "অর্থ দিয়ে খুঁজুন" }));
+    expect(await screen.findByText(BENGALI_WITHHELD)).toBeInTheDocument();
   });
 
   it("says when nothing is found, and when the API is rate limited, and can be tried again", async () => {

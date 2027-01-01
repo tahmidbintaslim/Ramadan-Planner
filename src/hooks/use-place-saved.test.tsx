@@ -39,8 +39,14 @@ describe("usePlaceSaved", () => {
     m.user = { id: "u1" };
     m.saveAccountPlace.mockResolvedValue(false);
     renderHook(() => usePlaceSaved()).result.current(sylhet);
-    expect(m.saveAccountPlace).toHaveBeenCalledWith(sylhet, "en");
+    expect(m.saveAccountPlace).toHaveBeenCalledWith(sylhet, "en", undefined);
     await waitFor(() => expect(m.error).toHaveBeenCalledWith("accountPlaceFailed"));
+  });
+
+  it("first use of a device keeps the place the account has", () => {
+    m.user = { id: "u1" };
+    renderHook(() => usePlaceSaved()).result.current(sylhet, { onlyIfUnset: true });
+    expect(m.saveAccountPlace).toHaveBeenCalledWith(sylhet, "en", { onlyIfUnset: true });
   });
 
   it("skipping the place changes nothing", () => {

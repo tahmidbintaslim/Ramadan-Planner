@@ -207,7 +207,7 @@ export async function fetchRamadanTimetable(
     const cacheKey = `timetable-${latitude.toFixed(2)},${longitude.toFixed(2)},${timezone},${methodParams},${offset}`;
     const cached = cache.get(cacheKey);
     if (cached && Date.now() < cached.expiresAt) {
-        return cached.data;
+        return { ...cached.data, location: locationLabel };
     }
 
     // Fetch multiple Gregorian months and filter for Ramadan (Hijri month 9)
