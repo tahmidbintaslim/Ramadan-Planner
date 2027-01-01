@@ -1,5 +1,5 @@
-// Thin desktop shell: the main window (tauri.conf.json) loads the deployed site; no commands, no IPC. The shell only
-// answers what the webview cannot: links that belong in the browser or mail app and, on Linux, permission questions
+// Thin desktop shell: the main window (tauri.conf.json) loads the deployed site; no commands and no IPC, except the
+// reminders on macOS (reminders.rs). The shell only answers what the webview cannot: links that belong in the browser or mail app and, on Linux, permission questions
 // and the no-connection page (Windows and macOS webviews ask for permissions themselves).
 #[cfg(target_os = "linux")]
 use tauri::Manager;
@@ -10,6 +10,8 @@ use tauri::{
 
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "macos")]
+mod reminders;
 
 /// Links the webview cannot show itself; following one would replace the app with an error page.
 fn is_contact_link(url: &Url) -> bool {
@@ -31,7 +33,14 @@ fn open_outside(url: &Url) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
+  let builder = tauri::Builder::default();
+  #[cfg(target_os = "macos")]
+  let builder = builder.invoke_handler(tauri::generate_handler![
+    reminders::reminders_permission,
+    reminders::reminders_ask,
+    reminders::reminders_replace
+  ]);
+  builder
     .setup(|app| {
       #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
       let mut config = app.config().app.windows[0].clone();
@@ -60,6 +69,11 @@ pub fn run() {
           #[cfg(not(target_os = "linux"))]
           tauri::webview::PermissionResponse::Default
         });
+      #[cfg(target_os = "macos")]
+      let builder = {
+        reminders::prepare();
+        builder.initialization_script(reminders::PAGE_SCRIPT)
+      };
       let _window = builder.build()?;
       #[cfg(target_os = "linux")]
       linux::prepare(&_window)?;

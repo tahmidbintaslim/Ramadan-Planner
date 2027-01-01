@@ -1,5 +1,7 @@
 // Web push for signed-in users: permission, service worker subscription and the server record. Shared by Settings
-// and the Reminders "notifications off" banner.
+// and the Reminders "notifications off" banner. In an app that keeps reminders on the device, its permission is all
+// there is to turn on.
+import { hasNativeReminders, nativePermission, requestNativePermission } from "./native-reminders";
 
 export type PushResult = "ok" | "unsupported" | "missing-key" | "denied" | "error";
 
@@ -13,11 +15,13 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 }
 
 export function pushSupported(): boolean {
+  if (hasNativeReminders()) return true;
   return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
 
 /** True when this browser already has notification permission and a push subscription. */
 export async function hasPushSubscription(): Promise<boolean> {
+  if (hasNativeReminders()) return nativePermission() === "granted";
   if (!pushSupported() || Notification.permission !== "granted") return false;
   try {
     const registration = await navigator.serviceWorker.getRegistration("/");
@@ -30,6 +34,10 @@ export async function hasPushSubscription(): Promise<boolean> {
 /** Ask for permission, subscribe this browser and store the subscription for the signed-in user. */
 export async function subscribeToPush(): Promise<PushResult> {
   try {
+    if (hasNativeReminders()) {
+      const answer = await requestNativePermission();
+      return answer === "granted" ? "ok" : answer === "denied" ? "denied" : "error";
+    }
     if (!pushSupported()) return "unsupported";
     const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
     if (!vapidPublicKey) return "missing-key";

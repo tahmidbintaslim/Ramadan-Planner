@@ -3,7 +3,8 @@ import { ChevronRight } from "lucide-react";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useAuth } from "@/components/providers/auth-provider";
 import { REMINDERS_HREF } from "@/components/prayer/prayer-list";
-import { PERMISSION_EVENT, useNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
+import { useNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
+import { PERMISSION_EVENT, hasNativeReminders } from "@/lib/native-reminders";
 import { Link } from "@/components/shared/link";
 import { useTranslations } from "@/i18n/use-intl";
 import { hasPushSubscription } from "@/lib/push-subscribe";
@@ -26,8 +27,9 @@ export function ReminderNote() {
       window.removeEventListener(PERMISSION_EVENT, check);
     };
   }, [isGuest]);
-  // A guest's reminders need the app open: the Reminders page says so.
-  if (allowed && (isGuest || subscribed)) return null;
+  // A guest's reminders need the app open: the Reminders page says so. `allowed` is false while hydrating, so the app
+  // check cannot differ from the server render.
+  if (allowed && (isGuest || hasNativeReminders() || subscribed)) return null;
   return (
     <Link href={REMINDERS_HREF} data-testid="reminder-note" className="rp-caption rp-measure flex min-h-11 items-center text-rp-accent">
       {t("pushOffShort")}

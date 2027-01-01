@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const urls = vi.hoisted(() => [] as (string | null)[]);
 vi.mock("@/components/providers/auth-provider", () => ({ useAuth: () => ({ isGuest: true, loading: false }) }));
-vi.mock("@/i18n/use-intl", () => ({ useTranslations: () => (k: string) => k }));
+vi.mock("@/i18n/use-intl", () => ({ useLocale: () => "en", useTranslations: () => (k: string) => k }));
 vi.mock("@/hooks/use-guest-data", () => ({ useGuestReminderRules: () => ({ data: [] }) }));
 vi.mock("@/lib/data-cache", async (original) => ({
   ...(await original<typeof import("@/lib/data-cache")>()),

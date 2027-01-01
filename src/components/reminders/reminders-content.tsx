@@ -4,8 +4,9 @@ import { track } from "@/lib/track";
 import { useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Bell, BellOff, ChevronRight, Plus } from "lucide-react";
-import { requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
+import { readNotificationPermission, requestNotificationPermission, useNotificationPermission } from "./use-guest-local-reminders";
 import { Link } from "@/components/shared/link";
+import { hasNativeReminders } from "@/lib/native-reminders";
 import { hasPushSubscription, pushSupported, subscribeToPush } from "@/lib/push-subscribe";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
@@ -72,9 +73,11 @@ export function RemindersContent() {
   useEffect(() => {
     if (loading || isGuest) return;
     void hasPushSubscription().then((on) =>
-      setPushState(!pushSupported() ? "unsupported" : on ? "on" : Notification.permission === "denied" ? "denied" : "off"),
+      setPushState(!pushSupported() ? "unsupported" : on ? "on" : readNotificationPermission() === "denied" ? "denied" : "off"),
     );
-  }, [loading, isGuest]);
+  }, [loading, isGuest, permission]);
+  // In the iPhone and Mac apps the device shows the reminders itself. Known after hydration only, like `permission`.
+  const native = permission !== "unsupported" && hasNativeReminders();
   const turnOnPush = () =>
     startTransition(async () => {
       const result = await subscribeToPush();
@@ -277,9 +280,9 @@ export function RemindersContent() {
               <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
             )}
             <div className="min-w-0 flex-[1_1_9rem]">
-              <p className="rp-row text-rp-ink">{permission === "granted" ? t("guestNotifyOn") : t("pushOffTitle")}</p>
+              <p className="rp-row text-rp-ink">{permission === "granted" ? t(native ? "nativeNotifyOn" : "guestNotifyOn") : t("pushOffTitle")}</p>
               <p className="rp-small text-rp-muted">
-                {permission === "denied" ? t("pushOffDenied") : t("guestNotifyBody")}
+                {permission === "denied" ? t(native ? "nativeOffDenied" : "pushOffDenied") : t(native ? "nativeNotifyBody" : "guestNotifyBody")}
               </p>
             </div>
             {permission === "default" ? (
@@ -289,7 +292,7 @@ export function RemindersContent() {
             ) : null}
           </div>
           <p className="rp-small border-t border-rp-rule pt-3 text-rp-ink">
-            {t("guestSignUpPitch")}{" "}
+            {t(native ? "nativeSignUpPitch" : "guestSignUpPitch")}{" "}
             <Link href="/sign-up" onClick={() => track("signup_cta", "/reminders")} className="py-3 font-semibold text-rp-accent underline-offset-4 hover:underline">
               {tAuth("signup")}
             </Link>
@@ -303,7 +306,13 @@ export function RemindersContent() {
           <BellOff size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-destructive" />
           <div className="min-w-0 flex-[1_1_9rem]">
             <p className="rp-row text-rp-ink">{t("pushOffTitle")}</p>
-            <p className="rp-small text-rp-muted">{pushState === "denied" ? t("pushOffDenied") : pushState === "unsupported" ? tSettings("pushUnsupported") : t("pushOffBody")}</p>
+            <p className="rp-small text-rp-muted">
+              {pushState === "denied"
+                ? t(native ? "nativeOffDenied" : "pushOffDenied")
+                : pushState === "unsupported"
+                  ? tSettings("pushUnsupported")
+                  : t(native ? "nativeNotifyBody" : "pushOffBody")}
+            </p>
           </div>
           {pushState === "off" ? (
             <Button variant="soft" size="sm" onClick={turnOnPush} disabled={isPending}>
