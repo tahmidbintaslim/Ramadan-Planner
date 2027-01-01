@@ -10,8 +10,10 @@ const plugin = vi.hoisted(() => ({
 vi.mock("@capacitor/local-notifications", () => ({ LocalNotifications: plugin }));
 
 import {
+  clearNativeReminders,
   hasNativeReminders,
   nativePermission,
+  openNativeReminders,
   refreshNativePermission,
   replaceNativeReminders,
   requestNativePermission,
@@ -67,6 +69,25 @@ describe("native reminders", () => {
     await replaceNativeReminders([]);
     expect(plugin.schedule).not.toHaveBeenCalled();
     expect(plugin.cancel).not.toHaveBeenCalled();
+  });
+
+  it("after signing out nothing is scheduled any more, until somebody uses the app again", async () => {
+    const reminder = { title: "Mine", body: "", at: new Date("2027-02-20T11:48:00Z") };
+    let answer: (pending: { notifications: { id: number }[] }) => void = () => {};
+    plugin.getPending.mockReturnValueOnce(new Promise((r) => (answer = r)));
+    const running = replaceNativeReminders([reminder]);
+    await vi.waitFor(() => expect(plugin.schedule).toHaveBeenCalledOnce());
+    plugin.getPending.mockResolvedValue({ notifications: [{ id: 1 }] });
+    const cleared = clearNativeReminders();
+    const late = replaceNativeReminders([reminder]); // the account's rules arrived after the clearing
+    expect(plugin.cancel).not.toHaveBeenCalled(); // one at a time
+    answer({ notifications: [{ id: 1 }] });
+    await Promise.all([running, cleared, late]);
+    expect(plugin.schedule).toHaveBeenCalledOnce();
+    expect(plugin.cancel).toHaveBeenLastCalledWith({ notifications: [{ id: 1 }] });
+    openNativeReminders();
+    await replaceNativeReminders([reminder]);
+    expect(plugin.schedule).toHaveBeenCalledTimes(2);
   });
 
   it("speaks to the Mac app's own commands when they are there", async () => {

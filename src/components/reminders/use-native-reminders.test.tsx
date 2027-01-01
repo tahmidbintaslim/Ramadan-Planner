@@ -17,6 +17,7 @@ vi.mock("@/lib/data-cache", () => ({ ...cache, useCached: () => ({}) }));
 const native = vi.hoisted(() => ({
   hasNativeReminders: vi.fn(),
   nativePermission: vi.fn(),
+  openNativeReminders: vi.fn(),
   refreshNativePermission: vi.fn(),
   replaceNativeReminders: vi.fn(),
   requestNativePermission: vi.fn(),
@@ -112,6 +113,22 @@ it("signed in: the account's rules, read again after a change", async () => {
   list.mockResolvedValue({ ok: true, data: [{ ...rule, enabled: false }] });
   act(() => void window.dispatchEvent(new Event("rp-tracker-updated")));
   await waitFor(() => expect(native.replaceNativeReminders).toHaveBeenLastCalledWith([]));
+});
+
+it("two quick changes: the answer to the last one counts, also when it comes first", async () => {
+  auth.value = memberAuth;
+  list.mockResolvedValue({ ok: true, data: [rule] });
+  render(<Probe />);
+  await waitFor(() => expect(native.replaceNativeReminders).toHaveBeenCalled());
+  await settle();
+  let slow: (answer: object) => void = () => {};
+  list.mockReturnValueOnce(new Promise((r) => (slow = r))).mockResolvedValueOnce({ ok: true, data: [] });
+  act(() => void window.dispatchEvent(new Event("rp-tracker-updated")));
+  act(() => void window.dispatchEvent(new Event("rp-tracker-updated")));
+  await waitFor(() => expect(native.replaceNativeReminders).toHaveBeenLastCalledWith([]));
+  await act(async () => slow({ ok: true, data: [rule] }));
+  await settle();
+  expect(native.replaceNativeReminders).toHaveBeenLastCalledWith([]);
 });
 
 it("signed in but the rules cannot be read: the phone keeps its list", async () => {

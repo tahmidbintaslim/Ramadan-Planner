@@ -7,7 +7,7 @@ import { listReminderRulesAction, type ReminderRuleDTO } from "@/actions/planner
 import { shellUrls } from "@/hooks/use-shell-day";
 import { fetchCached, peekCached } from "@/lib/data-cache";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
-import { hasNativeReminders, refreshNativePermission, replaceNativeReminders } from "@/lib/native-reminders";
+import { hasNativeReminders, openNativeReminders, refreshNativePermission, replaceNativeReminders } from "@/lib/native-reminders";
 import { REMINDERS_CHANGED_EVENT } from "@/lib/pause-reminders";
 import { todayISOInZone } from "@/lib/prayer-phase";
 import type { RulePrayerTimes } from "@/lib/reminder-time";
@@ -51,9 +51,6 @@ function setMade(from: string, until: string) {
   }
 }
 
-// One replacement at a time, in order: the last list wins.
-let queue: Promise<void> = Promise.resolve();
-
 /**
  * In the iPhone and Mac apps: keeps the device's reminder list in step with the person's rules, place and language. It is made
  * again on every opening and every change, for guests and accounts alike (their web view has no web push).
@@ -81,15 +78,20 @@ export function useNativeReminders(): void {
   }, []);
 
   const userId = user?.id;
+  // Another person, or the app opened again after signing out. Before the effects that schedule.
+  useEffect(openNativeReminders, [userId, isGuest]);
   useEffect(() => {
     if (!hasNativeReminders() || loading || !userId) return;
     let live = true;
-    const read = () =>
+    let latest = 0;
+    const read = () => {
+      const mine = ++latest;
       void listReminderRulesAction()
         .then((res) => {
-          if (live && res.ok) setServer({ userId, rules: res.data });
+          if (live && mine === latest && res.ok) setServer({ userId, rules: res.data });
         })
         .catch(() => {}); // Offline: the device keeps the list it has.
+    };
     read();
     window.addEventListener("rp-tracker-updated", read);
     window.addEventListener(REMINDERS_CHANGED_EVENT, read);
@@ -110,7 +112,8 @@ export function useNativeReminders(): void {
     let live = true;
     let retry = 0;
     const wanted = rules.some((r) => r.enabled && r.channels.includes("push"));
-    const from = JSON.stringify([shellUrls("").today, rules, rules.map((rule) => text({ rule, time: "17:00" }))]);
+    // Any one date: the place and its settings without today's.
+    const from = JSON.stringify([shellUrls("2000-01-01").today, rules, rules.map((rule) => text({ rule, time: "17:00" }))]);
     void (wanted ? comingDays(timeZone) : Promise.resolve([])).then((days) => {
       // No times at all (offline at a new place): better the old list than none.
       if (!live || (wanted && days.length === 0)) return;
@@ -127,8 +130,7 @@ export function useNativeReminders(): void {
           retry = window.setTimeout(make, due.at.getTime() - now + 1000);
           return;
         }
-        queue = queue
-          .then(() => replaceNativeReminders(list.map((next) => ({ ...text(next), at: next.at }))))
+        void replaceNativeReminders(list.map((next) => ({ ...text(next), at: next.at })))
           .then(() => setMade(from, until))
           .catch(() => {});
       };

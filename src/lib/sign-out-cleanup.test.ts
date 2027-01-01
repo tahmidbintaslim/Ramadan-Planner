@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-const native = vi.hoisted(() => ({ hasNativeReminders: () => true, replaceNativeReminders: vi.fn() }));
+const native = vi.hoisted(() => ({ hasNativeReminders: () => true, clearNativeReminders: vi.fn() }));
 vi.mock("@/lib/native-reminders", () => native);
 import { clearPersonalDeviceData, personalStorageKeys } from "./sign-out-cleanup";
 
@@ -13,6 +13,6 @@ describe("personalStorageKeys", () => {
 
   it("empties the reminder list the iPhone or Mac keeps", async () => {
     await clearPersonalDeviceData();
-    expect(native.replaceNativeReminders).toHaveBeenCalledExactlyOnceWith([]);
+    expect(native.clearNativeReminders).toHaveBeenCalledOnce();
   });
 });

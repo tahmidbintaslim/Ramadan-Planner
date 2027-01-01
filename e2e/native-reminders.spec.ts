@@ -72,7 +72,7 @@ test("turning reminders on asks once and schedules the next 7 days; changes repl
   expect(await pending(page)).toEqual([]);
 
   await note.getByRole("button", { name: "Turn on" }).click();
-  await expect(note).toContainText("Reminders for the next 7 days come even when the app is closed");
+  await expect(note).toContainText("Reminders for up to 7 days ahead come even when the app is closed");
   await expect.poll(async () => (await pending(page)).map((n) => n.schedule.at)).toEqual([
     "2027-02-20T11:10:00.000Z",
     "2027-02-21T11:11:00.000Z",

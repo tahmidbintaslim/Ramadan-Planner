@@ -54,8 +54,32 @@ export async function requestNativePermission(): Promise<Permission> {
   return setPermission((await (await load()).LocalNotifications.requestPermissions()).display);
 }
 
-/** Make `list` the only scheduled reminders. Ids are 1..n, so a new entry replaces the old one with no gap between. */
-export async function replaceNativeReminders(list: NativeReminder[]): Promise<void> {
+// One replacement at a time, in order: the last list wins.
+let queue: Promise<void> = Promise.resolve();
+// After signing out, an answer still on its way must not put the person's reminders back on a shared device.
+let closed = false;
+
+/** Make `list` the only scheduled reminders. */
+export function replaceNativeReminders(list: NativeReminder[]): Promise<void> {
+  const run = queue.then(() => (closed ? undefined : replace(list)));
+  queue = run.catch(() => {});
+  return run;
+}
+
+/** Signing out: empties the list and keeps it empty until the app is used again (openNativeReminders). */
+export function clearNativeReminders(): Promise<void> {
+  closed = true;
+  const run = queue.then(() => replace([]));
+  queue = run.catch(() => {});
+  return run;
+}
+
+export function openNativeReminders(): void {
+  closed = false;
+}
+
+/** Ids are 1..n, so a new entry replaces the old one with no gap between. */
+async function replace(list: NativeReminder[]): Promise<void> {
   const bridge = mac();
   if (bridge) {
     await bridge("replace", { list: list.map((n) => ({ ...n, at: n.at.getTime() })) });

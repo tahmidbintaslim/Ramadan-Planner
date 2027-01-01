@@ -8,6 +8,7 @@ const config: CapacitorConfig = {
   webDir: "native/www",
   server: {
     url: "https://ramadan.tahmid.space",
+    // iOS also looks for this as a file in webDir and quits at launch without one: hence the empty-looking native/www/today.
     appStartPath: "/today",
     errorPath: "index.html",
     // The site and Clerk's sign-in hosts; anything else opens in the system browser. No Stripe: the apps show no

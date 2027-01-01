@@ -4,7 +4,7 @@ import { KNOWN_TIMINGS_KEY } from "@/lib/auto-night";
 import { LOCAL_DAY_MIGRATION_KEY } from "@/lib/local-day";
 import { LOCATION_EVENT, LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { DATA_CACHE_KEY } from "@/lib/data-cache";
-import { hasNativeReminders, replaceNativeReminders } from "@/lib/native-reminders";
+import { clearNativeReminders, hasNativeReminders } from "@/lib/native-reminders";
 import { OFFLINE_SNAPSHOT_KEY } from "@/lib/offline-snapshot-key";
 
 /** Also read by public/offline-quran.html. */
@@ -42,7 +42,7 @@ export async function clearPersonalDeviceData(): Promise<void> {
   }
   try {
     // The iPhone and Mac keep the coming days' reminders themselves.
-    if (hasNativeReminders()) await replaceNativeReminders([]);
+    if (hasNativeReminders()) await clearNativeReminders();
   } catch {
     // The list is made again when the app opens.
   }
