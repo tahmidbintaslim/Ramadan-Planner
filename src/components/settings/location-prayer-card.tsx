@@ -8,11 +8,14 @@ import { LocationSheet } from "@/components/onboarding/location-sheet";
 import { useDistrictLabel } from "@/components/layout/app-header";
 import { useCalcSource, useMethodName } from "@/components/prayer/use-calc-source";
 import { deviceTimeZone } from "@/components/today/use-home-timings";
+import { shellUrls } from "@/hooks/use-shell-day";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { METHOD_IDS, defaultMethodForCountry, type MethodId, type School } from "@/lib/calc-method";
 import { getCountryCodeForTimezone } from "@/lib/hijri-offsets";
+import { peekCached } from "@/lib/data-cache";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 import { readHijriAdjust, subscribeStoredLocation, writeHijriAdjust, writeStoredLocation } from "@/lib/user-location";
+import type { TimingData } from "@/types/database";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 import { ReportTimeRow } from "@/components/prayer/report-time-row";
@@ -57,6 +60,11 @@ export function LocationPrayerCard() {
       return;
     }
     writeStoredLocation({ ...stored, ...patch, savedAt: new Date().toISOString() });
+  };
+  /** What the times on screen came from (the timetable's source, adjusted or not), else the settings. */
+  const reportSource = () => {
+    const shown = peekCached<TimingData>(shellUrls().today);
+    return calcSource(shown?.calc ?? { method, school }, shown?.source, shown?.official, shown?.adjusted) ?? "AlAdhan";
   };
   const signed = (n: number) => (n > 0 ? "+" : "") + formatLocalizedNumber(n, locale);
 
@@ -154,7 +162,7 @@ export function LocationPrayerCard() {
         </div>
         <div className="divide-y divide-rp-rule overflow-hidden rounded-rp-md bg-rp-surface">
           <TimeAdjustment />
-          <ReportTimeRow place={place ?? ""} source={calcSource({ method, school }) ?? "AlAdhan"} />
+          <ReportTimeRow place={place ?? ""} source={reportSource} />
         </div>
         <p className="rp-caption px-4 text-rp-muted">{t("footer")}</p>
       </div>

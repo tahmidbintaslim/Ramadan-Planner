@@ -23,6 +23,7 @@ import { ShareCardButton } from "@/components/prayer/share-card-button";
 import { MoonNotice } from "@/components/shared/moon-notice";
 import { moonOfMonth, moonToday } from "@/lib/moon";
 import { usePlaceSeed } from "@/lib/place-seed";
+import { ReportTimeRow } from "@/components/prayer/report-time-row";
 import { usePlaceSaved } from "@/hooks/use-place-saved";
 import { useStoredLocation } from "@/hooks/use-stored-location";
 import { useClockFormat } from "@/hooks/use-clock-format";
@@ -286,6 +287,12 @@ export function TimetableScreen({ initial = null, district }: { initial?: Ramada
                 {t("allDistricts")}
               </Link>
             </div>
+            {/* A district's public page: its reader may never open the app's Settings, where this row is. */}
+            {district ? (
+              <div className="overflow-hidden rounded-rp-md bg-rp-surface print:hidden">
+                <ReportTimeRow place={placeLabel!} source={() => source} />
+              </div>
+            ) : null}
           </aside>
         </div>
       ) : null}

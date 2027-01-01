@@ -363,7 +363,7 @@ export function RemindersContent() {
       <section className="flex items-center gap-3 rounded-rp-md bg-rp-surface px-4 py-3" data-testid="reminder-pause">
         <div className="min-w-0 flex-1">
           <h2 id="reminder-pause" className="rp-row text-rp-ink">{tPause("remindersTitle")}</h2>
-          <p id="reminder-pause-body" className="rp-small text-rp-muted">{tPause(pause.paused ? "remindersOn" : "remindersBody")}</p>
+          <p id="reminder-pause-body" className="rp-small rp-measure text-rp-muted">{tPause(pause.paused ? "remindersOn" : "remindersBody")}</p>
           {remindersFailed ? <p role="alert" className="rp-small text-destructive">{tPause("remindersFailed")}</p> : null}
         </div>
         <Switch checked={pause.paused} onCheckedChange={togglePaused} disabled={pausing} aria-labelledby="reminder-pause" aria-describedby="reminder-pause-body" />

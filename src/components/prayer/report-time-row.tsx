@@ -7,16 +7,16 @@ import { SUPPORT_CONFIG } from "@/config/support";
 
 /**
  * Settings › Location & prayer times: "Wrong time? Tell us" (#18), an email to the contact address, prefilled with the
- * place, the date and the source, so a report can be checked against the local mosque or IFB.
+ * place, the date and the source of the times last shown, so a report can be checked against the local mosque or IFB.
  */
-export function ReportTimeRow({ place, source }: { place: string; source: string }) {
+export function ReportTimeRow({ place, source }: { place: string; source: () => string }) {
   const t = useTranslations("prayer");
   const email = SUPPORT_CONFIG.contactEmail?.trim();
   if (!email) return null;
   // Filled in on tap: the date, page and place differ between the server render and the browser.
   const fill = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const subject = t("reportSubject", { place, date: new Date().toLocaleDateString("en-CA") });
-    const body = `${t("reportBody")}\n\n${source}\n${location.href}`;
+    const body = `${t("reportBody")}\n\n${source()}\n${location.href}`;
     e.currentTarget.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
   return (

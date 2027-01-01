@@ -41,7 +41,7 @@ export function FastsOwed() {
           </Button>
         </span>
       </div>
-      <p className="rp-caption text-rp-muted">{t("note")}</p>
+      <p className="rp-measure rp-caption text-rp-muted">{t("note")}</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { formatLocalizedNumber } from "@/lib/locale-number";
-import { QURAN_SIZE_MB, downloadQuran, setQuranWanted } from "@/lib/quran-offline";
+import { QURAN_SIZE_MB, SURAH_COUNT, downloadQuran, setQuranWanted, useQuranDownload } from "@/lib/quran-offline";
 import { QURAN_OFFLINE_KEY } from "@/lib/sign-out-cleanup";
 
 const subscribeNever = () => () => {};
@@ -36,7 +36,7 @@ export function OfflineQuranSwitch({ checked, onChange }: { checked: boolean; on
     <div className="flex items-center gap-4 rounded-rp-md bg-rp-surface px-4 py-3">
       <div className="min-w-0 flex-1">
         <p id="offline-quran" className="rp-row text-rp-ink">{t("quranTitle")}</p>
-        <p id="offline-quran-body" className="rp-small text-rp-muted">{useBody()}</p>
+        <p id="offline-quran-body" className="rp-small rp-measure text-rp-muted">{useBody()}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} aria-labelledby="offline-quran" aria-describedby="offline-quran-body" />
     </div>
@@ -50,7 +50,9 @@ export function OfflineQuranCard() {
   const ask = useSyncExternalStore(subscribeNever, notAsked, () => false);
   const [answered, setAnswered] = useState(false);
   const body = useBody();
-  if (loading || isGuest || !ask || answered) return null;
+  const { saved } = useQuranDownload();
+  // Nothing to ask someone who has it already.
+  if (loading || isGuest || !ask || answered || saved === null || saved >= SURAH_COUNT) return null;
   const answer = (yes: boolean) => {
     setAnswered(true);
     if (yes) void downloadQuran();
@@ -60,7 +62,7 @@ export function OfflineQuranCard() {
     <section aria-labelledby="offline-quran" data-testid="offline-quran-card" className="mb-8 flex flex-col gap-4 rounded-rp-md bg-rp-surface p-4">
       <div>
         <h2 id="offline-quran" className="rp-row font-semibold text-rp-ink">{t("quranTitle")}</h2>
-        <p className="rp-small text-rp-muted">{body}</p>
+        <p className="rp-small rp-measure text-rp-muted">{body}</p>
       </div>
       <div className="flex flex-wrap gap-3">
         <Button variant="soft" onClick={() => answer(true)}>{t("quranYes")}</Button>

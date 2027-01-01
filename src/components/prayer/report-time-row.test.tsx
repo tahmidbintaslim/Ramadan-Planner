@@ -12,7 +12,7 @@ describe("ReportTimeRow", () => {
   it("renders a plain mailto (same on server and client), and fills place, date and source on tap", () => {
     render(
       <WithIntl>
-        <ReportTimeRow place="সিলেট" source="AlAdhan · করাচি" />
+        <ReportTimeRow place="সিলেট" source={() => "AlAdhan · করাচি"} />
       </WithIntl>,
     );
     const link = screen.getByTestId("report-time");
