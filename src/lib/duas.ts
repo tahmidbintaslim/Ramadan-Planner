@@ -2,7 +2,7 @@
 // page all read them from here. Each has Arabic, a transliteration, a meaning and a reference line (messages
 // `duas.items.<id>.*`); nothing here is new religious text.
 //
-// - Laylatul Qadr: the Arabic was already in the app (Tirmidhi 3513).
+// - Laylatul Qadr: the Arabic was already in the app (Tirmidhi 3513). No link: a scholar compares the wording there first.
 // - Iftar dua and niyyah: the transliteration, meaning and reference were already in the app; the Arabic lines are
 //   the original script of those same transliterations and are marked `arabicReview: true` until a scholar has
 //   checked them (the niyyah's reference line already says it is pending scholar review).
@@ -18,6 +18,8 @@ export interface Dua {
   arabic: string;
   /** The Arabic line still needs a scholar's check (shown as written; flagged for the review workflow). */
   arabicReview?: boolean;
+  /** The hadith named in the reference line, on Sunnah.com. */
+  url?: string;
 }
 
 const ALL: readonly Dua[] = [
@@ -27,8 +29,13 @@ const ALL: readonly Dua[] = [
     category: "iftar",
     arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",
     arabicReview: true,
+    url: "https://sunnah.com/abudawud:2357",
   },
-  { id: "qadr", category: "lastTen", arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" },
+  {
+    id: "qadr",
+    category: "lastTen",
+    arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+  },
 ];
 
 export const DUAS: readonly Dua[] = ALL.filter(({ id }) => id !== "niyyah" || featureOn("niyyah"));

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { PERMISSION_EVENT } from "@/components/reminders/use-guest-local-reminders";
+import { PERMISSION_EVENT } from "@/lib/native-reminders";
 
 const auth = vi.hoisted(() => ({ isGuest: false }));
 vi.mock("@/components/providers/auth-provider", () => ({ useAuth: () => auth }));

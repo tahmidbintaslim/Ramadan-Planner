@@ -104,6 +104,8 @@ left for after launch, because it needs sign-in tested by hand.
   - The "every day" group on `/duas` (`docs/daily-duas.md`, flag `dailyDuas`): 67 hadiths with a dua or dhikr, from the same source and script.
   - The hadith page (`docs/hadith.md`): 51 hadiths on fasting, copied unchanged from HadeethEnc.com by `scripts/build-hadith.ts`. When
     they are approved, turn on `hadith` in `src/config/features.ts`; that also puts the page in the menu and the sitemap.
+  - Tafsir, pronunciation and word-by-word meaning in the Quran reader (`docs/quran-extras.md`, flags `tafsir` and `wordByWord`). The
+    last two also need `QF_CLIENT_ID` and `QF_CLIENT_SECRET` in Vercel.
   - The Quran duas (`docs/quran-duas.md`). Two of them are damaged ayahs too, so correct those before turning the group on.
 - **Offline:** `public/offline.html` shows the times saved by `src/components/layout/offline-snapshot.tsx`. `/quran` and
   `/quran/N` open `public/offline-quran.html`, which reads the surahs kept by `src/lib/quran-offline.ts` (Cache Storage

@@ -53,6 +53,9 @@ describe("DuasPage", () => {
     }
     expect(within(screen.getByTestId("dua-iftar")).getByText("সূত্র: আবু দাউদ ২৩৫৭")).toBeInTheDocument();
     expect(within(screen.getByTestId("dua-qadr")).getByText("সূত্র: তিরমিজি ৩৫১৩")).toBeInTheDocument();
+    // The reference opens the hadith it names; the Laylatul Qadr one waits for a scholar to compare the wording.
+    expect(within(screen.getByTestId("dua-iftar")).getByRole("link", { name: /সূত্র: .*নতুন ট্যাবে খোলে/ })).toHaveAttribute("href", "https://sunnah.com/abudawud:2357");
+    expect(within(screen.getByTestId("dua-qadr")).queryByRole("link", { name: /সূত্র/ })).toBeNull();
   });
 
   it("works in English", () => {
@@ -128,7 +131,8 @@ describe("duas from the Quran", () => {
     const card = screen.getByTestId("quran-dua-20:25-28");
     expect(within(card).getByRole("heading", { name: "ত্বা-হা ২০:২৫-২৮" })).toBeInTheDocument();
     expect(card.querySelectorAll("p[lang=ar]")).toHaveLength(4);
-    expect(within(card).getByRole("link")).toHaveAttribute("href", "/quran/20#ayah-25");
+    expect(within(card).getByRole("link", { name: "কুরআনে পড়ুন" })).toHaveAttribute("href", "/quran/20#ayah-25");
+    expect(within(card).getByRole("link", { name: /Quran\.com/ })).toHaveAttribute("href", "https://quran.com/bn/20/25-28");
     fireEvent.click(screen.getByRole("button", { name: "পরিবার ও সন্তান" }));
     expect(screen.queryByTestId("quran-dua-20:25-28")).toBeNull();
     expect(screen.getByTestId("quran-dua-25:74")).toBeInTheDocument();

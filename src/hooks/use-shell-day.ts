@@ -28,11 +28,11 @@ import { deviceTimeZone, homeRequestUrls } from "@/components/today/use-home-tim
 // Screens that fetch better (location-based) timings call rememberTimings(data, "geo"); the shell re-reads on
 // KNOWN_TIMINGS_EVENT.
 
-/** The Home's request URLs for today at the stored location (else the device zone). Browser only. */
-export function shellUrls(): ReturnType<typeof homeRequestUrls> {
+/** The Home's request URLs for `day` (default today) at the stored location (else the device zone). Browser only. */
+export function shellUrls(day?: string): ReturnType<typeof homeRequestUrls> {
   const loc = readStoredLocation();
   const tz = loc?.tz ?? deviceTimeZone();
-  return homeRequestUrls(tz, todayISOInZone(new Date(), tz), loc ?? undefined, calcRequestParams(loc), loc?.adjust);
+  return homeRequestUrls(tz, day ?? todayISOInZone(new Date(), tz), loc ?? undefined, calcRequestParams(loc), loc?.adjust);
 }
 
 function readRaw(key: string): string | null {

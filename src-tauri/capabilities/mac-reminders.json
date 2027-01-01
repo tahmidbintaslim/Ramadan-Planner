@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "mac-reminders",
+  "description": "The only native access any page has: the site may ask to show notifications and set the Mac's own reminder list.",
+  "windows": ["main"],
+  "platforms": ["macOS"],
+  "local": false,
+  "remote": { "urls": ["https://ramadan.tahmid.space"] },
+  "permissions": ["allow-reminders-permission", "allow-reminders-ask", "allow-reminders-replace"]
+}

@@ -1,11 +1,14 @@
 // Server-only handler for GET /api/quran, ported from src/app/api/quran/route.ts.
 import "@tanstack/react-start/server-only";
 import { textOnly } from "@/lib/quran-text";
+import { featureOn } from "@/config/features";
 import { MAX_QUERY, searchAyahs } from "@/lib/quran-search";
 import { guarded, json } from "./http";
 
 export const QURAN_CACHE_LONG = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
 const NO_STORE = "no-store";
+/** Quran Foundation allows keeping its texts for a week at most: a day in the browser, five on the CDN. */
+const WORDS_CACHE = "public, max-age=86400, s-maxage=432000";
 
 // The Quran service already falls back to the external API when the DB is
 // empty or unreachable. These responses cover the case where both fail; they
@@ -70,6 +73,9 @@ async function run(request: Request): Promise<Response> {
         );
       }
 
+      const extra = searchParams.get("extra");
+      if (extra !== null) return await quranExtra(num, extra, searchParams);
+
       const data = await fetchSurah(num);
       if (!data) {
         return unavailable("Surah is temporarily unavailable");
@@ -98,4 +104,24 @@ async function run(request: Request): Promise<Response> {
     console.error("[api/quran] unexpected error", error);
     return unavailable("Quran data is temporarily unavailable");
   }
+}
+
+/**
+ * GET /api/quran?surah=N&extra=tafsir&ayah=A → the Bengali tafsir of one ayah
+ * GET /api/quran?surah=N&extra=words&lang=bn|en → words with pronunciation and meaning per ayah
+ * 404 while the feature is off; a source that is down ends in the caller's 503, which nothing keeps.
+ */
+async function quranExtra(surah: number, extra: string, params: URLSearchParams): Promise<Response> {
+  const { fetchTafsir, fetchWords, wordsReady } = await import("@/server/quran-extras");
+  if (extra === "tafsir" && featureOn("tafsir")) {
+    const ayah = Number(params.get("ayah"));
+    if (!Number.isInteger(ayah) || ayah < 1 || ayah > 286) {
+      return json({ ok: false, error: { code: "invalid_ayah", message: "Ayah number must be between 1 and 286" } }, { status: 400 });
+    }
+    return json(await fetchTafsir(surah, ayah), { headers: { "Cache-Control": QURAN_CACHE_LONG } });
+  }
+  if (extra === "words" && featureOn("wordByWord") && wordsReady()) {
+    return json(await fetchWords(surah, params.get("lang") === "en" ? "en" : "bn"), { headers: { "Cache-Control": WORDS_CACHE } });
+  }
+  return json({ ok: false, error: { code: "not_found", message: "Not available" } }, { status: 404, headers: { "Cache-Control": NO_STORE } });
 }

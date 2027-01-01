@@ -16,10 +16,14 @@ mobile icons and splash screens.
 
 The iOS (Capacitor) webview may only navigate to the site, the Clerk hosts (`*.clerk.accounts.dev`,
 `clerk.ramadan.tahmid.space`) and `checkout.stripe.com`. Other links open in the system browser. The Tauri
-window gives the remote site no IPC access and no Tauri permissions. It opens `target="_blank"`, `mailto:` and `tel:`
+window gives the remote site no IPC access, except three reminder commands on macOS that only
+`https://ramadan.tahmid.space` may call (`src-tauri/capabilities/mac-reminders.json`). It opens `target="_blank"`, `mailto:` and `tel:`
 links in the user's browser or mail app. On Linux the shell itself asks before the site may use the location or show
 notifications, because WebKitGTK refuses both without asking (`src-tauri/src/linux.rs`). On macOS the system asks for the
-location with the text in `src-tauri/Info.plist`; the shell cannot ask for notifications there yet.
+location with the text in `src-tauri/Info.plist`, and for notifications when a reminder is
+turned on. macOS refuses notifications without asking unless the whole app bundle is signed, so
+local builds are signed ad hoc (`signingIdentity: "-"`); `APPLE_SIGNING_IDENTITY` replaces it for a release.
+A signed app may only use the location because of `src-tauri/Entitlements.plist`.
 
 ## Build
 
@@ -60,7 +64,7 @@ Google sign-in and offline caching work as on the website, and Chrome's reminder
 ### Desktop (build on each OS for that OS)
 
 GitHub builds all of them: Actions → **Desktop release** → Run workflow (or push a `v*` tag), then download the
-`ramadan-planner-windows`, `-macos` and `-linux` artifacts. They are unsigned (see "What the founder must provide").
+`ramadan-planner-windows`, `-macos` and `-linux` artifacts. They are not signed with a developer certificate (see "What the founder must provide").
 To build by hand:
 
 1. Install Rust (`rustup`) and the Tauri system dependencies for your OS: https://v2.tauri.app/start/prerequisites/.
@@ -100,14 +104,17 @@ The icons come from the PWA icons in `public/icons/`.
   On iOS, the offline fallback page shows when the site cannot be reached.
 - On Linux and macOS the desktop window shows the offline fallback page when the site cannot be reached and nothing is
   saved yet (macOS: at launch only). On Windows it shows the system webview's own error page.
-- On macOS the desktop app cannot show notifications: WKWebView refuses them without asking, and only a private API or
-  giving the site access to the shell would change that.
-- Web push works on Android (Chrome, delegated to the app). iOS WKWebView does not support the Push API, so
-  reminders in the iOS app need native push (below).
+- Web push works on Android (Chrome, delegated to the app). iOS WKWebView does not support the Push API, nor does
+  macOS's, so the iPhone and Mac apps keep the reminders on the device (`src/lib/native-reminders.ts`; iPhone
+  `@capacitor/local-notifications`, Mac `src-tauri/src/reminders.rs`): every time it
+  opens, and after every change, the site hands the system the next 7 days (at most 60; iOS drops anything beyond 64). They
+  come with the app closed or offline, at the device's own place. **If the app is not opened for 7 days they stop** until
+  it is opened again. App builds without the plugin behave as before.
 
 ## Follow-ups (not built)
 
-- iOS native push through `@capacitor/push-notifications` (APNs), wired into the reminder dispatch.
+- iOS native push through `@capacitor/push-notifications` (APNs), wired into the reminder dispatch: reminders that go on
+  after 7 days without opening the app.
 - Deep links and universal links (`assetlinks.json`, `apple-app-site-association`), also needed for native OAuth.
 - Home-screen widgets (prayer and iftar times).
 - Native adhan audio and alarms.

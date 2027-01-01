@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
+import { SourceLink } from "@/components/shared/source-link";
+import { quranUrl } from "@/lib/quran-url";
 import { cn } from "@/lib/utils";
 
 interface DailyAyah {
@@ -70,7 +72,9 @@ export function DailyAyahCard({ ramadanDay, className }: { ramadanDay: number | 
           {ayah.ar}
         </p>
         <p className="rp-body">{meaning}</p>
-        <p className="rp-caption text-rp-muted">{ayah.ref}</p>
+        <p className="rp-caption text-rp-muted">
+          <SourceLink href={quranUrl(ayah.ref, locale)}>{ayah.ref}</SourceLink>
+        </p>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { PERMISSION_EVENT, requestNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
+import { requestNotificationPermission } from "@/components/reminders/use-guest-local-reminders";
+import { PERMISSION_EVENT } from "@/lib/native-reminders";
 import { subscribeToPush } from "@/lib/push-subscribe";
 import { useGuestReminderRules } from "@/lib/guest-reminders";
 import {

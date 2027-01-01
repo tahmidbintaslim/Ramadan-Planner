@@ -29,6 +29,7 @@ describe("HadithPage", () => {
     expect(within(card).getByText("نص a")).toHaveAttribute("dir", "rtl");
     expect(card).toHaveTextContent("নমুনা a");
     expect(card).toHaveTextContent("মান: মান · সূত্র: সূত্র a");
+    expect(within(card).getByRole("link", { name: /সূত্র a/ })).toHaveAttribute("href", "https://example.test/a");
     expect(screen.getByRole("status")).toHaveTextContent("২টি হাদিস");
   });
 
