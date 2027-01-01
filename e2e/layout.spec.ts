@@ -78,11 +78,12 @@ test("phones: every date, with the Hijri one, is on one line", async ({ page }) 
   await page.clock.setFixedTime(new Date("2027-02-10T06:00:00Z"));
   for (const appLocale of ["bn", "en"]) {
     await page.context().addCookies([{ name: "NEXT_LOCALE", value: appLocale, url: test.info().project.use.baseURL! }]);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await visit(page, "/today");
+    const date = page.getByTestId("header-date");
+    await expect(date).toContainText(appLocale === "bn" ? "১৪৪৮" : "1448");
     for (const width of [320, 360, 393, 430]) {
       await page.setViewportSize({ width, height: 740 });
-      await visit(page, "/today");
-      const date = page.getByTestId("header-date");
-      await expect(date).toContainText("১৪৪৮".replace(/./g, (d) => (appLocale === "bn" ? d : String("০১২৩৪৫৬৭৮৯".indexOf(d)))));
       expect((await date.boundingBox())!.height, `${appLocale} ${width}`).toBeLessThanOrEqual(21);
     }
   }

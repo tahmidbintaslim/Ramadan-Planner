@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useClerk } from "@clerk/tanstack-react-start";
 import { ChevronRight, KeyRound, LogIn, LogOut, UserPlus } from "lucide-react";
 import { getUserProfileAction, updateUserProfileAction } from "@/actions/planner";
@@ -14,6 +14,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslations } from "@/i18n/use-intl";
 import { clearPersonalDeviceData } from "@/lib/sign-out-cleanup";
 import { track } from "@/lib/track";
+import { usePause } from "@/hooks/use-pause";
+import { useLocalTodayISO } from "@/hooks/use-local-day";
+import { togglePause, writePause } from "@/lib/pause";
+import { syncPausedReminders } from "@/lib/pause-reminders";
 import { cn } from "@/lib/utils";
 import { GuestImportCard } from "@/components/today/guest-import-card";
 import { AccountDataRows } from "./account-data-rows";
@@ -29,6 +33,10 @@ export function AccountScreen() {
   const { signOut, openUserProfile } = useClerk();
   const { user, isGuest, loading } = useAuth();
   const [isPending, startTransition] = useTransition();
+  const tPause = useTranslations("pause");
+  const { pause } = usePause();
+  const todayISO = useLocalTodayISO();
+  const signOutWarned = useRef(false);
 
   const [displayName, setDisplayName] = useState("");
   // Save stays off until the real profile has loaded: the name above is empty until then (#8).
@@ -51,6 +59,14 @@ export function AccountScreen() {
 
   const handleLogout = () => {
     startTransition(async () => {
+      // The pause is known to this device only. It ends here, or the account's prayer reminders would stay off with
+      // nothing left to bring them back. Not saved (offline): say so once; a second tap signs out anyway.
+      if (pause.paused) writePause(togglePause(pause, todayISO));
+      if (!(await syncPausedReminders(false)) && !signOutWarned.current) {
+        signOutWarned.current = true;
+        setError(tPause("signOutFailed"));
+        return;
+      }
       await clearPersonalDeviceData();
       await signOut({ redirectUrl: "/" });
     });

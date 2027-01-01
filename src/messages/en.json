@@ -121,10 +121,11 @@
         "fasts": "Fasts to make up",
         "less": "One fast fewer",
         "more": "One fast more",
-        "note": "Private: saved on this device only, never sent to us.",
+        "note": "Private: this count of fasts is saved on this device only, never sent to us.",
         "remindersTitle": "Pause prayer reminders",
-        "remindersBody": "For the days of your period, or whenever you need it. Sehri and iftar reminders go on. When the pause ends, the ones you had come back by themselves. We never ask or store why.",
-        "remindersFailed": "Some reminders could not be changed. Check your connection, then the Reminders page."
+        "remindersBody": "For the days of your period, or whenever you need it. Sehri and iftar reminders still come. End the pause on this device and the reminders you had come back. Times already in Google Calendar stay. We never ask or store why.",
+        "remindersFailed": "Some reminders are not changed yet. The app tries again by itself when you are online.",
+        "signOutFailed": "The paused reminders could not be switched on again. Check your connection and try again. If you sign out now, you will have to switch them on yourself later."
     },
     "salah": {
         "fajr": "Fajr",

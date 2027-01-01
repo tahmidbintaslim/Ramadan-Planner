@@ -1,5 +1,6 @@
 "use client";
 
+import { usePausedRemindersSync } from "@/hooks/use-pause";
 import { useEffect } from "react";
 
 import { DesktopSidebar, SIDEBAR_WIDTH_CLASS } from "@/components/layout/desktop-sidebar";
@@ -17,6 +18,7 @@ import { useGuestLocalReminders } from "@/components/reminders/use-guest-local-r
  *  changes do not re-render the shell). */
 function GuestLocalReminders() {
   useGuestLocalReminders();
+  usePausedRemindersSync();
   return null;
 }
 
