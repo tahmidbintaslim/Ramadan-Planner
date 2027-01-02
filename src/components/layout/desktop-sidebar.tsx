@@ -4,6 +4,7 @@ import { Link } from "@/components/shared/link";
 import { usePathname } from "@/hooks/use-pathname";
 import { useTranslations } from "@/i18n/use-intl";
 import { BrandMark } from "@/components/icons/brand-mark";
+import { settingsLinkClick } from "@/lib/settings-popup";
 import { cn } from "@/lib/utils";
 import { APP_NAV, LUCIDE_STROKE, PRIMARY_NAV, WORSHIP_NAV, isNavActive, type NavItem } from "./nav-items";
 import { useIsAdmin } from "@/hooks/use-is-admin";
@@ -22,6 +23,7 @@ function NavLink({ item, pathname, label }: { item: NavItem; pathname: string; l
     <li>
       <Link
         href={item.href}
+        onClick={settingsLinkClick}
         aria-current={active ? "page" : undefined}
         className={cn(
           "rp-row flex min-h-11 items-center gap-3 rounded-rp-input px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",

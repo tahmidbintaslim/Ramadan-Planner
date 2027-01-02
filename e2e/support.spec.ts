@@ -102,7 +102,7 @@ test.describe("Support page (mobile)", () => {
     const nav = page.getByRole("navigation", { name: /প্রধান নেভিগেশন|Main navigation/ }).first();
     await nav.getByRole("button", { name: /আরও|More/ }).click();
     await page.getByRole("dialog").getByRole("link", { name: "সেটিংস" }).click();
-    await page.getByRole("main").getByRole("link", { name: "সহযোগিতা" }).click();
+    await page.getByRole("dialog", { name: "সেটিংস" }).getByRole("link", { name: "সহযোগিতা" }).click();
     await expect(page).toHaveURL(/\/support$/);
     await expect(page.getByRole("heading", { level: 1, name: "সহযোগিতা" })).toBeVisible();
 

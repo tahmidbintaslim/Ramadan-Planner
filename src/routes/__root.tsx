@@ -17,6 +17,7 @@ import { AppIntlProvider } from "@/i18n/provider";
 import { useFillAccountPlace } from "@/hooks/use-place-saved";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { SettingsPopup } from "@/components/settings/settings-popup";
 import { AccessibilitySidebar } from "@/components/shared/accessibility-sidebar";
 import { NotFound } from "@/components/shared/not-found";
 import { Toaster } from "@/components/ui/sonner";
@@ -232,6 +233,7 @@ function RootDocument({ children }: { children: ReactNode }) {
               <AuthProvider>
                 {children}
                 <AccountPlace />
+                <SettingsPopup />
               </AuthProvider>
               <AccessibilitySidebar />
               <Toaster />

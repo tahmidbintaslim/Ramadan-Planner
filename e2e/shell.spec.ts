@@ -100,15 +100,15 @@ test("desktop side nav replaces the bottom nav and marks the active item", async
 });
 
 test.describe("accessibility panel", () => {
-  // "লেখা ও থিম" (text size and theme), with the অ/Aa icon: the old wheelchair icon read as a symbol, not a control.
-  const A11Y = /^(লেখা ও থিম|Text & Theme)$/;
+  // One gear on every page: the settings popup, with text size and theme at its top.
+  const A11Y = /^(সেটিংস|Settings)$/;
 
   test.describe("mobile", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
     test("no floating button in the app shell; the header holds font size and theme", async ({ page }) => {
       await visit(page, "/today");
-      // v4: one Text & Theme control in the header (a-large-small, 44), never a floating button.
+      // One gear in the header, never a floating button.
       const headerTrigger = page.getByRole("banner").getByRole("button", { name: A11Y }).first();
       await expect(headerTrigger).toBeVisible();
       await expect(headerTrigger).not.toHaveCSS("position", "fixed");
@@ -123,7 +123,7 @@ test.describe("accessibility panel", () => {
       await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe("105%");
     });
 
-    test("the landing has no floating button; Text & Theme sits in the teal band", async ({ page }) => {
+    test("the landing has no floating button; the gear sits in the header", async ({ page }) => {
       await visit(page, "/");
       const trigger = page.getByRole("button", { name: A11Y });
       await expect(trigger).toHaveCount(1);
@@ -134,7 +134,7 @@ test.describe("accessibility panel", () => {
       await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe("105%");
     });
 
-    test("onboarding has one labelled text & theme button in the nav bar, off the language line", async ({ page }) => {
+    test("onboarding has one labelled gear in the nav bar, off the language line", async ({ page }) => {
       await visit(page, "/welcome");
       const entries = page.getByRole("button", { name: A11Y });
       await expect(entries).toHaveCount(1);
@@ -146,7 +146,7 @@ test.describe("accessibility panel", () => {
       await expect(page.getByRole("dialog", { name: A11Y })).toBeVisible();
     });
 
-    test("the auth pages have no floating buttons; the header opens text & theme", async ({ page }) => {
+    test("the auth pages have no floating buttons; the header opens the settings", async ({ page }) => {
       await visit(page, "/sign-in");
       const trigger = page.getByRole("banner").getByRole("button", { name: A11Y });
       await expect(trigger).toBeVisible();

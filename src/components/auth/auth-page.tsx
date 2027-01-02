@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
+import { SettingsButton } from "@/components/layout/shell-actions";
 import { useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { BrandMark } from "@/components/icons/brand-mark";
-import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
 
 // Port of the old src/app/(auth)/layout.tsx wrapper (rendered by the pathless `_auth` layout route). A slim header
 // links home and opens "লেখা ও থিম" (text size and theme); there are no floating buttons over the form.
@@ -20,7 +20,7 @@ export function AuthPage({ children }: { children: ReactNode }) {
           </span>
           <span className="font-display text-[18px] leading-[28px] text-rp-ink">{t("appName")}</span>
         </Link>
-        <TextThemeButton />
+        <SettingsButton />
       </header>
       <main id="main-content" className="flex items-center justify-center px-4 pt-6 pb-10">
         <div className="w-full max-w-md">{children}</div>

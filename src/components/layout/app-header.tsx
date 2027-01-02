@@ -6,7 +6,6 @@ import { ChevronDown, MapPin, User } from "lucide-react";
 import { Show } from "@clerk/tanstack-react-start";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
-import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
 import { LocationSheet } from "@/components/onboarding/location-sheet";
 import { useLocalTodayISO } from "@/hooks/use-local-day";
 import { useHijriLabel } from "@/hooks/use-shell-day";
@@ -15,7 +14,7 @@ import { banglaDate } from "@/lib/bangla-date";
 import { districtById, districtName } from "@/lib/districts";
 import { cn } from "@/lib/utils";
 import { LUCIDE_STROKE, type NavLabelKey } from "./nav-items";
-import { RemindersButton, roundButtonClass } from "./shell-actions";
+import { RemindersButton, roundButtonClass, SettingsButton } from "./shell-actions";
 import { UserMenu } from "./user-menu";
 
 // The app's bars (v4).
@@ -125,10 +124,7 @@ export function AppHeader() {
               </button>
             )}
           </div>
-          {/* Signed in, the account menu takes its place: text size and theme are also under More › Settings. */}
-          <Show when="signed-out">
-            <TextThemeButton />
-          </Show>
+          <SettingsButton />
           <RemindersButton />
           <Show when="signed-in">
             <UserMenu />
@@ -151,7 +147,7 @@ export function AppHeader() {
           <ChevronDown size={16} strokeWidth={LUCIDE_STROKE} aria-hidden />
         </button>
         <p className={cn("rp-small min-w-0 flex-1 truncate text-rp-muted")}>{dateLine}</p>
-        <TextThemeButton />
+        <SettingsButton />
         <RemindersButton />
         <AccountButton />
       </div>

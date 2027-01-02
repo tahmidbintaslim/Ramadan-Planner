@@ -193,7 +193,7 @@ test.describe("mobile Home", () => {
     const email = page.locator("#new-reminder-email");
     await expect(email).toBeDisabled();
     await expect(page.locator("#new-reminder-email-hint")).toHaveText(
-      /^(ইমেইলে রিমাইন্ডার পেতে সাইন ইন করুন|Sign in to get email reminders)$/,
+      /^(ইমেইলে পেতে সাইন ইন করুন|Sign in to get email reminders)$/,
     );
     const row = await page.locator('label[for="new-reminder-email"]').boundingBox();
     expect(row?.height ?? 0).toBeGreaterThanOrEqual(44);

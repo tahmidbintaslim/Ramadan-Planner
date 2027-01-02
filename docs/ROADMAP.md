@@ -87,9 +87,9 @@ Daily check of errors and reminders. Recap at Eid. Then watch, TV and Vision app
 | Platform | Plan | Needs |
 | --- | --- | --- |
 | Install from the browser (all devices) | Works now; polish in release 1 | |
-| Android | Bundle ready 27 December. Closed test starts the day the account and testers exist: 14 days with 12 testers, then Google's review | Play Console, 12 testers |
+| Android | Signed bundle with the crash fix ready 2 January (GitHub Actions › Android release). Closed test starts the day the account and testers exist: 14 days with 12 testers, then Google's review | Play Console, 12 testers |
 | iPhone, iPad | TestFlight and submission within days of the account and the Mac; Apple's review sets the rest | Apple Developer account, the Mac |
-| Mac, Windows | Unsigned installers ready 27 December | The Mac; signing certificates |
+| Mac, Windows | Unsigned installers ready 1 January (GitHub Actions › Desktop release) | The Mac; signing certificates |
 | Claude, ChatGPT | `/mcp` server is live; submit to the directories after release 2 | Founder's accounts |
 
 ## Only the founder can do these

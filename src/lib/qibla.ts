@@ -6,12 +6,60 @@ const EARTH_KM = 6371;
 const RAD = Math.PI / 180;
 const norm = (deg: number) => ((deg % 360) + 360) % 360;
 
-/** Initial great-circle bearing to the Kaaba (degrees clockwise from true north) and the distance. */
-export function qiblaFor(lat: number, lng: number): { bearing: number; km: number } {
-  const [p1, p2, dl] = [lat * RAD, KAABA.lat * RAD, (KAABA.lng - lng) * RAD];
-  const bearing = norm(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl)) / RAD);
+interface Place {
+  lat: number;
+  lng: number;
+}
+
+/** Initial great-circle bearing between two places, in degrees clockwise from true north. */
+export function bearingTo(from: Place, to: Place): number {
+  const [p1, p2, dl] = [from.lat * RAD, to.lat * RAD, (to.lng - from.lng) * RAD];
+  return norm(Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / RAD);
+}
+
+function kmBetween(from: Place, to: Place): number {
+  const [p1, p2, dl] = [from.lat * RAD, to.lat * RAD, (to.lng - from.lng) * RAD];
   const a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-  return { bearing, km: 2 * EARTH_KM * Math.asin(Math.sqrt(a)) };
+  return 2 * EARTH_KM * Math.asin(Math.sqrt(a));
+}
+
+/** The bearing to the Kaaba and the distance. */
+export function qiblaFor(lat: number, lng: number): { bearing: number; km: number } {
+  return { bearing: bearingTo({ lat, lng }, KAABA), km: kmBetween({ lat, lng }, KAABA) };
+}
+
+/** The shortest way over the globe to the Kaaba, as [lat, lng] points for a map. Longitudes run on past 180 instead of jumping. */
+export function qiblaPath(lat: number, lng: number): [number, number][] {
+  const [p1, l1, p2, l2] = [lat * RAD, lng * RAD, KAABA.lat * RAD, KAABA.lng * RAD];
+  const whole = kmBetween({ lat, lng }, KAABA) / EARTH_KM;
+  const path: [number, number][] = [[lat, lng]];
+  if (whole < 1e-9) return path;
+  const STEPS = 64;
+  for (let i = 1; i <= STEPS; i++) {
+    const f = i / STEPS;
+    const [a, b] = [Math.sin((1 - f) * whole) / Math.sin(whole), Math.sin(f * whole) / Math.sin(whole)];
+    const x = a * Math.cos(p1) * Math.cos(l1) + b * Math.cos(p2) * Math.cos(l2);
+    const y = a * Math.cos(p1) * Math.sin(l1) + b * Math.cos(p2) * Math.sin(l2);
+    const z = a * Math.sin(p1) + b * Math.sin(p2);
+    const before = path[i - 1][1];
+    path.push([Math.atan2(z, Math.hypot(x, y)) / RAD, before + angleDelta(Math.atan2(y, x) / RAD, before)]);
+  }
+  return path;
+}
+
+/** A position as the browser gives it: metres, metres a second, degrees. */
+export interface Fix extends Place {
+  accuracy: number;
+  heading?: number | null;
+  speed?: number | null;
+}
+
+const MIN_MOVE_M = 10;
+
+/** Which way someone walks or drives: the device's own answer, else from two places further apart than their error. Null: not moving. */
+export function movementHeading(from: Fix, to: Fix): number | null {
+  if (typeof to.heading === "number" && Number.isFinite(to.heading)) return (to.speed ?? 0) > 0.5 ? norm(to.heading) : null;
+  return kmBetween(from, to) * 1000 >= Math.max(MIN_MOVE_M, from.accuracy, to.accuracy) ? bearingTo(from, to) : null;
 }
 
 /** Signed shortest turn from `from` to `to`: positive is clockwise (to the right). */

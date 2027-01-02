@@ -51,8 +51,12 @@ function SheetOverlay({
  * Android's back button or gesture closes the open sheet instead of leaving the page (CloseWatcher: Chrome and Android
  * WebView; elsewhere back navigates as before). Inside the portal, so it is mounted only while the sheet is open.
  */
-function BackClose() {
+function BackClose({ onBack }: { onBack?: () => void }) {
   const button = React.useRef<HTMLButtonElement>(null)
+  const back = React.useRef(onBack)
+  React.useEffect(() => {
+    back.current = onBack
+  }, [onBack])
   React.useEffect(() => {
     const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher
     if (!Watcher) return
@@ -62,7 +66,7 @@ function BackClose() {
     } catch {
       return // not allowed without a user activation
     }
-    watcher.onclose = () => button.current?.click()
+    watcher.onclose = () => (back.current ? back.current() : button.current?.click())
     return () => watcher.destroy()
   }, [])
   return <SheetPrimitive.Close ref={button} tabIndex={-1} aria-hidden="true" className="hidden" />
@@ -74,6 +78,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   animateExit = true,
+  onBack,
   onOpenAutoFocus,
   onCloseAutoFocus,
   ...props
@@ -81,6 +86,8 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
   animateExit?: boolean
+  /** Back goes one step back inside the sheet instead of closing it. */
+  onBack?: () => void
 }) {
   const tCommon = useTranslations("common")
   const opener = React.useRef<Element | null>(null)
@@ -110,15 +117,17 @@ function SheetContent({
         }}
         onCloseAutoFocus={(e) => {
           onCloseAutoFocus?.(e)
-          const el = opener.current
-          if (e.defaultPrevented || !(el instanceof HTMLElement) || el === document.body || !el.isConnected) return
+          // Opened from a sheet that has closed since (More → Settings): the button of that sheet.
+          const el = opener.current?.isConnected ? opener.current : document.querySelector("[data-opens-sheet]")
+          if (e.defaultPrevented || !(el instanceof HTMLElement) || el === document.body) return
           e.preventDefault()
           el.focus()
         }}
         {...props}
       >
         {children}
-        <BackClose />
+        {/* A watcher serves once, so each step back has its own. */}
+        <BackClose key={onBack ? "step" : "close"} onBack={onBack} />
         {showCloseButton && (
           <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-2 right-2 flex size-12 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
             <XIcon className="size-4" />

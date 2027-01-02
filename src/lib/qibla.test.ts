@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { angleDelta, compassHeading, qiblaDirection, qiblaFor } from "./qibla";
+import { angleDelta, bearingTo, compassHeading, movementHeading, qiblaDirection, qiblaFor, qiblaPath } from "./qibla";
 
 describe("qiblaFor", () => {
   // Expected values from a separate vector calculation (tangent-plane dot products), not from this formula.
@@ -56,5 +56,37 @@ describe("compassHeading", () => {
     expect(compassHeading({ absolute: false, alpha: 90, beta: 0, gamma: 0 }, 0)).toBeNull();
     expect(compassHeading({ absolute: true, alpha: null, beta: null, gamma: null }, 0)).toBeNull();
     expect(compassHeading({ webkitCompassHeading: 10, webkitCompassAccuracy: -1, alpha: 1, beta: 0, gamma: 0 }, 0)).toBeNull();
+  });
+});
+
+describe("qiblaPath", () => {
+  it("runs from the place to the Kaaba along the shortest way, without jumping at the date line", () => {
+    for (const [lat, lng] of [[23.81, 90.41], [40.71, -74.01], [-36.85, 174.76], [21.3, -157.86]] as const) {
+      const path = qiblaPath(lat, lng);
+      expect(path[0]).toEqual([lat, lng]);
+      const [endLat, endLng] = path.at(-1)!;
+      expect(endLat).toBeCloseTo(21.4225, 3);
+      expect(Math.abs(angleDelta(endLng, 39.8262))).toBeLessThan(0.01);
+      for (let i = 1; i < path.length; i++) expect(Math.abs(path[i][1] - path[i - 1][1])).toBeLessThan(60);
+      // It leaves in the direction the compass shows.
+      expect(Math.abs(angleDelta(bearingTo({ lat, lng }, { lat: path[1][0], lng: path[1][1] }), qiblaFor(lat, lng).bearing))).toBeLessThan(0.5);
+    }
+  });
+});
+
+describe("movementHeading", () => {
+  const at = { lat: 23.81, lng: 90.41, accuracy: 8 };
+  it("uses the device's own heading while it moves", () => {
+    expect(movementHeading(at, { ...at, heading: 45, speed: 1.4 })).toBe(45);
+    expect(movementHeading(at, { ...at, heading: 45, speed: 0 })).toBeNull();
+  });
+  it("else compares two places, once they are further apart than the error", () => {
+    const north = (m: number, accuracy = 8) => ({ lat: at.lat + m / 111_195, lng: at.lng, accuracy });
+    expect(movementHeading(at, north(6))).toBeNull();
+    expect(movementHeading(at, north(12))).toBeCloseTo(0, 1);
+    expect(movementHeading(at, north(12, 40))).toBeNull();
+    // Standing still: a rough first position (Wi-Fi), then a good one (GPS) 500 m away.
+    expect(movementHeading({ ...at, accuracy: 1000 }, north(500, 5))).toBeNull();
+    expect(movementHeading(at, { lat: at.lat, lng: at.lng + 0.0005, accuracy: 5 })).toBeCloseTo(90, 0);
   });
 });

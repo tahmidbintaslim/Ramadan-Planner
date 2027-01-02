@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore, useEffect, type ReactNode } from "react";
+import { useCallback, useSyncExternalStore, useEffect } from "react";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { useTheme } from "next-themes";
 import {
@@ -12,22 +12,12 @@ import {
   PlusIcon,
   ResetIcon,
 } from "@/components/icons/islamic-icons";
-import { SettingsIcon } from "@/components/icons/islamic-icons";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatLocalizedNumber } from "@/lib/locale-number";
 
-// Text size and theme ("লেখা ও থিম", incl. Auto). Every header (app header, regular toolbar, landing, onboarding,
-// auth) opens them from the a-large-small control (TextThemeButton); the More sheet repeats them. There is no
-// floating button. The stored font size is applied on every page by <AccessibilitySidebar /> in the root.
+// Text size and theme (incl. Auto), shown at the top of Settings (the popup every gear opens, and the page). The stored
+// font size is applied on every page by <AccessibilitySidebar /> in the root.
 
 export const FONT_SIZE_KEY = "ramadan-planner-font-size";
 const FONT_SIZE_EVENT = "rp:font-size";
@@ -82,19 +72,6 @@ export function useFontSize(): [number, (size: number) => void] {
   return [size, set];
 }
 
-/** Maps fontSize percentage 80–150 to a Tailwind fractional width class */
-function fontBarWidthClass(size: number): string {
-  const pct = ((size - MIN_FONT_SIZE) / (MAX_FONT_SIZE - MIN_FONT_SIZE)) * 100;
-  if (pct <= 0) return "w-0";
-  if (pct <= 15) return "w-[14%]";
-  if (pct <= 30) return "w-[28%]";
-  if (pct <= 45) return "w-[42%]";
-  if (pct <= 55) return "w-[57%]";
-  if (pct <= 70) return "w-[71%]";
-  if (pct <= 85) return "w-[85%]";
-  return "w-full";
-}
-
 /** The controls themselves: font size and theme (Light / Night / System / Auto). */
 export function AccessibilityControls({ className }: { className?: string }) {
   const t = useTranslations("accessibility");
@@ -117,47 +94,9 @@ export function AccessibilityControls({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-4", className)}>
       <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">{t("fontSize")}</p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setFontSize(fontSize - STEP)}
-            disabled={fontSize <= MIN_FONT_SIZE}
-            aria-label={t("decrease")}
-          >
-            <MinusIcon size={18} />
-          </Button>
-
-          <div className="flex-1 text-center">
-            <span className="text-sm font-medium tabular-nums" aria-live="polite">
-              {formatLocalizedNumber(fontSize, locale)}%
-            </span>
-          </div>
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setFontSize(fontSize + STEP)}
-            disabled={fontSize >= MAX_FONT_SIZE}
-            aria-label={t("increase")}
-          >
-            <PlusIcon size={18} />
-          </Button>
-
-          <Button variant="ghost" size="icon" onClick={() => setFontSize(DEFAULT_FONT_SIZE)} aria-label={t("reset")}>
-            <ResetIcon size={18} />
-          </Button>
-        </div>
-
-        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-          <div className={cn("h-full bg-primary rounded-full transition-all", fontBarWidthClass(fontSize))} />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">{t("theme")}</p>
-        <div className="grid grid-cols-2 gap-2">
+        <p id="theme-label" className="rp-small text-rp-muted">{t("theme")}</p>
+        {/* Four across, or two when the text is large. */}
+        <div role="group" aria-labelledby="theme-label" className="grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-2">
           {themeOptions.map((option) => (
             <button
               key={option.value}
@@ -165,37 +104,37 @@ export function AccessibilityControls({ className }: { className?: string }) {
               onClick={() => setTheme(option.value)}
               aria-pressed={mounted ? theme === option.value : undefined}
               className={cn(
-                "flex min-h-12 flex-col items-center justify-center gap-1 rounded-rp-input px-2 py-2 transition-colors",
+                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-rp-input border px-1 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus",
                 mounted && theme === option.value
-                  ? "border border-rp-accent bg-rp-live text-rp-on-live"
-                  : "border border-rp-input bg-rp-accent-tint text-rp-ink hover:text-rp-accent",
+                  ? "border-rp-accent bg-rp-live text-rp-on-live"
+                  : "border-rp-input bg-rp-accent-tint text-rp-ink hover:text-rp-accent",
               )}
-              aria-label={option.label}
             >
-              <option.icon size={18} />
+              <option.icon size={20} aria-hidden />
               <span className="rp-caption">{option.label}</span>
             </button>
           ))}
         </div>
       </div>
-    </div>
-  );
-}
 
-/** A dialog with the controls, opened by `trigger` (the desktop side-nav footer, the landing header, onboarding). */
-export function AccessibilityDialog({ trigger }: { trigger: ReactNode }) {
-  const t = useTranslations("accessibility");
-  return (
-    <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription className="sr-only">{t("title")}</DialogDescription>
-        </DialogHeader>
-        <AccessibilityControls />
-      </DialogContent>
-    </Dialog>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="rp-row min-w-min flex-1 text-rp-ink">{t("fontSize")}</p>
+        {fontSize === DEFAULT_FONT_SIZE ? null : (
+          <Button variant="ghost" size="icon" onClick={() => setFontSize(DEFAULT_FONT_SIZE)} aria-label={t("reset")}>
+            <ResetIcon size={20} />
+          </Button>
+        )}
+        <Button variant="outline" size="icon" onClick={() => setFontSize(fontSize - STEP)} disabled={fontSize <= MIN_FONT_SIZE} aria-label={t("decrease")}>
+          <MinusIcon size={20} />
+        </Button>
+        <span className="rp-callout min-w-[3.5rem] text-center text-rp-ink tabular-nums" aria-live="polite">
+          {formatLocalizedNumber(fontSize, locale)}%
+        </span>
+        <Button variant="outline" size="icon" onClick={() => setFontSize(fontSize + STEP)} disabled={fontSize >= MAX_FONT_SIZE} aria-label={t("increase")}>
+          <PlusIcon size={20} />
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -206,35 +145,6 @@ function FontSizeSync() {
     applyFontSize(fontSize);
   }, [fontSize]);
   return null;
-}
-
-/**
- * The "লেখা ও থিম" / "Text & Theme" control (v4): lucide a-large-small 24 optically centred in a 44×44 hit box,
- * named by aria-label. Opens the controls in a dialog: app header and toolbar, landing header, onboarding, auth.
- */
-export function TextThemeButton({ className, tone = "page" }: { className?: string; tone?: "page" | "live" }) {
-  const t = useTranslations("accessibility");
-  return (
-    <AccessibilityDialog
-      trigger={
-        <button
-          type="button"
-          data-testid="text-theme-button"
-          aria-label={t("title")}
-          title={t("title")}
-          className={cn(
-            "inline-flex size-11 shrink-0 items-center justify-center rounded-rp-full transition-colors outline-none focus-visible:ring-2",
-            tone === "live"
-              ? "text-rp-on-live hover:bg-white/15 focus-visible:ring-white"
-              : "text-rp-ink hover:bg-rp-accent-tint focus-visible:ring-rp-focus",
-            className,
-          )}
-        >
-          <SettingsIcon size={24} aria-hidden />
-        </button>
-      }
-    />
-  );
 }
 
 /** Root-level: applies the stored font size on every page. */

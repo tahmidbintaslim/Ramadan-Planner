@@ -10,6 +10,7 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { useTranslations } from "@/i18n/use-intl";
 import { prefetchAppData } from "@/lib/prefetch-app-data";
 import { QURAN_OFFLINE_KEY } from "@/lib/sign-out-cleanup";
+import { preloadSettingsPopup } from "@/components/settings/settings-popup";
 import { track } from "@/lib/track";
 import { useRouter } from "@tanstack/react-router";
 import { usePlaceNameLanguage } from "@/hooks/use-place-name-language";
@@ -75,7 +76,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
-    const id = idle(() => prefetchAppData());
+    const id = idle(() => {
+      prefetchAppData();
+      preloadSettingsPopup();
+    });
     return () => cancel(id);
   }, []);
   // Focus order: skip link, sidebar (regular), header / toolbar, content, tab bar (compact, medium).

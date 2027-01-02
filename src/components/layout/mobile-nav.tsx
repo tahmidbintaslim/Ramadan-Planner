@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { settingsLinkClick } from "@/lib/settings-popup";
 import { cn } from "@/lib/utils";
 import { LUCIDE_STROKE, MORE_ICON, PRIMARY_NAV, SECONDARY_NAV, isNavActive, type NavItem } from "./nav-items";
 import { GuestAuthButtons, LanguageSegmented } from "./shell-actions";
@@ -59,7 +60,10 @@ function MoreSheetBody({ onNavigate }: { onNavigate: () => void }) {
                   <li key={item.href} className="relative after:absolute after:right-0 after:bottom-0 after:left-14 after:h-px after:bg-rp-rule last:after:hidden">
                     <Link
                       href={item.href}
-                      onClick={onNavigate}
+                      onClick={(e) => {
+                        onNavigate();
+                        settingsLinkClick(e);
+                      }}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "rp-row flex min-h-[52px] items-center gap-4 px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rp-focus",
@@ -132,6 +136,7 @@ export function MobileNav() {
             <SheetTrigger asChild>
               <button
                 type="button"
+                data-opens-sheet
                 className={cn(itemClass, moreActive || moreOpen ? "text-rp-selected" : "text-rp-muted hover:text-rp-ink")}
               >
                 <TabContent icon={MORE_ICON} label={t("more")} active={moreActive} />

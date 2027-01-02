@@ -37,7 +37,7 @@ script-src 'self' 'nonce-<per request>'
   https://js.stripe.com                                                   Stripe.js (donations)
   https://*.clarity.ms;                                                   Microsoft Clarity tag (public pages only)
 style-src 'self' 'unsafe-inline';                 Clerk and Radix inject inline styles at runtime
-img-src 'self' data: blob: https://img.clerk.com https://*.clarity.ms;
+img-src 'self' data: blob: https://img.clerk.com https://tile.openstreetmap.org https://*.clarity.ms;
 font-src 'self' data:;                            fonts are self-hosted (@fontsource)
 connect-src 'self' https://geocoding-api.open-meteo.com https://nbsbfhtsnitkchclxlwx.supabase.co https://*.clerk.accounts.dev https://clerk.ramadan.tahmid.space
   https://*.protect.clerk.com:* https://clerk-telemetry.com https://cloudflareinsights.com https://api.stripe.com
@@ -53,6 +53,7 @@ manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 How the hosts were found:
 
 - **Clerk**: a publishable key is `pk_(test|live)_` plus base64 of `<frontend-api-host>$`. Development instances use `<slug>.clerk.accounts.dev` (hence the wildcard). The production instance will use `clerk.ramadan.tahmid.space`. Once production runs on the production instance, drop `*.clerk.accounts.dev`.
+- **OpenStreetMap** (`tile.openstreetmap.org`): the pictures of the Qibla map, asked for only while the map is on screen.
 - **Clerk Protect**: Clerk's fraud checks load from `cdn.protect.clerk.com`. When they cannot run, Clerk can refuse every browser sign-up ([Require Device Intelligence checks](https://clerk.com/docs/guides/protect/protections/require-device-intelligence)). The three entries are the ones in [Clerk's CSP guide](https://clerk.com/docs/guides/secure/best-practices/csp-headers); `:*` in `connect-src` is needed because the checks also use other ports.
 - **Quran audio**: `/api/quran?surah=N` returns `audio[].originalUrl` on `serverN.mp3quran.net` (the reader plays `originalUrl` first) and `audio[].url` on `github.com`, which redirects to `raw.githubusercontent.com`. Ayah audio in the source data uses `everyayah.com` and `the-quran-project.github.io`.
 - **Vercel Analytics**: production loads `/_vercel/insights/script.js` and posts to `/_vercel/insights/*` (same origin). `va.vercel-scripts.com` is the debug/dev script.

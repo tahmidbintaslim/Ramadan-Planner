@@ -3,39 +3,14 @@
 import type { ComponentType } from "react";
 import { FileText, Info, Mail, Sparkles } from "lucide-react";
 import { version } from "../../../package.json";
-import { useLocaleSwitch } from "@/components/layout/shell-actions";
-import { AccessibilityControls } from "@/components/shared/accessibility-sidebar";
 import { LUCIDE_STROKE } from "@/components/layout/nav-items";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
 import { localizeAsciiDigits } from "@/lib/locale-number";
+import { SETTINGS_SECTION_TITLES, type SettingsSectionId } from "@/lib/settings-popup";
 import { cn } from "@/lib/utils";
 import { AccountScreen } from "./account-screen";
 import { DIVIDER, LocationPrayerCard, ROW } from "./location-prayer-card";
-import { ChoiceRows, GROUP, SettingsRow, SettingsScreen } from "./settings-ui";
-
-function LanguageScreen() {
-  const t = useTranslations("settings");
-  const locale = useLocale();
-  const { switchLocale, isPending } = useLocaleSwitch();
-  return (
-    <ChoiceRows
-      name="language"
-      label={t("language")}
-      value={locale.startsWith("bn") ? "bn" : "en"}
-      options={[
-        { value: "bn", label: "বাংলা", lang: "bn" },
-        { value: "en", label: "English", lang: "en" },
-      ]}
-      onChange={() => {
-        if (!isPending) switchLocale();
-      }}
-    />
-  );
-}
-
-function AppearanceScreen() {
-  return <AccessibilityControls className="space-y-6 rounded-rp-md bg-rp-surface p-4" />;
-}
+import { GROUP, SettingsRow, SettingsScreen } from "./settings-ui";
 
 function AboutScreen() {
   const t = useTranslations("settings");
@@ -61,25 +36,18 @@ function AboutScreen() {
   );
 }
 
-/** Each pushed settings screen: its title's message [namespace, key] and its content. */
-export const SETTINGS_SECTIONS = {
-  language: { title: ["settings", "language"], Content: LanguageScreen },
-  appearance: { title: ["accessibility", "title"], Content: AppearanceScreen },
-  "prayer-times": { title: ["calc", "sectionTitle"], Content: LocationPrayerCard },
-  account: { title: ["settings", "account"], Content: AccountScreen },
-  about: { title: ["settings", "about"], Content: AboutScreen },
-} as const satisfies Record<string, { title: readonly [string, string]; Content: ComponentType }>;
-export type SettingsSectionId = keyof typeof SETTINGS_SECTIONS;
-
-export function isSettingsSection(id: string): id is SettingsSectionId {
-  return Object.hasOwn(SETTINGS_SECTIONS, id);
-}
+/** What each settings screen shows, as a page (/settings/account) or in the popup. */
+export const SETTINGS_SCREENS: Record<SettingsSectionId, ComponentType> = {
+  "prayer-times": LocationPrayerCard,
+  account: AccountScreen,
+  about: AboutScreen,
+};
 
 export function SettingsSection({ id }: { id: SettingsSectionId }) {
-  const { title, Content } = SETTINGS_SECTIONS[id];
+  const Content = SETTINGS_SCREENS[id];
   const t = useTranslations();
   return (
-    <SettingsScreen title={t(title.join("."))}>
+    <SettingsScreen title={t(SETTINGS_SECTION_TITLES[id].join("."))}>
       <Content />
     </SettingsScreen>
   );
