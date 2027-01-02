@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { BellIcon, LoginIcon, UserAddIcon } from "@/components/icons/islamic-icons";
+import { BellIcon, LoginIcon, SettingsIcon, UserAddIcon } from "@/components/icons/islamic-icons";
 import { Show } from "@clerk/tanstack-react-start";
 import { FocusSafeButton } from "@/components/ui/focus-safe-button";
 import { useLocale, useTranslations } from "@/i18n/use-intl";
@@ -10,6 +10,7 @@ import { switchLocaleAction } from "@/actions/locale";
 import { Link } from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { SegmentThumb } from "@/components/ui/segment-thumb";
+import { openSettings, settingsLinkClick } from "@/lib/settings-popup";
 import { cn } from "@/lib/utils";
 
 /** Toggles bn/en and re-runs the root loader so the new locale's messages render. */
@@ -78,11 +79,21 @@ export function LanguageSegmented({ className }: { className?: string }) {
   );
 }
 
-/** The bell: Reminders (44 hit, the sidebar's bell). */
+/** The gear of every header: the settings popup, the same one the sidebar and the More sheet open. */
+export function SettingsButton({ className }: { className?: string }) {
+  const t = useTranslations("settings");
+  return (
+    <button type="button" data-testid="settings-button" aria-haspopup="dialog" aria-label={t("title")} title={t("title")} onClick={() => openSettings()} className={cn(roundButtonClass, className)}>
+      <SettingsIcon size={24} aria-hidden />
+    </button>
+  );
+}
+
+/** The bell: Reminders, in the settings popup (44 hit, the sidebar's bell). */
 export function RemindersButton({ className }: { className?: string }) {
   const tNav = useTranslations("nav");
   return (
-    <Link href="/reminders" aria-label={tNav("reminders")} className={cn(roundButtonClass, className)}>
+    <Link href="/reminders" onClick={settingsLinkClick} aria-label={tNav("reminders")} className={cn(roundButtonClass, className)}>
       <BellIcon size={24} />
     </Link>
   );

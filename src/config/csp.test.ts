@@ -25,6 +25,8 @@ describe("content security policy", () => {
     // The Quran search by meaning calls the Peace AI search edge function from the browser.
     expect(directive("connect-src")).toContain("https://nbsbfhtsnitkchclxlwx.supabase.co");
     expect(directive("img-src")).toContain("https://img.clerk.com");
+    // The Qibla map.
+    expect(directive("img-src")).toContain("https://tile.openstreetmap.org");
     expect(directive("script-src")).toEqual(expect.arrayContaining(["'self'", "https://va.vercel-scripts.com", "https://js.stripe.com"]));
     // Cloudflare Web Analytics: the beacon script and the endpoint it reports to.
     expect(directive("script-src")).toContain("https://static.cloudflareinsights.com");

@@ -1,6 +1,6 @@
 import { test, expect, visit } from "./fixtures";
 
-// Settings is a list of rows with their current value (Figma page 12, D2); each opens its own screen. (The CI
+// The settings page (the popup shows the same list: settings-popup.spec.ts): switches on top, then rows with their value. (The CI
 // placeholder key never loads Clerk, so signed-in rows are not covered here.)
 
 test.use({ viewport: { width: 390, height: 844 }, appLocale: "en" });
@@ -10,11 +10,9 @@ test("each row shows its value and opens its screen; back returns to the list wi
   await visit(page, "/today");
   await visit(page, "/settings");
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
-  // No inline controls on the list itself.
-  await expect(page.getByRole("main").getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("main").getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
   const rows = {
-    "Language English": ["/settings/language", "Language"],
-    "Text & Theme Dark": ["/settings/appearance", "Text & Theme"],
     "Location & prayer times Dhaka": ["/settings/prayer-times", "Location & prayer times"],
     "About the app": ["/settings/about", "About the app"],
   };
@@ -38,12 +36,15 @@ test("each row shows its value and opens its screen; back returns to the list wi
 });
 
 test("a deep link opens a screen directly and its back link goes to the list; an unknown one is a 404", async ({ page }) => {
-  await visit(page, "/settings/appearance");
-  await page.getByRole("button", { name: "Light" }).click();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+  await visit(page, "/settings/about");
   await page.getByRole("link", { name: "Back to Settings" }).click();
   await expect(page).toHaveURL(/\/settings$/);
   expect((await page.goto("/settings/nope"))?.status()).toBe(404);
+  // These two are switches on the list now.
+  for (const old of ["language", "appearance"]) {
+    await page.goto(`/settings/${old}`);
+    await expect(page).toHaveURL(/\/settings$/);
+  }
 });
 
 test("Google's sign-in result lands on the calendar part of Reminders, where a guest is asked to sign in; the old screens' links still work", async ({ page }) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "@/i18n/use-intl";
@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils";
 import { DIVIDER, ROW } from "./location-prayer-card";
 
 export const GROUP = "overflow-hidden rounded-rp-md bg-rp-surface";
+
+/** Set inside the settings popup: a row whose screen the popup can show opens there instead of leaving the page. */
+const SettingsNavContext = createContext<((e: MouseEvent<HTMLAnchorElement>, href: string) => void) | null>(null);
+export const SettingsNav = SettingsNavContext.Provider;
 
 /** One settings row (Figma page 12, D2): icon, label, the current value and a chevron. */
 export function SettingsRow({
@@ -25,9 +29,17 @@ export function SettingsRow({
   value?: string | null;
   onClick?: () => void;
 }) {
+  const open = useContext(SettingsNavContext);
   return (
     <li className={DIVIDER}>
-      <Link href={href} onClick={onClick} className={cn(ROW, "py-2")}>
+      <Link
+        href={href}
+        onClick={(e) => {
+          onClick?.();
+          open?.(e, href);
+        }}
+        className={cn(ROW, "py-2")}
+      >
         <Icon size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
         {/* Never narrower than its longest word: the value gives way instead. */}
         <span className="min-w-min flex-1">{label}</span>

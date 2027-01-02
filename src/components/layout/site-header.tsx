@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-intl";
 import { Link } from "@/components/shared/link";
 import { BrandMark } from "@/components/icons/brand-mark";
-import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
 import { cn } from "@/lib/utils";
-import { LanguageSegmented } from "./shell-actions";
+import { LanguageSegmented, SettingsButton } from "./shell-actions";
 
 /** The brand tile + name (v4): 40 teal tile, radius 12, the logo mark (white crescent, gold star); Headline name. */
 export function BrandLockup({ className }: { className?: string }) {
@@ -48,7 +47,7 @@ export function SiteHeader({ className, children, actions }: { className?: strin
         <div className="flex items-center gap-2">
           {children}
           <LanguageSegmented className="hidden medium:inline-grid" />
-          <TextThemeButton />
+          <SettingsButton />
           {actions}
         </div>
       </div>

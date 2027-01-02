@@ -2,8 +2,7 @@ import { track } from "@/lib/track";
 import { useRouter } from "@tanstack/react-router";
 import { useTranslations } from "@/i18n/use-intl";
 import { Button } from "@/components/ui/button";
-import { TextThemeButton } from "@/components/shared/accessibility-sidebar";
-import { LanguageSegmented } from "@/components/layout/shell-actions";
+import { LanguageSegmented, SettingsButton } from "@/components/layout/shell-actions";
 import { usePlaceSaved } from "@/hooks/use-place-saved";
 import { defaultLocation, markOnboardingDone, writeStoredLocation, type StoredLocation } from "@/lib/user-location";
 import { LocationPickerFields, useLocationPicker } from "./location-picker";
@@ -42,7 +41,7 @@ export function WelcomeScreen() {
       <main id="main-content" className="mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top))] w-full max-w-[560px] flex-col px-4 medium:px-6">
         <div className="flex min-h-14 items-center justify-between pt-2">
           <LanguageSegmented />
-          <TextThemeButton className="-mr-2" />
+          <SettingsButton className="-mr-2" />
         </div>
         {/* Short on purpose: the offline question is above the buttons on a 360 x 640 phone. */}
         <div className="flex flex-col gap-1 pt-4 pb-5">

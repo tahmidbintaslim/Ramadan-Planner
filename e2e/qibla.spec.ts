@@ -18,22 +18,66 @@ async function point(page: Page, type: string, reading: Record<string, unknown>)
   );
 }
 
-test("without a sensor: a fixed dial, the written direction, the angle and the distance", async ({ page, appErrors }) => {
+test.beforeEach(({ page }) =>
+  page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>' })),
+);
+
+test("a computer: a map with the line to the Kaaba that follows when it is moved, and a code to open it on a phone", async ({ page, appErrors }) => {
   await visit(page, "/qibla");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
   await expect(page).toHaveTitle(/কিবলা/);
   const card = page.getByTestId("qibla-card");
-  await expect(card).toHaveAttribute("data-status", "none");
+  const map = card.getByRole("application");
+  await expect(map.locator("path")).toHaveCount(2);
+  await expect(map.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
   await expect(card.getByTestId("qibla-state")).toHaveText("পশ্চিম, সামান্য উত্তরে");
-  await expect(card.getByTestId("qibla-no-sensor")).toBeVisible();
-  await expect(page.getByRole("img", { name: "কিবলা পশ্চিম, সামান্য উত্তরে, উত্তর থেকে ডানে ২৭৮°" })).toBeVisible();
   await expect(page.getByTestId("qibla-details")).toContainText("৫,১৭২ কিমি");
-  // Without a compass the card already says the direction: the list does not repeat it.
-  await expect(page.getByTestId("qibla-details").getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByTestId("qibla-phone")).toBeVisible();
+  // Zoomed out and dragged east, the middle of the map is another country with another direction.
+  const line = () => map.locator("path").last().getAttribute("d");
+  const before = await line();
+  for (let i = 0; i < 8; i++) {
+    await map.getByRole("button", { name: "ছোট করে দেখুন" }).click();
+    await page.waitForTimeout(300);
+  }
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 200, box.y + 60, { steps: 8 });
+  await page.mouse.up();
+  await expect(card.getByTestId("qibla-state")).not.toHaveText("পশ্চিম, সামান্য উত্তরে");
+  expect(await line()).not.toBe(before);
   // The place can be changed here.
   await page.getByTestId("qibla-details").getByRole("button").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(appErrors()).toEqual([]);
+});
+
+test("without a compass the dial is turned by hand, and says which way to turn", async ({ page }) => {
+  await visit(page, "/qibla");
+  const card = page.getByTestId("qibla-card");
+  await expect(card).toHaveAttribute("data-status", "none");
+  await card.getByRole("radio", { name: "কম্পাস" }).click();
+  await expect(page.getByRole("img", { name: "কিবলা পশ্চিম, সামান্য উত্তরে, উত্তর থেকে ডানে ২৭৮°" })).toBeVisible();
+  const slider = card.getByRole("slider", { name: /আমার মুখ যেদিকে/ });
+  await slider.fill("180");
+  await expect(card.getByTestId("qibla-state")).toHaveText("ডানে ঘুরুন ৯৮°");
+  await slider.fill("278");
+  await expect(card).toHaveAttribute("data-facing", "true");
+});
+
+test.describe("moving", () => {
+  test.use({ permissions: ["geolocation"], geolocation: { latitude: 23.81, longitude: 90.41, accuracy: 5 } });
+  test("the way someone walks gives the direction to turn", async ({ page, context }) => {
+    await visit(page, "/qibla");
+    const card = page.getByTestId("qibla-card");
+    await card.getByRole("button", { name: "আমার অবস্থান দেখান" }).click();
+    await expect(card).toContainText("হাঁটা শুরু করুন");
+    await page.waitForTimeout(500);
+    // 22 metres to the north.
+    await context.setGeolocation({ latitude: 23.8102, longitude: 90.41, accuracy: 5 });
+    await expect(card.getByTestId("qibla-state")).toHaveText("বাঁয়ে ঘুরুন ৮২°");
+  });
 });
 
 test.describe("phone", () => {
@@ -92,6 +136,9 @@ test.describe("phone", () => {
     await page.evaluate(() => sessionStorage.setItem("answer", "denied"));
     await page.reload();
     await card.getByRole("button", { name: "Turn on the compass" }).click();
+    // The map takes over; the dial says why it does not turn by itself.
+    await expect(card.getByRole("application")).toBeVisible();
+    await card.getByRole("radio", { name: "Compass" }).click();
     await expect(card.getByTestId("qibla-no-sensor")).toContainText("not allowed");
     await expect(card.getByTestId("qibla-state")).toHaveText("West, slightly north");
   });
