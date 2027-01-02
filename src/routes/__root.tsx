@@ -221,11 +221,9 @@ function RootDocument({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
     <html lang={locale} data-clerk={clerk ? "" : undefined} suppressHydrationWarning>
       <head>
-        {/* First, and so before the stylesheet: a script after it waits for it. */}
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_RUN_SCRIPT }} />
         <HeadContent />
         {/* Before hydration: next-themes' own script sets the .dark class; this sets the matching theme-color. */}
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT + FIRST_RUN_SCRIPT }} />
       </head>
       <body className="antialiased bg-background text-foreground">
         {/* Bengali sign-in and sign-up in the Bengali UI (#48; Clerk's Bengali strings), in the app's teal and type. */}
