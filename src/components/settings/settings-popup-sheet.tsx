@@ -39,7 +39,7 @@ export function SettingsPopupSheet() {
           <SheetDescription className="sr-only">{t("settings.popupDescription")}</SheetDescription>
         </div>
         {/* The popup's own title stands in for the page's. */}
-        <div key={screen} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [&_h1]:hidden">
+        <div key={screen} className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [&_h1]:hidden">
           <SettingsNav
             value={(e, href) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
