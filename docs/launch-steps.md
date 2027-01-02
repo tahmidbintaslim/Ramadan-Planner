@@ -1,35 +1,38 @@
 # Launch steps for the founder
 
 What is left for the February 2027 launch that needs the founder's own accounts, in order of deadline. Written on
-29 December 2026, after #137, #146, #148, #150, #151 and #152 were merged. Skip what is already done and tick each step
+29 December 2026; the Android and iPhone dates were reset on 2 January 2027. Skip what is already done and tick each step
 here or in the pull request.
 
 Goal: web, Android, iPhone, Windows, macOS and Linux between 1 and 7 February 2027. Ramadan starts around 9 February.
 
 | | Step | By | If it is late |
 | --- | --- | --- | --- |
-| ☐ | [1. Open the Play Console account](#1-open-the-play-console-account) | 30 Dec | Android moves back day for day |
-| ☐ | [2. Run migration 017](#2-run-migration-017-and-check-one-notification) | 31 Dec | Testers get no push reminders |
+| ☐ | [1. Finish the Play Console account](#1-finish-the-play-console-account) | 3 Jan (open, two checks left) | Android moves back day for day |
+| ☐ | [2. Run migration 017](#2-run-migration-017-and-check-one-notification) | Run 29 Dec; one real notification left to check | Testers may get no push reminders |
 | ☐ | [3. Check sign-up in Clerk](#3-check-sign-up-in-clerk) | 31 Dec | New people may not be able to sign up |
-| ☐ | [4. Build Android and start the closed test](#4-build-android-and-start-the-closed-test) | Upload 31 Dec, 12 testers in by 5 Jan | After 10 Jan, Android probably misses the launch week |
+| ☐ | [4. Build Android and start the closed test](#4-build-android-and-start-the-closed-test) | Upload 3 Jan, 12 testers in by 8 Jan | After 10 Jan, Android probably misses the launch week |
 | ☐ | [5. Add Google's signing key](#5-add-googles-signing-key) | Same day as the first upload | The app shows Chrome's address bar |
-| ☐ | [6. Apple account, then the iPhone app](#6-apple-account-then-the-iphone-app) | Account 2 Jan, submit 15 Jan | iPhone comes after the launch |
+| ☐ | [6. Apple account, then the iPhone app](#6-apple-account-then-the-iphone-app) | Account 8 Jan, submit 20 Jan | iPhone comes after the launch |
 | ☐ | [7. Microsoft account, then Windows](#7-microsoft-account-then-windows) | Account 8 Jan, submit 18 Jan | Windows users install from the browser |
-| ☐ | [8. Ask Google for production access](#8-ask-google-for-production-access) | 19 Jan | Android misses 1 February |
+| ☐ | [8. Ask Google for production access](#8-ask-google-for-production-access) | 22 Jan, or 14 days after the 12th tester joins | Android misses the launch week |
 
 From 1 February: fixes only.
 
 **Why Android comes first.** Google wants 12 testers for 14 days in a row, then takes up to about 7 days to grant
-production access, and an app review can take 7 days or longer. Testers in on 5 January means ready between 26 January
-and 2 February.
+production access, and an app review can take 7 days or longer. Testers in on 8 January means ready between 29 January
+and 5 February. Google also reviews the closed test itself before testers can join, so upload as early as possible.
 
-## 1. Open the Play Console account
+## 1. Finish the Play Console account
 
-1. Sign up at <https://play.google.com/console/signup>. Turn on 2-Step Verification for that Google account first.
-2. Choose the account type. A new **personal** account must run the 12 tester test in step 4.
-3. Pay the one-time $25 fee and finish the identity check. Have your ID ready, with the same name as on the account.
-   Personal accounts are also asked to confirm that they have a real Android phone.
-4. **Create app**: Ramadan Planner, App, Free.
+The account is open. It is a **personal** account created on 18 February 2026, so the 12 tester test in step 4 applies
+(Google's rule covers personal accounts created after 13 November 2023). Seen in Play Console on 2 January: two checks are
+left, and no app can be created before both are done.
+
+1. **Verify access to an Android mobile device**: install the Google Play Console app on a real Android phone, sign in with
+   the account that owns the developer account, and tap Verify.
+2. **Verify contact phone number**: it opens after the other checks are accepted.
+3. **Create app**: Ramadan Planner, App, Free.
 
 **Done when** the Dashboard of the new app opens and shows no waiting identity check.
 
@@ -101,10 +104,10 @@ Use a new build. Files built before #148 can crash on opening.
    `store/play/` and, for step 6, `store/ios/`. That folder is not in git.
 4. **Test and release → Testing → Closed testing** → open the track:
    - Countries: every country where a tester lives.
-   - Testers: an email list, with the Google account address of each tester. Nusrat is collecting the testers. Keep the
-     addresses out of this repository. Aim for 15 or more, so that one person leaving does not matter.
+   - Testers: an email list, with the address each tester uses in the Play Store on their Android phone. The founder is
+     collecting the testers. Keep the addresses out of this repository. Aim for 15 or more, so that one person leaving does not matter.
    - Create a release, let Google manage the signing key, upload the `.aab`, and send it for review.
-5. When the release is published, copy the opt-in link from the Testers tab and send it to Nusrat. Each tester must open
+5. When the release is published, copy the opt-in link from the Testers tab and send it to the testers. Each one must open
    it, press the button to join, install the app from Google Play, and **stay in for 14 days in a row**.
 
 **Done when** Play Console shows at least 12 testers opted in. Write that date down: step 8 is 14 days later.
@@ -137,7 +140,7 @@ Google's guide: [Use Play App Signing](https://support.google.com/googleplay/and
 
 Open the account now, because the check can take time.
 
-1. Enrol as an individual at <https://developer.apple.com/programs/enroll/>, with two-factor authentication on and your
+1. Not open yet on 2 January. Enrol as an individual at <https://developer.apple.com/programs/enroll/>, with two-factor authentication on and your
    legal name. It costs $99 a year, and an individual's legal name is shown as the seller. If no confirmation has come 24
    hours after paying, contact Apple.
 2. In [App Store Connect](https://appstoreconnect.apple.com), create the app with bundle ID `space.tahmid.ramadanplanner`.
@@ -152,10 +155,10 @@ Open the account now, because the check can take time.
    App Store Connect. Raise the build number for every new upload.
 5. Test it with TestFlight on a real iPhone: open, sign in, prayer times, offline, swipe back.
 6. Fill in the listing and App Privacy from [store-listing.md](store-listing.md), with the pictures in `store/ios/`, and
-   submit by 15 January.
+   submit by 20 January. If the account opens later than that, launch without the iPhone app.
 
-**Before submitting,** take reminders out of the iPhone text: this app cannot receive them yet
-([apps.md](apps.md#known-limits)).
+Reminders can stay in the iPhone text: since #183 the phone keeps them itself, for 7 days after the app was last opened
+([apps.md](apps.md#known-limits)). Check one on the real iPhone in step 5 first.
 
 **Done when** the status is Waiting for Review. Apple may refuse it as a wrapped website (guideline 4.2), or because it
 asks for an account that a feature does not need (5.1.1(v)). Do not hold the launch for it: iPhone users can add the site
@@ -189,7 +192,7 @@ Microsoft's guides: [open an account](https://learn.microsoft.com/en-us/windows/
 ## 8. Ask Google for production access
 
 1. After 14 full days with 12 or more testers, open the app's Dashboard → **Apply for production**.
-2. Google asks how you found testers, what they said and what you changed. Nusrat can prepare the testers' feedback.
+2. Google asks how you found testers, what they said and what you changed. Ask the testers for feedback on day 7 and day 14.
 3. When access is granted, usually within 7 days, go to **Test and release → Production**, create a release with the
    newest tested build, and send it for review.
 
