@@ -16,6 +16,11 @@ test("desktop: the toolbar gear and the sidebar's Settings open the same popup, 
     await expect(popup).toBeHidden();
     await expect(opener).toBeFocused();
   }
+  const bell = page.getByRole("banner").getByRole("link", { name: "Reminders" });
+  await bell.click();
+  await expect(page.getByRole("dialog", { name: "Reminders" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(bell).toBeFocused();
   await page.locator("aside").getByRole("link", { name: "Settings" }).click();
   await popup.getByRole("button", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
@@ -44,6 +49,7 @@ test.describe("phone", () => {
     await expect(page.getByRole("dialog", { name: "Reminders" }).getByTestId("reminder-add")).toBeVisible();
     await page.getByRole("dialog", { name: "Reminders" }).getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "More" })).toBeFocused();
     await expect(page).toHaveURL(/\/timetable$/);
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
     await expect(page.getByRole("main")).not.toContainText(/\d [AP]M/);
@@ -54,6 +60,38 @@ test.describe("phone", () => {
     await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
     await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
     await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // The same row, now on that page.
+    await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("Android's back goes to the list first, then closes", async ({ page }) => {
+    // Chromium here has no back button: stand in for its CloseWatcher.
+    await page.addInitScript(() => {
+      const open: { onclose?: () => void; destroy(): void }[] = [];
+      Object.assign(window, {
+        CloseWatcher: class {
+          onclose?: () => void;
+          constructor() {
+            open.push(this);
+          }
+          destroy() {
+            if (open.includes(this)) open.splice(open.indexOf(this), 1);
+          }
+        },
+        androidBack: () => open.pop()?.onclose?.(),
+      });
+    });
+    const back = () => page.evaluate(() => (window as unknown as { androidBack(): void }).androidBack());
+    await visit(page, "/today");
+    await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: /Location & prayer times/ }).click();
+    await expect(page.getByRole("dialog", { name: "Location & prayer times" })).toBeVisible();
+    await back();
+    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+    await back();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });

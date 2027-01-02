@@ -12,6 +12,7 @@ import { Input, fieldClass } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslations } from "@/i18n/use-intl";
+import { closeSettings } from "@/lib/settings-popup";
 import { clearPersonalDeviceData } from "@/lib/sign-out-cleanup";
 import { track } from "@/lib/track";
 import { usePause } from "@/hooks/use-pause";
@@ -68,6 +69,7 @@ export function AccountScreen() {
         return;
       }
       await clearPersonalDeviceData();
+      closeSettings();
       await signOut({ redirectUrl: "/" });
     });
   };
@@ -111,7 +113,11 @@ export function AccountScreen() {
           <span className="min-w-0 flex-1 truncate text-rp-muted">{user?.email}</span>
         </li>
         <li className={DIVIDER}>
-          <button type="button" onClick={() => openUserProfile()} className={ROW}>
+          <button type="button" onClick={() => {
+              // Clerk's own window opens outside the popup, which would keep the keyboard and the pointer.
+              closeSettings();
+              openUserProfile();
+            }} className={ROW}>
             <KeyRound size={24} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-icon" />
             <span className="min-w-0 flex-1">{t("signInAndSecurity")}</span>
             <ChevronRight size={20} strokeWidth={LUCIDE_STROKE} aria-hidden className="shrink-0 text-rp-muted" />

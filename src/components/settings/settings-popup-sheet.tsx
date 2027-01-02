@@ -20,6 +20,7 @@ export function SettingsPopupSheet() {
     <Sheet open={open} onOpenChange={(next) => !next && closeSettings()}>
       <SheetContent
         side="bottom"
+        onBack={screen === "list" ? undefined : () => openSettings()}
         // One height for every screen, so the popup does not jump between them.
         className="h-[88dvh] gap-0 overflow-hidden rounded-t-rp-xl border-0 bg-rp-page regular:inset-x-0 regular:top-[6dvh] regular:bottom-auto regular:mx-auto regular:w-full regular:max-w-[560px] regular:max-h-[760px] regular:rounded-rp-xl"
       >
@@ -27,8 +28,6 @@ export function SettingsPopupSheet() {
           {screen === "list" ? null : (
             <button
               type="button"
-              autoFocus
-              key={screen}
               aria-label={t("settings.back")}
               onClick={() => openSettings()}
               className="-ms-3 inline-flex size-11 shrink-0 items-center justify-center rounded-rp-full text-rp-accent hover:bg-rp-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
@@ -43,8 +42,15 @@ export function SettingsPopupSheet() {
         <div key={screen} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [&_h1]:hidden">
           <SettingsNav
             value={(e, href) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              // Already there, behind the popup.
+              if (href === window.location.pathname) {
+                e.preventDefault();
+                closeSettings();
+                return;
+              }
               const next = popupScreen(href);
-              if (!next || e.metaKey || e.ctrlKey || e.shiftKey) return;
+              if (!next) return;
               e.preventDefault();
               openSettings(next);
             }}

@@ -136,6 +136,7 @@ export function MobileNav() {
             <SheetTrigger asChild>
               <button
                 type="button"
+                data-opens-sheet
                 className={cn(itemClass, moreActive || moreOpen ? "text-rp-selected" : "text-rp-muted hover:text-rp-ink")}
               >
                 <TabContent icon={MORE_ICON} label={t("more")} active={moreActive} />

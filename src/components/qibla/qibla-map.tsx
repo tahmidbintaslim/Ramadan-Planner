@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTranslations } from "@/i18n/use-intl";
@@ -8,30 +8,28 @@ import { qiblaPath } from "@/lib/qibla";
 
 /** The whole town, so the map asks for no more detail than the saved place has; someone zooms in to their own street. */
 const START_ZOOM = 12;
-const OWN_PLACE_ZOOM = 17;
 
-interface Place {
+export interface MapView {
   lat: number;
   lng: number;
+  zoom?: number;
 }
 
 /**
  * A map with north at the top and the way to the Kaaba from its middle: move it until your home is in the middle. Loaded
- * only when shown (leaflet). Without a connection the line is still drawn, on an empty map.
+ * only when shown (leaflet); a new `key` shows another `start`. Without a connection the line is still drawn, on an empty map.
  */
-export function QiblaMap({ start, own, heading, onCentre }: { start: Place; own: Place | null; heading: number | null; onCentre: (place: Place) => void }) {
+export function QiblaMap({ start, heading, onMoved }: { start: MapView; heading: number | null; onMoved: (view: MapView) => void }) {
   const t = useTranslations("qibla");
   const box = useRef<HTMLDivElement>(null);
-  const map = useRef<L.Map | null>(null);
-  const centred = useRef(onCentre);
+  const moved = useRef(onMoved);
   useEffect(() => {
-    centred.current = onCentre;
-  }, [onCentre]);
+    moved.current = onMoved;
+  }, [onMoved]);
 
-  const { lat, lng } = start;
+  const [{ lat, lng, zoom = START_ZOOM }] = useState(start);
   useEffect(() => {
-    const m = L.map(box.current!, { center: [lat, lng], zoom: START_ZOOM, minZoom: 2, zoomControl: false, scrollWheelZoom: false });
-    map.current = m;
+    const m = L.map(box.current!, { center: [lat, lng], zoom, minZoom: 2, zoomControl: false, scrollWheelZoom: false });
     m.attributionControl.setPrefix(false);
     L.control.zoom({ position: "topright", zoomInTitle: t("zoomIn"), zoomOutTitle: t("zoomOut") }).addTo(m);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -48,28 +46,21 @@ export function QiblaMap({ start, own, heading, onCentre }: { start: Place; own:
     m.on("move", draw);
     m.on("moveend", () => {
       const c = m.getCenter().wrap();
-      centred.current({ lat: c.lat, lng: c.lng });
+      moved.current({ lat: c.lat, lng: c.lng, zoom: m.getZoom() });
     });
     // The wheel scrolls the page until someone is using the map.
     m.on("focus", () => m.scrollWheelZoom.enable());
     m.on("blur", () => m.scrollWheelZoom.disable());
-    return () => {
-      map.current = null;
-      m.remove();
-    };
-  }, [lat, lng, t]);
-
-  useEffect(() => {
-    if (own) map.current?.setView([own.lat, own.lng], Math.max(map.current.getZoom(), OWN_PLACE_ZOOM));
-  }, [own]);
+    return () => void m.remove();
+  }, [lat, lng, zoom, t]);
 
   return (
-    <div className="relative isolate w-full overflow-hidden rounded-rp-md border border-rp-rule" data-testid="qibla-map">
+    <div className="relative isolate w-full overflow-hidden rounded-rp-md border border-rp-rule has-[[role=application]:focus-visible]:ring-2 has-[[role=application]:focus-visible]:ring-rp-focus" data-testid="qibla-map">
       <div
         ref={box}
         role="application"
         aria-label={t("mapLabel")}
-        className="h-[min(52dvh,420px)] min-h-[280px] w-full bg-[#dfe7e4]! font-[inherit]! outline-none focus-visible:ring-2 focus-visible:ring-rp-focus focus-visible:ring-inset [&_.leaflet-bar_a]:size-11! [&_.leaflet-bar_a]:leading-[44px]! [&_.leaflet-bar_a]:text-[#10302B]!"
+        className="h-[min(52dvh,420px)] min-h-[280px] w-full bg-[#dfe7e4]! font-[inherit]! outline-none [&_.leaflet-bar_a]:size-11! [&_.leaflet-bar_a]:leading-[44px]! [&_.leaflet-bar_a]:text-[#10302B]!"
       />
       {/* The middle of the map; with a direction of movement, an arrow that points the way you go. */}
       <svg viewBox="-20 -20 40 40" aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 z-[500] size-10 -translate-1/2" style={{ rotate: `${heading ?? 0}deg` }}>

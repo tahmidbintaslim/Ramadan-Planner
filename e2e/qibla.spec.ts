@@ -32,12 +32,13 @@ test("a computer: a map with the line to the Kaaba that follows when it is moved
   await expect(map.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
   await expect(card.getByTestId("qibla-state")).toHaveText("পশ্চিম, সামান্য উত্তরে");
   await expect(page.getByTestId("qibla-details")).toContainText("৫,১৭২ কিমি");
+  await expect(card).toContainText("২৭৮°");
   await expect(page.getByTestId("qibla-phone")).toBeVisible();
   // Zoomed out and dragged east, the middle of the map is another country with another direction.
   const line = () => map.locator("path").last().getAttribute("d");
   const before = await line();
   for (let i = 0; i < 8; i++) {
-    await map.getByRole("button", { name: "ছোট করে দেখুন" }).click();
+    await map.getByRole("button", { name: "ছোট করুন" }).click();
     await page.waitForTimeout(300);
   }
   const box = (await map.boundingBox())!;
@@ -45,8 +46,15 @@ test("a computer: a map with the line to the Kaaba that follows when it is moved
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 - 200, box.y + 60, { steps: 8 });
   await page.mouse.up();
-  await expect(card.getByTestId("qibla-state")).not.toHaveText("পশ্চিম, সামান্য উত্তরে");
+  await expect(card).not.toContainText("২৭৮°");
   expect(await line()).not.toBe(before);
+  // The compass is for the saved place; back on the map, it is where it was left and says the same.
+  const words = await card.getByTestId("qibla-state").textContent();
+  await card.getByRole("radio", { name: "কম্পাস" }).click();
+  await expect(card).toContainText("২৭৮°");
+  await card.getByRole("radio", { name: "মানচিত্র" }).click();
+  await expect(card.getByTestId("qibla-state")).toHaveText(words!);
+  await expect(card).not.toContainText("২৭৮°");
   // The place can be changed here.
   await page.getByTestId("qibla-details").getByRole("button").click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -59,7 +67,7 @@ test("without a compass the dial is turned by hand, and says which way to turn",
   await expect(card).toHaveAttribute("data-status", "none");
   await card.getByRole("radio", { name: "কম্পাস" }).click();
   await expect(page.getByRole("img", { name: "কিবলা পশ্চিম, সামান্য উত্তরে, উত্তর থেকে ডানে ২৭৮°" })).toBeVisible();
-  const slider = card.getByRole("slider", { name: /আমার মুখ যেদিকে/ });
+  const slider = card.getByRole("slider", { name: /মুখের দিক/ });
   await slider.fill("180");
   await expect(card.getByTestId("qibla-state")).toHaveText("ডানে ঘুরুন ৯৮°");
   await slider.fill("278");
@@ -72,11 +80,18 @@ test.describe("moving", () => {
     await visit(page, "/qibla");
     const card = page.getByTestId("qibla-card");
     await card.getByRole("button", { name: "আমার অবস্থান দেখান" }).click();
-    await expect(card).toContainText("হাঁটা শুরু করুন");
+    await expect(card).toContainText("হাঁটুন");
     await page.waitForTimeout(500);
     // 22 metres to the north.
     await context.setGeolocation({ latitude: 23.8102, longitude: 90.41, accuracy: 5 });
     await expect(card.getByTestId("qibla-state")).toHaveText("বাঁয়ে ঘুরুন ৮২°");
+    // Still free to zoom out while positions keep coming.
+    const scale = () => card.locator(".leaflet-tile").last().getAttribute("src");
+    await expect.poll(scale).toContain("/17/");
+    await card.getByRole("button", { name: "ছোট করুন" }).click();
+    await context.setGeolocation({ latitude: 23.8104, longitude: 90.41, accuracy: 5 });
+    await page.waitForTimeout(600);
+    await expect.poll(scale).toContain("/16/");
   });
 });
 

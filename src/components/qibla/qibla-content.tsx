@@ -20,7 +20,7 @@ import { formatLocalizedNumber } from "@/lib/locale-number";
 import { angleDelta, qiblaFor } from "@/lib/qibla";
 import { cn } from "@/lib/utils";
 import { QiblaDial } from "./qibla-dial";
-import type { QiblaMap as QiblaMapType } from "./qibla-map";
+import type { MapView, QiblaMap as QiblaMapType } from "./qibla-map";
 import { useMovement } from "./use-movement";
 import { useQiblaCompass } from "./use-qibla-compass";
 import { useQiblaLabel } from "./use-qibla-label";
@@ -74,34 +74,35 @@ export function QiblaContent() {
   const onFacing = useCallback(() => {
     if (vibrate) navigator.vibrate?.(40);
   }, [vibrate]);
-  const { status, reading: compass, enable } = useQiblaCompass(qibla?.bearing ?? null, onFacing);
+  const [chosenView, setView] = useState<"map" | "dial" | null>(null);
+  // Where the map was moved to, until another place is chosen. `jump` puts it there.
+  const placeKey = `${stored?.lat},${stored?.lng}`;
+  const [moved, setMoved] = useState<(MapView & { from: string; jump: number }) | null>(null);
+  const centre = moved?.from === placeKey ? moved : null;
+  const moveTo = (view: MapView, jump = 0) => {
+    setView("map");
+    setMoved((last) => ({ ...view, from: placeKey, jump: (last?.jump ?? 0) + jump }));
+  };
+  // On the map the direction is that of the place in its middle.
+  const shown = useMemo(() => (chosenView === "map" && centre ? qiblaFor(centre.lat, centre.lng) : qibla), [chosenView, centre, qibla]);
+  const { status, reading: compass, enable } = useQiblaCompass(shown?.bearing ?? null, onFacing);
   const noCompass = status === "none" || status === "denied";
 
   // A phone's compass turns the dial by itself. Without one (a computer) the map is what helps: see your own street.
   const computer = useSyncExternalStore(subscribeNever, isComputer, () => false);
-  const [chosenView, setView] = useState<"map" | "dial" | null>(null);
   const view = chosenView ?? (!compass && (noCompass || computer) ? "map" : "dial");
   const [QiblaMap, setQiblaMap] = useState<typeof QiblaMapType | null>(null);
   const wantsMap = mounted && qibla !== null && view === "map";
   useEffect(() => {
     if (wantsMap && !QiblaMap) void import("./qibla-map").then((m) => setQiblaMap(() => m.QiblaMap), () => setView("dial"));
   }, [wantsMap, QiblaMap]);
-  // Where the map was moved to, until another place is chosen.
-  const [moved, setMoved] = useState<{ from: typeof stored; lat: number; lng: number } | null>(null);
-  const centre = moved?.from === stored ? moved : null;
 
-  // Which way the user faces: the compass, else the way they move, else what they set with the slider.
-  const movement = useMovement();
+  // Which way the user faces: the compass, else what they set with the slider, else the way they move.
+  const movement = useMovement((place) => moveTo({ ...place, zoom: 17 }, 1));
   const [hand, setHand] = useState<number | null>(null);
-  const heading = compass?.heading ?? movement.heading ?? (view === "dial" && noCompass ? hand : null);
-  // On the map the direction is that of the place in its middle.
-  const shown = useMemo(() => (view === "map" && centre ? qiblaFor(centre.lat, centre.lng) : qibla), [view, centre, qibla]);
+  const heading = compass?.heading ?? (view === "dial" && noCompass ? hand : null) ?? movement.heading;
   const reading =
-    compass && !(view === "map" && centre)
-      ? compass
-      : heading !== null && shown
-        ? { heading, facing: Math.abs(angleDelta(shown.bearing, heading)) <= 5, poor: compass?.poor ?? false }
-        : null;
+    compass ?? (heading !== null && shown ? { heading, facing: Math.abs(angleDelta(shown.bearing, heading)) <= 5, poor: false } : null);
 
   const setVibrate = (on: boolean) => {
     try {
@@ -153,7 +154,12 @@ export function QiblaContent() {
               <div className="relative w-full">
                 {view === "map" ? (
                   QiblaMap && stored ? (
-                    <QiblaMap start={stored} own={movement.place} heading={reading?.heading ?? null} onCentre={(place) => setMoved({ from: stored, ...place })} />
+                    <QiblaMap
+                      key={`${placeKey} ${locale} ${moved?.jump ?? 0}`}
+                      start={centre ?? { lat: stored.lat, lng: stored.lng }}
+                      heading={reading?.heading ?? null}
+                      onMoved={moveTo}
+                    />
                   ) : (
                     <div className="h-[min(52dvh,420px)] min-h-[280px] rounded-rp-md bg-rp-accent-tint" />
                   )
@@ -194,7 +200,7 @@ export function QiblaContent() {
               </div>
               {/* Spoken only when it changes: the turning degrees would never stop. */}
               <p role="status" className="sr-only">
-                {facing ? t("facing") : ""}
+                {facing ? t("facing") : centre && !reading ? words?.direction : ""}
               </p>
               {words && status === "ask" ? (
                 <Button size="lg" onClick={enable} className="relative">
@@ -204,13 +210,11 @@ export function QiblaContent() {
               ) : null}
               {words && view === "map" ? (
                 <>
-                  <p className={cn("rp-small relative max-w-md", facing ? "text-rp-on-live" : "text-rp-muted")}>{t(movement.on ? "locating" : "mapHint")}</p>
-                  {movement.on ? null : (
-                    <Button variant="soft" onClick={movement.start} className="relative">
-                      <LocateFixed aria-hidden />
-                      {t("locate")}
-                    </Button>
-                  )}
+                  <p className={cn("rp-small relative max-w-md", facing ? "text-rp-on-live" : "text-rp-muted")}>{t(movement.place && !compass ? "locating" : "mapHint")}</p>
+                  <Button variant="soft" onClick={movement.start} className="relative">
+                    <LocateFixed aria-hidden />
+                    {t("locate")}
+                  </Button>
                   {movement.failed ? (
                     <p role="alert" className="rp-small relative max-w-md text-rp-ink">
                       {t("locateFailed")}
@@ -226,7 +230,7 @@ export function QiblaContent() {
                 <label className="relative flex w-full max-w-md flex-col gap-1 text-start">
                   <span className="rp-small flex justify-between gap-4">
                     <span>{t("facingNow")}</span>
-                    <span className="tabular-nums">{label(heading ?? 0).direction}</span>
+                    <span>{heading === null ? "" : label(heading).direction}</span>
                   </span>
                   <input
                     type="range"
@@ -234,7 +238,7 @@ export function QiblaContent() {
                     max={359}
                     value={Math.round(heading ?? 0)}
                     onChange={(e) => setHand(Number(e.target.value))}
-                    aria-valuetext={label(heading ?? 0).direction}
+                    aria-valuetext={heading === null ? t("notSet") : label(heading).direction}
                     className={cn("h-11 w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus", facing ? "accent-rp-on-live" : "accent-rp-accent")}
                   />
                 </label>
@@ -262,7 +266,7 @@ export function QiblaContent() {
               {(
                 [
                   // With a compass the card shows how far to turn; without one it already says these two.
-                  ...(reading ? [["direction", words.direction] as const, ["angle", words.degrees] as const] : []),
+                  ...(reading ? [["direction", label(qibla.bearing).direction] as const, ["angle", label(qibla.bearing).degrees] as const] : []),
                   ["distance", t("km", { n: formatLocalizedNumber(Math.round(qibla.km), locale, { useGrouping: true }) })],
                 ] as const
               ).map(([key, value]) => (

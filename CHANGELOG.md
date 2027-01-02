@@ -37,7 +37,8 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   reference; Arabic text size, recitation speed, repeat and a sleep timer.
 - Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat
   calculator with a fitra calculator beside it. An Eid preparation checklist in the last ten days.
-- Qibla direction for your place, with a live compass on phones; worked out on the device.
+- Qibla direction for your place: a live compass on phones; on a computer a map you can move, with the line to the Kaaba, a dial you turn yourself, the direction while you walk, and a code to open it on a phone.
+- Settings open over the page you are on, from every gear, so you keep your place in the Quran; language, theme and text size change with one tap.
 
 ### Reminders
 - Sehri, iftar and prayer reminders by web push and email, and as a calendar feed (ICS, Google Calendar), all on one Reminders page.
@@ -55,7 +56,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Session recordings on the public pages only with your permission (cookie banner), changeable on the privacy page.
 - Pages run only the site's own scripts and named services (an enforced Content Security Policy).
 - Terms of use page.
-- Privacy page, "Download my data" and "Delete account" in Settings.
+- Settings: switches for language, theme and text size on top, then rows with their current value.
 - Settings is a list of rows with their current value, each opening its own screen.
 - iPhone and Mac apps (new builds): the device itself keeps the reminders of up to 7 days ahead, also with the app closed or offline.
 - The iftar dua's source opens the hadith, and an ayah's menu opens it on Quran.com.

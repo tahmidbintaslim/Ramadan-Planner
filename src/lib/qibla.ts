@@ -59,7 +59,7 @@ const MIN_MOVE_M = 10;
 /** Which way someone walks or drives: the device's own answer, else from two places further apart than their error. Null: not moving. */
 export function movementHeading(from: Fix, to: Fix): number | null {
   if (typeof to.heading === "number" && Number.isFinite(to.heading)) return (to.speed ?? 0) > 0.5 ? norm(to.heading) : null;
-  return kmBetween(from, to) * 1000 >= Math.max(MIN_MOVE_M, to.accuracy) ? bearingTo(from, to) : null;
+  return kmBetween(from, to) * 1000 >= Math.max(MIN_MOVE_M, from.accuracy, to.accuracy) ? bearingTo(from, to) : null;
 }
 
 /** Signed shortest turn from `from` to `to`: positive is clockwise (to the right). */

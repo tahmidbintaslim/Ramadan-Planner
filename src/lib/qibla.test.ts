@@ -85,6 +85,8 @@ describe("movementHeading", () => {
     expect(movementHeading(at, north(6))).toBeNull();
     expect(movementHeading(at, north(12))).toBeCloseTo(0, 1);
     expect(movementHeading(at, north(12, 40))).toBeNull();
+    // Standing still: a rough first position (Wi-Fi), then a good one (GPS) 500 m away.
+    expect(movementHeading({ ...at, accuracy: 1000 }, north(500, 5))).toBeNull();
     expect(movementHeading(at, { lat: at.lat, lng: at.lng + 0.0005, accuracy: 5 })).toBeCloseTo(90, 0);
   });
 });

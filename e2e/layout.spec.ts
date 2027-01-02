@@ -124,7 +124,7 @@ test("the text size setting changes the text, and 150% fits a 320 px phone", asy
   await page.addInitScript(() => localStorage.setItem("ramadan-planner-font-size", "150"));
   await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, "/settings");
-  await expect(page.getByRole("main").getByText("ভাষা", { exact: true })).toHaveCSS("font-size", "25.5px");
+  await expect(page.getByRole("main").getByText("রিমাইন্ডার", { exact: true })).toHaveCSS("font-size", "25.5px");
   await page.setViewportSize({ width: 320, height: 700 });
   for (const path of [...SCREENS, "/", "/contact", "/privacy", "/sehri-iftar", "/support"]) {
     await visit(page, path);
