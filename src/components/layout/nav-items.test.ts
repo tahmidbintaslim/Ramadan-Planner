@@ -5,7 +5,7 @@ describe("menu", () => {
   it("lists nine destinations, plus the admin one", () => {
     expect(PRIMARY_NAV.map((i) => i.href)).toEqual(["/today", "/timetable", "/plan", "/quran"]);
     expect(WORSHIP_NAV.map((i) => i.href)).toEqual(["/progress", "/duas", "/qibla", "/zakat"]);
-    expect(SECONDARY_NAV.filter((i) => !i.adminOnly).map((i) => i.href)).toEqual([...WORSHIP_NAV.map((i) => i.href), SETTINGS_HREF]);
+    expect(SECONDARY_NAV.filter((i) => !i.adminOnly).map((i) => i.href)).toEqual([...WORSHIP_NAV.map((i) => i.href), "/", SETTINGS_HREF]);
   });
 
   it("marks the item a page without its own entry belongs to", () => {

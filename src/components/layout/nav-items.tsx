@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { BookOpenText, CalendarClock, CalendarHeart, LayoutGrid, ListChecks, Settings, ShieldCheck, SunMedium } from "lucide-react";
+import { BookOpenText, CalendarClock, CalendarHeart, House, LayoutGrid, ListChecks, Settings, ShieldCheck, SunMedium } from "lucide-react";
 import { isHiddenPath } from "@/config/features";
 import { DuaIcon, HadithIcon, KaabaIcon, ZakatIcon } from "@/components/icons/islamic-icons";
 
@@ -9,6 +9,7 @@ import { DuaIcon, HadithIcon, KaabaIcon, ZakatIcon } from "@/components/icons/is
 export type NavIcon = ComponentType<{ size?: number | string; strokeWidth?: number | string; className?: string }>;
 
 export type NavLabelKey =
+  | "home"
   | "today"
   | "todayShort"
   | "timetable"
@@ -63,8 +64,9 @@ export const WORSHIP_NAV: NavItem[] = ([] as NavItem[]).concat([
   { href: "/hadith", icon: HadithIcon, labelKey: "hadith" },
 ]).filter((item) => !isHiddenPath(item.href));
 
-/** The app's own pages: the sidebar's foot and the end of the More sheet. */
+/** The homepage and the app's own pages: the sidebar's foot and the end of the More sheet. */
 export const APP_NAV: NavItem[] = [
+  { href: "/", icon: House, labelKey: "home" },
   { href: SETTINGS_HREF, icon: Settings, labelKey: "settings" },
   { href: "/admin", icon: ShieldCheck, labelKey: "admin", adminOnly: true },
 ];

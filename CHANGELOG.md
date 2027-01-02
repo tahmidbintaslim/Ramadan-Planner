@@ -12,6 +12,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
   and source in Settings and on the printed timetable. For Ramadan 2027 the districts use the official Islamic Foundation Bangladesh 1448 AH timetable.
 - A public timetable page for each of the 64 districts, found by typing its name in Bengali or English, and a sehri and iftar picture to share.
 - Your own place and times are in the page as it arrives, so Today and the timetable open fast on slow connections.
+- The very first visit goes straight to choosing a place, without loading the home screen first.
 - Every new device asks for your place, signed in or not, so no one sees another city's times under their own name.
 - One tap finds your place, or search for it. The language follows it, Bengali in Bangladesh and English elsewhere,
   until you pick one yourself.
@@ -38,6 +39,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat
   calculator with a fitra calculator beside it. An Eid preparation checklist in the last ten days.
 - Qibla direction for your place: a live compass on phones; on a computer a map you can move, with the line to the Kaaba, a dial you turn yourself, the direction while you walk, and a code to open it on a phone.
+- "Home" in the sidebar and the phone's More menu leads to the homepage, signed in or not.
 - Settings open over the page you are on, from every gear, so you keep your place in the Quran; language, theme and text size change with one tap.
 
 ### Reminders

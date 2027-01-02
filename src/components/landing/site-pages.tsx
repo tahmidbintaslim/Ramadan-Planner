@@ -256,7 +256,7 @@ export function PrivacyPage({ serverYear }: { serverYear: number }) {
 }
 
 // The text is in messages (terms.*). Change TERMS_UPDATED whenever it changes.
-const TERMS_UPDATED = "2026-12-24";
+const TERMS_UPDATED = "2027-01-02";
 const TERMS_SECTIONS = ["times", "religious", "account", "use", "content", "donations", "liability", "changes"] as const;
 
 /** /terms: the rules for using the site and apps. Linked from the footer. */

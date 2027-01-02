@@ -25,6 +25,14 @@ import {
 import { reportCronRun } from "@/server/cron-checkin";
 import { guarded, json } from "./http";
 
+const RETRY_MS = 1000;
+/** In one run, so a push service that is down cannot use up the run's time. */
+const MAX_RETRIES = 5;
+
+function pushStatus(error: unknown): number {
+  return typeof error === "object" && error && "statusCode" in error ? Number(error.statusCode) : 0;
+}
+
 function isUniqueError(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -105,6 +113,7 @@ export async function dispatchDueReminders(now: Date, options: { push?: boolean 
   const email = createEmailSender({ wanted: emailUsers });
 
   let delivered = 0;
+  let retries = 0;
   let emailed = 0;
   let checked = 0;
   let skippedUsers = 0;
@@ -209,19 +218,18 @@ export async function dispatchDueReminders(now: Date, options: { push?: boolean 
           const payload = JSON.stringify(pushPayload(copy));
 
           try {
-            await webpush.sendNotification(
-              {
-                endpoint: subscription.endpoint,
-                keys: { p256dh, auth },
-              },
-              payload,
-            );
+            const send = () => webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh, auth } }, payload, { timeout: 5000 });
+            await send().catch(async (error) => {
+              // The push service is busy (not 500 or 502: it may have sent that one). Tried once more here, because the
+              // next run can be too late for this reminder.
+              const code = pushStatus(error);
+              if ((code !== 429 && code !== 503) || retries++ >= MAX_RETRIES) throw error;
+              await new Promise((done) => setTimeout(done, RETRY_MS));
+              await send();
+            });
             delivered += 1;
           } catch (error) {
-            const statusCode =
-              typeof error === "object" && error && "statusCode" in error
-                ? Number((error as { statusCode?: number }).statusCode)
-                : 0;
+            const statusCode = pushStatus(error);
 
             if (statusCode === 404 || statusCode === 410) {
               await prisma.pushSubscription.delete({ where: { id: subscription.id } });

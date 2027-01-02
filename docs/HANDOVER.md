@@ -1,6 +1,6 @@
 # Handover: Ramadan Planner (রমজান প্ল্যানার)
 
-State of the project on 24 December 2026, for whoever picks it up next. Ramadan 1448 starts around 9 February 2027.
+State of the project on 2 January 2027, for whoever picks it up next. Ramadan 1448 starts around 9 February 2027.
 Everything below is in this repository; nothing lives only on a laptop except the Android upload key (see Secrets).
 
 ## What it is
@@ -14,7 +14,7 @@ an optional account syncs across devices. No ads; donations on the website only.
   so that old links keep working; the Supabase reminder job calls the new host since migration 015 (26 December 2026).
 - Android: Trusted Web Activity in `android/` (Google Play, package `space.tahmid.ramadanplanner`)
 - iOS: Capacitor shell in `ios/` (App Store, same bundle id)
-- Desktop: Tauri 2 shell in `src-tauri/` (not released)
+- Desktop: Tauri 2 shell in `src-tauri/` (unsigned installers from GitHub Actions › Desktop release; not released)
 - AI assistants: public read-only MCP server at `/mcp` (`docs/ai.md`)
 
 ## Stack
@@ -64,7 +64,7 @@ The founder's steps for the February launch, with dates and checks, are in [laun
 3. **Google Play**: create the app, upload the bundle to closed testing (text and answers in `docs/store-listing.md`),
    put the App signing key SHA-256 and the upload certificate SHA-256, comma separated, in Vercel as
    `ANDROID_CERT_SHA256`, redeploy, check `/.well-known/assetlinks.json`, run the closed test (12+ testers, 14 days).
-   Build a fresh bundle first: the existing one predates the host and logo change.
+   Use the newest `ramadan-planner-aab` from GitHub Actions › Android release (2 January 2027 or later).
 4. **App Store**: Apple Developer team, App Store Connect app, re-check the app in the simulator, signed build from a
    Mac, TestFlight (`docs/apps.md`).
 5. **Scholar review** of religious content (`docs/content.md`, `docs/hadith.md`, #33, #34, draft in `content/daily-content.plan.json`).
@@ -86,11 +86,13 @@ One release pull request at a time. The useful parts of #95, #104, #116, #118 an
 #75, #76, #97, #119, #120 and #123 were closed. #119 (20 npm updates, with minor versions of TanStack Start and Clerk) is
 left for after launch, because it needs sign-in tested by hand.
 
-## Open issues, checked on 25 December 2026
+## Open issues, checked on 2 January 2027
 
 - **Closed after checking:** #50, #51, #53, #57; and with the "faster and offline" release #30, #31, #48 and #49.
-- **Open:** #55 (page weight is down 13% and layout shift is under 0.1; slow-phone load of `/today` is not under 2.5 s yet).
-- **Founder to look:** #54 (tablet layout), #56 (Settings compared with Figma).
+- **Closed:** #56 (settings are one popup over every page: `src/lib/settings-popup.ts`; the founder asked for quick switches instead of
+  the rows of Figma D2).
+- **Dependabot:** #179, #180 and #186 wait until each version is two weeks old (about 8 January).
+- **Founder to look:** #54 (tablet layout: every page is at most 640 px wide and centred up to 899 px).
 - **Needs the founder or a scholar:** #33 (migrations 013 and 014 are live since 25 December 2026: review columns, and only approved rows readable from
   outside; the texts themselves need review), #34 (review
   of the daily texts at `/admin/daily-content`; then turn on `dailyContent` in `src/config/features.ts`).
