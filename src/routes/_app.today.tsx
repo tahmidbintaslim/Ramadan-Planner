@@ -7,7 +7,7 @@ import { prefetchDay } from "@/lib/prefetch-app-data";
 export const Route = createFileRoute("/_app/today")({
   head: navHead("today"),
   // First-run gate for client navigations (browser only: the server cannot see the device's choice). A full page
-  // load is gated after hydration in TodayContent instead, so both renders agree.
+  // load is gated in the head (__root.tsx) and after hydration in TodayContent instead, so both renders agree.
   beforeLoad: () => {
     if (needsOnboarding()) throw redirect({ to: "/welcome", replace: true });
   },

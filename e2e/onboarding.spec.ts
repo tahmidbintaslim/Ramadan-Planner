@@ -50,8 +50,12 @@ test.describe("first run", () => {
 
   test("search a district, land on /today with it, and a reload skips onboarding", async ({ page, appErrors, consoleEntries }) => {
     const timingUrls = await mockApis(page);
+    const documents: string[] = [];
+    page.on("request", (r) => r.isNavigationRequest() && documents.push(new URL(r.url()).pathname));
     await visit(page, "/today");
     await expect(page).toHaveURL(/\/welcome$/);
+    // A document of its own, asked for before the Home was drawn (#55), not a navigation after hydration.
+    expect(documents).toEqual(["/today", "/welcome"]);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
     // While gated the Home fetched nothing; and the welcome fetches none either, so nothing asked for a
     // position.
@@ -336,10 +340,14 @@ test.describe("signed in, no stored location", () => {
 
   test("a new device is asked for the place too: a default city's times could be hours off", async ({ page }) => {
     const timingUrls = await mockApis(page);
-    // A non-zero __client_uat is Clerk's "a session exists" marker. Set on the client only: the server keeps the
+    // A non-zero __client_uat is Clerk's "a session exists" marker. Only scripts see it: the server keeps the
     // signed-out cookie (a non-zero one would start a handshake with the fake Clerk instance).
     await page.addInitScript(() => {
-      document.cookie = "__client_uat=1730600000; path=/";
+      const real = Object.getOwnPropertyDescriptor(Document.prototype, "cookie")!;
+      Object.defineProperty(document, "cookie", {
+        get: () => (real.get!.call(document) as string).replace(/__client_uat=\w+/, "__client_uat=1730600000"),
+        set: (v: string) => real.set!.call(document, v),
+      });
     });
     await visit(page, "/today");
     await expect(page).toHaveURL(/\/welcome$/);

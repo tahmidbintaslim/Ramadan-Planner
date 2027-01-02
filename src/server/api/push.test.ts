@@ -209,7 +209,41 @@ describe("dispatch outcomes", () => {
       expect(m.webpush.sendNotification).toHaveBeenCalledWith(
         { endpoint: "https://fcm.googleapis.com/fcm/send/1", keys: { p256dh: "p", auth: "a" } },
         JSON.stringify({ title: "Fajr · 6:00 AM", body: "Dhaka. Take a moment to pray." }),
+        { timeout: 5000 },
       );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    [429, 2, 1],
+    [503, 2, 1],
+    [500, 1, 0],
+    [403, 1, 0],
+  ])("a push refused with %i is sent %i time(s)", async (statusCode, times, delivered) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-03-01T00:01:00.000Z") }); // 06:01 in Dhaka
+    try {
+      m.prisma.userProfile.findMany.mockResolvedValue([
+        {
+          id: USER,
+          timezone: "Asia/Dhaka",
+          latitude: 23.8,
+          longitude: 90.4,
+          locale: "en",
+          locationLabel: "Dhaka",
+          reminderRules: [{ id: "r1", type: "fajr", label: null, offsetMinutes: 0, channels: ["push"] }],
+          pushSubscriptions: [{ id: "s1", endpoint: "https://fcm.googleapis.com/fcm/send/1", keys: { p256dh: "p", auth: "a" } }],
+        },
+      ]);
+      m.fetchPrayerTimes.mockResolvedValue({
+        prayerTimes: { sehri: "04:40", iftar: "18:00", fajr: "06:00", dhuhr: "12:00", asr: "15:30", maghrib: "18:00", isha: "19:30" },
+      });
+      m.prisma.pushDeliveryLog.create.mockResolvedValue({});
+      m.webpush.sendNotification.mockRejectedValueOnce(Object.assign(new Error("busy"), { statusCode })).mockResolvedValue({});
+      const res = await handlePushDispatchGet(get(auth));
+      expect((await res.json()).delivered).toBe(delivered);
+      expect(m.webpush.sendNotification).toHaveBeenCalledTimes(times);
     } finally {
       vi.useRealTimers();
     }

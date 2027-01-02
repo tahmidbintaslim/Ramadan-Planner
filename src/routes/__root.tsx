@@ -19,6 +19,7 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SettingsPopup } from "@/components/settings/settings-popup";
 import { AccessibilitySidebar } from "@/components/shared/accessibility-sidebar";
+import { LOCATION_STORAGE_KEY } from "@/lib/user-location";
 import { NotFound } from "@/components/shared/not-found";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -27,6 +28,10 @@ import { Toaster } from "@/components/ui/sonner";
 // in-app purchase for tips to a developer. The Android app opens /today?app=android (remembered for the session);
 // the iOS shell adds "RamadanPlannerApp/ios" to its user agent.
 const THEME_COLOR_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1A17":"#F4F7F6")}catch(e){}try{var q=new URLSearchParams(location.search).get("app");var a=q==="android"||q==="ios"?q:sessionStorage.getItem("rp_app")||((/RamadanPlannerApp.(ios|android)/.exec(navigator.userAgent)||[])[1])||(document.referrer.indexOf("android-app://")===0?"android":"");if(a){sessionStorage.setItem("rp_app",a);document.documentElement.setAttribute("data-app",a)}}catch(e){}`;
+
+// A device's first /today goes to /welcome before anything is drawn: waiting for hydration cost a slow phone two
+// seconds (#55). useOnboardingGate decides the rest (a damaged saved place, navigation inside the app).
+const FIRST_RUN_SCRIPT = `try{if(/^\\/today\\/?$/.test(location.pathname)&&localStorage.getItem("${LOCATION_STORAGE_KEY}")===null)location.replace("/welcome"+location.search)}catch(e){}`;
 
 /**
  * Clerk's Bengali strings (73 KB), loaded only where Clerk shows its own text: the sign-in and sign-up pages, and the
@@ -216,6 +221,8 @@ function RootDocument({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
     <html lang={locale} data-clerk={clerk ? "" : undefined} suppressHydrationWarning>
       <head>
+        {/* First, and so before the stylesheet: a script after it waits for it. */}
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_RUN_SCRIPT }} />
         <HeadContent />
         {/* Before hydration: next-themes' own script sets the .dark class; this sets the matching theme-color. */}
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT }} />

@@ -19,10 +19,9 @@ content; few help someone get through the month. Free core, no ads, no login wal
 ## Where we stand, checked 25 December
 
 - Web 1.0 is live. 2 accounts, 0 saved daily logs, 1 push subscriber: this is before launch, so there is no usage to learn from yet.
-- **Sign-in is broken in production.** The saved `CLERK_SECRET_KEY` contains a "…" character, so the shortened key shown on
-  screen was probably copied instead of the full one. Errors were still logged on 24 December.
-- **The database was unreachable from the site from 18 to 21 December** (713 failed reminder runs) and no alert reached anyone.
-  Fixed since, but the same failure in Ramadan would silently stop reminders.
+- Clerk's production keys are in place ([HANDOVER.md](HANDOVER.md)). A real sign-up, sync and deletion is still to be tried by the founder.
+- The database was unreachable from the site from 18 to 21 December (713 failed reminder runs). Since then Sentry emails when
+  three runs in a row fail.
 - Google, Facebook and Apple sign-in have no production credentials.
 - 30 daily texts are waiting for a scholar; the app shows a verified ayah instead.
 
