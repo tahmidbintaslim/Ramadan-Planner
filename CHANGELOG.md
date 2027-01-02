@@ -39,6 +39,7 @@ The first public release: web (PWA), Android (Google Play) and iOS (App Store).
 - Sourced duas with search, favourites, copy and share; a tasbih with a bead ring, undo and daily totals; and a zakat
   calculator with a fitra calculator beside it. An Eid preparation checklist in the last ten days.
 - Qibla direction for your place: a live compass on phones; on a computer a map you can move, with the line to the Kaaba, a dial you turn yourself, the direction while you walk, and a code to open it on a phone.
+- "Home" in the sidebar and the phone's More menu leads to the homepage, signed in or not.
 - Settings open over the page you are on, from every gear, so you keep your place in the Quran; language, theme and text size change with one tap.
 
 ### Reminders

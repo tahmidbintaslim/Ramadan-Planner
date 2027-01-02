@@ -18,7 +18,7 @@ test.describe("mobile shell", () => {
     await nav.getByRole("button", { name: /আরও|More/ }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
-    for (const href of ["/progress", "/duas", "/qibla", "/zakat", "/settings"]) {
+    for (const href of ["/progress", "/duas", "/qibla", "/zakat", "/", "/settings"]) {
       await expect(sheet.locator(`a[href="${href}"]`)).toBeVisible();
     }
     // Switched off (src/config/features.ts), retired, or reached from another page (the duas page, the Quran search, the
@@ -29,6 +29,16 @@ test.describe("mobile shell", () => {
     await sheet.locator('a[href="/duas"]').click();
     await page.waitForURL("**/duas");
     await expect(sheet).toBeHidden();
+  });
+
+  test("the homepage is one row in More, and leads back to the app", async ({ page }) => {
+    await visit(page, "/plan");
+    await page.getByRole("navigation", { name: /প্রধান নেভিগেশন/ }).first().getByRole("button", { name: "আরও" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "হোম", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("link", { name: "ব্রাউজারে খুলুন" }).click();
+    await expect(page).toHaveURL(/\/today$/);
   });
 
   test("the bottom nav never covers the end of a long page", async ({ page }) => {

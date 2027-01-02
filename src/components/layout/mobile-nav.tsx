@@ -6,7 +6,6 @@ import { Link } from "@/components/shared/link";
 import { usePathname } from "@/hooks/use-pathname";
 import { useTranslations } from "@/i18n/use-intl";
 import { Show } from "@clerk/tanstack-react-start";
-import { CrescentIcon } from "@/components/icons/islamic-icons";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   Sheet,
@@ -88,19 +87,7 @@ function MoreSheetBody({ onNavigate }: { onNavigate: () => void }) {
         <LanguageSegmented className="w-full" />
       </section>
       </Show>
-      <div className="flex flex-col gap-2">
-        <Show when="signed-out">
-          <Link
-            href="/"
-            onClick={onNavigate}
-            className="rp-row flex min-h-11 items-center gap-3 rounded-rp-input px-4 text-rp-accent hover:bg-rp-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rp-focus"
-          >
-            <CrescentIcon size={24} aria-hidden />
-            {tCommon("exploreTheApp")}
-          </Link>
-        </Show>
-        <GuestAuthButtons stacked />
-      </div>
+      <GuestAuthButtons stacked />
     </div>
   );
 }
